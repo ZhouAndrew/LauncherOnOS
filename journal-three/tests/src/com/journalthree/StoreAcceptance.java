@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.pdf.PdfRenderer;
+import android.os.ParcelFileDescriptor;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -15,12 +19,14 @@ import android.view.MotionEvent;
 import android.widget.VideoView;
 
 import java.io.File;
+import java.io.OutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.zip.ZipFile;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
@@ -36,10 +42,12 @@ public final class StoreAcceptance extends Instrumentation {
             verify(getTargetContext());
             verifyEditor(getTargetContext());
             verifyPlayback(getTargetContext());
+            verifyPhotoAndExport(getTargetContext());
             result.putString("stream", "\nPASS: SQLite create, legacy migration, ordered blocks, "
                 + "search, edits, folders, trash, reopen and rollback\n"
                 + "PASS: continuous editor, cross-media selection and replacement, SQLite readback\n"
-                + "PASS: tapped in-body H.264 MP4, playback centered, advanced and returned to the note\n");
+                + "PASS: tapped in-body H.264 MP4, playback centered, advanced and returned to the note\n"
+                + "PASS: JPEG rendered in the editor, paginated PDF, original attachment bytes\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {
             result.putString("stream", android.util.Log.getStackTraceString(error));
@@ -104,6 +112,106 @@ public final class StoreAcceptance extends Instrumentation {
                 "replacement survives close and SQLite reopen");
             store.deleteNote(id);
         }
+    }
+
+    private void verifyPhotoAndExport(Context context) throws Exception {
+        String title = "Photo acceptance " + UUID.randomUUID();
+        String fileName = UUID.randomUUID() + ".jpg";
+        File media = new File(context.getFilesDir(), "media");
+        File file = new File(media, fileName);
+        File pdf = File.createTempFile("journal-", ".pdf", context.getCacheDir());
+        File zip = File.createTempFile("journal-", ".zip", context.getCacheDir());
+        Intent launch = new Intent(context, JournalActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Activity activity = startActivitySync(launch);
+        try {
+            Bitmap fixture = Bitmap.createBitmap(180, 120, Bitmap.Config.ARGB_8888);
+            fixture.eraseColor(Color.MAGENTA);
+            try (OutputStream output = Files.newOutputStream(file.toPath())) {
+                require(fixture.compress(Bitmap.CompressFormat.JPEG, 90, output), "write a camera-style JPEG");
+            } finally {
+                fixture.recycle();
+            }
+            JournalStore.Block photo = new JournalStore.Block("image", "拍摄照片.jpg");
+            photo.file = fileName;
+            runOnMainSync(() -> {
+                View root = activity.findViewById(android.R.id.content);
+                button(root, "新建备忘录").performClick();
+                NoteEditor field = editor(root);
+                field.getText().append(title + "\n");
+                field.insertMedia(photo, field.length());
+                button(root, "完成").performClick();
+            });
+            awaitPhotoPixels();
+            StringBuilder content = new StringBuilder();
+            for (int index = 0; index < 110; index++) content.append("备忘录 line ").append(index).append('\n');
+            List<JournalStore.Block> blocks = Arrays.asList(
+                photo, new JournalStore.Block("text", content.toString()));
+            try (OutputStream output = Files.newOutputStream(pdf.toPath())) {
+                NoteExport.writePdf(blocks, media, output);
+            }
+            try (PdfRenderer rendered = new PdfRenderer(
+                    ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY))) {
+                require(rendered.getPageCount() > 1, "PDF paginates long notes");
+                try (PdfRenderer.Page first = rendered.openPage(0)) {
+                    Bitmap page = Bitmap.createBitmap(first.getWidth(), first.getHeight(), Bitmap.Config.ARGB_8888);
+                    try {
+                        first.render(page, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                        require(containsPhotoPixels(page), "PDF embeds the photo");
+                    } finally {
+                        page.recycle();
+                    }
+                }
+            }
+            try (OutputStream output = Files.newOutputStream(zip.toPath())) {
+                NoteExport.writeOriginals(blocks, media, output);
+            }
+            try (ZipFile archive = new ZipFile(zip)) {
+                require(archive.size() == 1, "originals ZIP contains only attachments");
+                try (InputStream input = archive.getInputStream(archive.getEntry(photo.text))) {
+                    java.io.ByteArrayOutputStream copied = new java.io.ByteArrayOutputStream();
+                    byte[] buffer = new byte[4096];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) copied.write(buffer, 0, read);
+                    require(Arrays.equals(Files.readAllBytes(file.toPath()), copied.toByteArray()),
+                        "ZIP preserves original JPEG bytes");
+                }
+            }
+        } finally {
+            runOnMainSync(activity::finish);
+            waitForIdleSync();
+            try (JournalStore store = new JournalStore(context.getFilesDir())) {
+                for (JournalStore.Summary match : store.list("", title)) store.deleteNote(match.id);
+            }
+            Files.deleteIfExists(file.toPath());
+            Files.deleteIfExists(pdf.toPath());
+            Files.deleteIfExists(zip.toPath());
+        }
+    }
+
+    private void awaitPhotoPixels() {
+        long deadline = SystemClock.uptimeMillis() + 10_000;
+        do {
+            Bitmap image = getUiAutomation().takeScreenshot();
+            if (image != null) {
+                try {
+                    if (containsPhotoPixels(image)) return;
+                } finally {
+                    image.recycle();
+                }
+            }
+            SystemClock.sleep(125);
+        } while (SystemClock.uptimeMillis() < deadline);
+        throw new AssertionError("JPEG appears on screen after background decoding");
+    }
+
+    private static boolean containsPhotoPixels(Bitmap image) {
+        for (int y = 0; y < image.getHeight(); y += 12) {
+            for (int x = 0; x < image.getWidth(); x += 12) {
+                int color = image.getPixel(x, y);
+                if (Color.red(color) > 220 && Color.blue(color) > 220 && Color.green(color) < 40) return true;
+            }
+        }
+        return false;
     }
 
     private void verifyPlayback(Context context) throws Exception {

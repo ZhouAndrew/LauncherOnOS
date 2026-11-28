@@ -641,11 +641,12 @@ public final class JournalActivity extends Activity {
             noteActions(note);
             return;
         }
-        new AlertDialog.Builder(this).setItems(new String[]{"导出 HTML", "导出 Markdown", "整理备忘录"},
-            (dialog, choice) -> {
-                if (choice == 2) noteActions(note);
-                else beginExport(choice == 0 ? "html" : "md");
-            }).show();
+        String[] types = {"pdf", "originals", "html", "md"};
+        String[] actions = {"导出 PDF", "导出原始附件", "导出 HTML", "导出 Markdown", "整理备忘录"};
+        new AlertDialog.Builder(this).setItems(actions, (dialog, choice) -> {
+            if (choice == types.length) noteActions(note);
+            else beginExport(types[choice]);
+        }).show();
     }
 
     private void formatMenu() {
@@ -791,15 +792,42 @@ public final class JournalActivity extends Activity {
 
     private void beginExport(String type) {
         if (!save() || !note.hasContent()) return;
+        if ("originals".equals(type) && note.blocks.stream().noneMatch(JournalStore.Block::media)) {
+            toast("这篇备忘录没有可导出的附件");
+            return;
+        }
         exportType = type;
         String title = note.title().replaceAll("[\\\\/:*?\"<>|]", "_");
         if (title.length() > 60) title = title.substring(0, 60);
+        boolean pdf = "pdf".equals(type);
+        String suffix = pdf ? ".pdf" : ("originals".equals(type) ? "-附件.zip" : "." + type + ".zip");
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("application/zip").putExtra(Intent.EXTRA_TITLE, title + "." + type + ".zip");
-        startActivityForResult(intent, EXPORT);
+            .setType(pdf ? "application/pdf" : "application/zip")
+            .putExtra(Intent.EXTRA_TITLE, title + suffix);
+        try {
+            startActivityForResult(intent, EXPORT);
+        } catch (ActivityNotFoundException error) {
+            toast("找不到系统文件选择器");
+        }
     }
 
     private void writeExport(Uri destination, String type) {
+        if ("pdf".equals(type) || "originals".equals(type)) {
+            List<JournalStore.Block> blocks = new ArrayList<>(note.blocks);
+            File media = store.media;
+            new Thread(() -> {
+                try (OutputStream stream = getContentResolver().openOutputStream(destination)) {
+                    if (stream == null) throw new IOException("Cannot open export destination");
+                    if ("pdf".equals(type)) NoteExport.writePdf(blocks, media, stream);
+                    else NoteExport.writeOriginals(blocks, media, stream);
+                    runOnUiThread(() -> toast("备忘录已导出"));
+                } catch (IOException | SecurityException error) {
+                    runOnUiThread(() -> toast("导出失败"));
+                }
+            }, "journal-export").start();
+            return;
+        }
+
         boolean html = "html".equals(type);
         StringBuilder body = new StringBuilder();
         List<String> files = new ArrayList<>();

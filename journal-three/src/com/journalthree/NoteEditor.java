@@ -4,7 +4,6 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -256,23 +255,27 @@ final class NoteEditor extends EditText {
     private void requestBitmap(String name) {
         if (previews.isShutdown() || unavailable.contains(name) || !loading.add(name)) return;
         previews.execute(() -> {
-            BitmapFactory.Options options = new BitmapFactory.Options();
-            options.inJustDecodeBounds = true;
-            String path = new File(media, name).getPath();
-            BitmapFactory.decodeFile(path, options);
-            options.inSampleSize = 1;
-            while (Math.max(options.outWidth, options.outHeight) / options.inSampleSize > 1000) {
-                options.inSampleSize *= 2;
-            }
-            options.inJustDecodeBounds = false;
-            Bitmap image = BitmapFactory.decodeFile(path, options);
+            Bitmap image = PhotoPreview.decode(new File(media, name), 1000);
             post(() -> {
                 loading.remove(name);
                 if (image == null) unavailable.add(name);
                 else bitmaps.put(name, image);
-                invalidate();
+                refreshPhotoSpans(name);
             });
         });
+    }
+
+    private void refreshPhotoSpans(String name) {
+        Editable text = getText();
+        for (MediaSpan span : text.getSpans(0, text.length(), MediaSpan.class)) {
+            if (!span.block.file.equals(name)) continue;
+            int start = text.getSpanStart(span);
+            int end = text.getSpanEnd(span);
+            int flags = text.getSpanFlags(span);
+            // Notify EditText so its cached text drawing is updated after background decoding.
+            text.removeSpan(span);
+            text.setSpan(span, start, end, flags);
+        }
     }
 
     private static final class Heading extends android.text.style.MetricAffectingSpan {
@@ -322,7 +325,10 @@ final class NoteEditor extends EditText {
                     return;
                 }
             }
-            String label = block.kind.equals("video") ? "播放视频" : block.text;
+            String label = "播放视频";
+            if (block.kind.equals("image")) {
+                label = (unavailable.contains(block.file) ? "无法预览 · " : "正在加载 · ") + block.text;
+            }
             ink.setColor(FOREST);
             ink.setTextAlign(Paint.Align.CENTER);
             canvas.drawText(label, bounds.centerX(), bounds.centerY(), ink);
