@@ -60,7 +60,7 @@ public final class StoreAcceptance extends Instrumentation {
                 + "PASS: JPEG rendered in the editor, paginated PDF, original attachment bytes\n"
                 + "PASS: oversized previews are sampled, offscreen photos load on scroll, and HTML ZIP streams\n"
                 + "PASS: system file picker result, inline open, SQLite and original ZIP bytes\n"
-                + "PASS: clipboard coordinate preview, map confirmation, and timed journal editing\n"
+                + "PASS: clipboard coordinate preview, system map share and timed journal editing\n"
                 + (testCurrentLocation ? "PASS: system GPS fix, inline map, and SQLite readback\n" : ""));
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {
@@ -134,6 +134,11 @@ public final class StoreAcceptance extends Instrumentation {
             "invalid latitude and regular prose are ignored");
         require(Coordinates.parse("https://www.openstreetmap.org/#map=13/-31.95/115.86") != null, "OSM link");
         require(Coordinates.parse("geo:0,0?q=-31.95%2C115.86") != null, "Android geo link");
+        require(Coordinates.parse("https://www.google.com/maps/place/pin/@0,0,10z/data=!3d-31.92!4d115.89")
+            .toString().equals("-31.920000,115.890000"), "pin coordinates take precedence over the camera center");
+        require(Coordinates.parse("https://example.org/?q=10,20") == null, "unrelated links are ignored");
+        require(Coordinates.attachmentValue("Dropped pin\nhttps://maps.app.goo.gl/fixture")
+            .equals("https://maps.app.goo.gl/fixture"), "opaque share link is kept without guessing");
         String body = "Acceptance journal " + UUID.randomUUID();
         Intent launch = new Intent(context, JournalActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Activity activity = startActivitySync(launch);
@@ -153,10 +158,13 @@ public final class StoreAcceptance extends Instrumentation {
                 return action != null && action.isShown();
             }, "foreground clipboard reveals a coordinate preview action");
             runOnMainSync(() -> button(root, "预览剪贴板坐标").performClick());
-            clickDialogItem("在地图上调整");
-            clickDialogItem("使用此位置");
+            clickDialogItem("用系统地图选点");
+            clickDialogItem("打开系统地图");
+            clickDialogItem("选择偏移后的地图点");
+            clickDialogItem("日志三号 预览");
+            clickDialogItem("插入位置");
             awaitUi(() -> editor(root).blocks().stream().anyMatch(JournalStore.Block::location),
-                "map confirms and inserts the visible location");
+                "the Android geo handler shares a manually selected pin back to the active entry");
             String[] timestamp = new String[1];
             runOnMainSync(() -> {
                 NoteEditor field = editor(root);
@@ -177,7 +185,7 @@ public final class StoreAcceptance extends Instrumentation {
             try (JournalStore store = new JournalStore(context.getFilesDir())) {
                 JournalStore.Note entry = store.find(store.list(JournalStore.JOURNAL, body).get(0).id);
                 require(entry.body().contains(body + " edited"), "editing changes the existing journal entry");
-                require(entry.blocks.stream().anyMatch(block -> block.location() && block.text.equals("-31.950000,115.860000")),
+                require(entry.blocks.stream().anyMatch(block -> block.location() && block.text.equals("-31.920000,115.890000")),
                     "confirmed map coordinates survive SQLite readback");
                 store.deleteNote(entry.id);
             }

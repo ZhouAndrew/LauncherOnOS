@@ -103,10 +103,14 @@ public final class JournalActivity extends Activity {
     private boolean searchMode;
     private boolean journalMode;
     private ClipboardManager clipboard;
-    private View clipboardAction;
-    private Coordinates clipboardCoordinates;
+    private TextView clipboardAction;
+    private String clipboardLocation;
     private long clipboardTimestamp = Long.MIN_VALUE;
     private Coordinates lastLocation;
+    private String sharedLocation;
+    private String mapDestination;
+    private int mapOffset;
+    private AlertDialog locationPreview;
     private final ClipboardManager.OnPrimaryClipChangedListener clipboardListener = this::refreshClipboard;
 
     @Override public void onCreate(Bundle saved) {
@@ -127,6 +131,7 @@ public final class JournalActivity extends Activity {
         if (saved == null) {
             if (journalMode) showJournal();
             else showFolders();
+            receiveLocation(getIntent());
             return;
         }
         folder = saved.getString("folder", JournalStore.DEFAULT);
@@ -135,8 +140,19 @@ public final class JournalActivity extends Activity {
         mediaStart = saved.getInt("mediaStart");
         exportType = saved.getString("exportType");
         pendingCapture = saved.getString("pendingCapture");
+        sharedLocation = saved.getString("sharedLocation");
+        mapDestination = saved.getString("mapDestination");
+        mapOffset = saved.getInt("mapOffset");
         if ("editor".equals(screen)) {
-            if (note == null) note = store.draft(folder);
+            if (note == null) {
+                String draftFolder = saved.getString("draftFolder");
+                String draftId = saved.getString("note");
+                if (draftId == null || draftFolder == null) note = store.draft(folder.isEmpty() ? JournalStore.DEFAULT : folder);
+                else {
+                    note = new JournalStore.Note(draftId, draftFolder);
+                    note.blocks.add(new JournalStore.Block("text", saved.getString("draftText", "")));
+                }
+            }
             showEditor(false);
         } else if ("list".equals(screen)) {
             showList();
@@ -154,6 +170,37 @@ public final class JournalActivity extends Activity {
         out.putInt("mediaStart", mediaStart);
         out.putString("exportType", exportType);
         out.putString("pendingCapture", pendingCapture);
+        out.putString("sharedLocation", sharedLocation);
+        out.putString("mapDestination", mapDestination);
+        out.putInt("mapOffset", mapOffset);
+        if (note != null) {
+            out.putString("draftFolder", note.folder);
+            if (!dirty && JournalStore.JOURNAL.equals(note.folder) && note.blocks.size() == 1) {
+                String first = note.blocks.get(0).text;
+                if (first.length() <= 40) out.putString("draftText", first);
+            }
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (store != null) receiveLocation(intent);
+    }
+
+    private void receiveLocation(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        String value = Coordinates.attachmentValue(text);
+        if (value == null) {
+            toast("分享内容里没有可识别的坐标或地图链接");
+            return;
+        }
+        sharedLocation = value;
+        if ("editor".equals(screen) && note != null && !note.deleted) {
+            showSharedLocation();
+        } else {
+            toast("请选择要插入位置的条目");
+        }
     }
 
     @Override public void onResume() {
@@ -204,6 +251,7 @@ public final class JournalActivity extends Activity {
     private void leaveEditor() {
         if (!save()) return;
         hideKeyboard();
+        mapDestination = null;
         note = null;
         showList();
     }
@@ -668,6 +716,7 @@ public final class JournalActivity extends Activity {
         } else {
             editor.requestFocus();
         }
+        showSharedLocation();
     }
 
     private void openAttachment(NoteEditor.MediaSpan attachment) {
@@ -698,21 +747,34 @@ public final class JournalActivity extends Activity {
         }
     }
 
-    private void openLocation(String coordinates) {
-        Uri geo = Uri.parse("geo:" + coordinates + "?q=" + Uri.encode(coordinates));
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, geo));
-        } catch (ActivityNotFoundException error) {
+    private void openLocation(String value) {
+        Coordinates point = Coordinates.parse(value);
+        if (point != null) {
             try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(mapUrl(coordinates))));
-            } catch (ActivityNotFoundException noBrowser) {
-                toast("找不到可打开位置的地图或浏览器");
-            }
+                startActivity(new Intent(Intent.ACTION_VIEW, geo(point)));
+                return;
+            } catch (ActivityNotFoundException ignored) {}
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(mapUrl(value))));
+        } catch (ActivityNotFoundException error) {
+            toast("找不到可打开位置的地图或浏览器");
         }
     }
 
-    static String mapUrl(String coordinates) {
-        return "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(coordinates);
+    private static Uri geo(Coordinates point) {
+        if (point == null) return Uri.parse("geo:0,0?z=2");
+        String coordinate = point.toString();
+        return Uri.parse("geo:0,0?q=" + Uri.encode(coordinate));
+    }
+
+    static String mapUrl(String value) {
+        String link = Coordinates.mapLink(value);
+        return link != null ? link : "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(value);
+    }
+
+    static String locationTitle(String value) {
+        return Coordinates.mapLink(value) == null ? value : "地图链接";
     }
 
     private void playInline(NoteEditor.MediaSpan attachment) {
@@ -797,39 +859,77 @@ public final class JournalActivity extends Activity {
         android.content.ClipDescription description = clipboard.getPrimaryClipDescription();
         if (description == null || !description.hasMimeType("text/*")) {
             clipboardTimestamp = Long.MIN_VALUE;
-            clipboardCoordinates = null;
+            clipboardLocation = null;
         } else if (description.getTimestamp() != clipboardTimestamp) {
             ClipData clip = clipboard.getPrimaryClip();
             if (clip == null || clip.getItemCount() == 0) return;
-            clipboardCoordinates = Coordinates.parse(clip.getItemAt(0).getText());
+            clipboardLocation = Coordinates.attachmentValue(clip.getItemAt(0).getText());
             clipboardTimestamp = description.getTimestamp();
         }
-        clipboardAction.setVisibility(clipboardCoordinates == null ? View.GONE : View.VISIBLE);
+        clipboardAction.setVisibility(clipboardLocation == null ? View.GONE : View.VISIBLE);
+        if (clipboardLocation != null) {
+            clipboardAction.setText(Coordinates.parse(clipboardLocation) == null
+                ? "预览剪贴板地图链接" : "预览剪贴板坐标");
+        }
     }
 
     private void previewClipboard() {
-        if (clipboardCoordinates == null) return;
+        if (clipboardLocation == null) return;
         captureCaret();
-        Coordinates coordinates = clipboardCoordinates;
+        int offset = note.id.equals(mapDestination) ? mapOffset : mediaStart;
+        previewLocation(clipboardLocation, offset, false);
+    }
+
+    private void showSharedLocation() {
+        if (sharedLocation == null || note == null || note.deleted || !"editor".equals(screen)) return;
+        captureCaret();
+        int offset = note.id.equals(mapDestination) ? mapOffset : mediaStart;
+        previewLocation(sharedLocation, offset, true);
+    }
+
+    private void previewLocation(String value, int offset, boolean shared) {
+        if (locationPreview != null) locationPreview.dismiss();
         JournalStore.Note destination = note;
-        int offset = mediaStart;
-        new AlertDialog.Builder(this).setTitle("预览坐标")
-            .setMessage("纬度 " + coordinates.latitude + "\n经度 " + coordinates.longitude)
-            .setNegativeButton("取消", null)
-            .setNeutralButton("在地图上调整", (dialog, which) -> pickLocation(coordinates, destination, offset))
-            .setPositiveButton("插入位置", (dialog, which) -> addLocation(coordinates, destination, offset))
-            .show();
+        Coordinates point = Coordinates.parse(value);
+        String details = point == null ? value : "纬度 " + point.latitude + "\n经度 " + point.longitude;
+        locationPreview = new AlertDialog.Builder(this).setTitle(point == null ? "预览地图链接" : "预览坐标")
+            .setMessage(details)
+            .setNegativeButton("取消", (dialog, which) -> { if (shared) sharedLocation = null; })
+            .setNeutralButton("用系统地图选点", (dialog, which) -> {
+                if (shared) sharedLocation = null;
+                pickLocation(point, offset);
+            })
+            .setPositiveButton("插入位置", (dialog, which) -> {
+                if (shared) sharedLocation = null;
+                addLocation(value, destination, offset);
+            }).create();
+        locationPreview.setOnCancelListener(dialog -> { if (shared) sharedLocation = null; });
+        locationPreview.setOnDismissListener(dialog -> { if (dialog == locationPreview) locationPreview = null; });
+        locationPreview.show();
     }
 
-    private void pickLocation(Coordinates initial, JournalStore.Note destination, int offset) {
+    private void pickLocation(Coordinates initial, int offset) {
+        if (!save()) return;
         hideKeyboard();
-        CoordinateMap.show(this, initial, chosen -> addLocation(chosen, destination, offset));
+        new AlertDialog.Builder(this).setTitle("在系统地图选点")
+            .setMessage("在地图里选中地点，然后点「分享」并选择「日志三号」。也可以复制经纬度或地图链接，返回正文预览。")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("打开系统地图", (dialog, which) -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, geo(initial)));
+                    mapDestination = note.id;
+                    mapOffset = offset;
+                } catch (ActivityNotFoundException error) {
+                    toast("此设备没有可接收选点的地图应用");
+                }
+            }).show();
     }
 
-    private void addLocation(Coordinates coordinates, JournalStore.Note destination, int offset) {
+    private void addLocation(String value, JournalStore.Note destination, int offset) {
         if (note != destination || !"editor".equals(screen) || note.deleted) return;
-        lastLocation = coordinates;
-        addAttachment("location", coordinates.toString(), "", offset);
+        mapDestination = null;
+        lastLocation = Coordinates.parse(value);
+        addAttachment("location", value, "", offset);
     }
 
     private void attachmentMenu() {
@@ -844,8 +944,8 @@ public final class JournalActivity extends Activity {
                         case 2: captureMedia(true); break;
                         case 3: insertCurrentLocation(); break;
                         case 4: pickAttachment(true); break;
-                        case 5: pickLocation(lastLocation != null ? lastLocation : clipboardCoordinates,
-                            note, mediaStart); break;
+                        case 5: pickLocation(lastLocation != null ? lastLocation : Coordinates.parse(clipboardLocation),
+                            mediaStart); break;
                     }
                 }).show();
     }
@@ -887,7 +987,7 @@ public final class JournalActivity extends Activity {
                 if (note != destination || !"editor".equals(screen)) return;
                 String coordinates = String.format(Locale.ROOT, "%.6f,%.6f",
                     fix.getLatitude(), fix.getLongitude());
-                addLocation(Coordinates.parse(coordinates), destination, offset);
+                addLocation(coordinates, destination, offset);
             }
 
             @Override public void onProviderEnabled(String provider) {}
@@ -1128,9 +1228,9 @@ public final class JournalActivity extends Activity {
                     String url = mapUrl(value);
                     if (html) {
                         body.append("<p><a href=\"").append(escape(url)).append("\">位置 · ")
-                            .append(escape(value)).append("</a></p>\n");
+                            .append(escape(locationTitle(value))).append("</a></p>\n");
                     } else {
-                        body.append("[位置 · ").append(value).append("](").append(url).append(")\n\n");
+                        body.append("[位置 · ").append(locationTitle(value)).append("](<").append(url).append(">)\n\n");
                     }
                 } else if (block.fileBacked()) {
                     files.add(block.file);

@@ -69,7 +69,7 @@ final class NoteExport {
                     } else if ("video".equals(block.kind)) {
                         pages.text("视频 · " + block.text, false);
                     } else if (block.location()) {
-                        pages.text("位置 · " + block.text + "\n" + JournalActivity.mapUrl(block.text), false);
+                        pages.text("位置 · " + JournalActivity.locationTitle(block.text) + "\n" + JournalActivity.mapUrl(block.text), false);
                     } else if ("file".equals(block.kind)) {
                         pages.text("文件 · " + block.text, false);
                     } else {

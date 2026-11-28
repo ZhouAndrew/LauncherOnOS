@@ -344,7 +344,7 @@ final class NoteEditor extends EditText {
             if (block.kind.equals("image")) {
                 label = "正在加载 · " + block.text;
             } else if (block.location()) {
-                label = "位置 · " + block.text;
+                label = "位置 · " + JournalActivity.locationTitle(block.text);
             } else if (block.kind.equals("file")) {
                 label = "文件 · " + block.text;
             } else {
