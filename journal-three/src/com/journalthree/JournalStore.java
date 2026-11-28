@@ -15,6 +15,7 @@ import java.util.UUID;
 
 final class JournalStore implements AutoCloseable {
     static final String DEFAULT = "notes";
+    static final String JOURNAL = "journal-entries";
     static final String TRASH = "trash";
     private static final int VERSION = 1;
     private static final String[] SUMMARY_COLUMNS = {"id", "title", "preview", "modified", "pinned", "deleted"};
@@ -145,6 +146,10 @@ final class JournalStore implements AutoCloseable {
             while (rows.moveToNext()) result.add(new Folder(rows.getString(0), rows.getString(1)));
         }
         return result;
+    }
+
+    void ensureJournalFolder() {
+        db.execSQL("INSERT OR IGNORE INTO folders(id, name) VALUES (?, ?)", new Object[]{JOURNAL, "日志条目"});
     }
 
     void createFolder(Folder folder) {

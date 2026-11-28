@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -50,6 +51,7 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
@@ -99,6 +101,13 @@ public final class JournalActivity extends Activity {
         toast("定位超时，请在信号较好的地方重试");
     };
     private boolean searchMode;
+    private boolean journalMode;
+    private ClipboardManager clipboard;
+    private View clipboardAction;
+    private Coordinates clipboardCoordinates;
+    private long clipboardTimestamp = Long.MIN_VALUE;
+    private Coordinates lastLocation;
+    private final ClipboardManager.OnPrimaryClipChangedListener clipboardListener = this::refreshClipboard;
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -113,8 +122,11 @@ public final class JournalActivity extends Activity {
                 .setPositiveButton("关闭", (dialog, which) -> finish()).setCancelable(false).show();
             return;
         }
+        journalMode = getPreferences(MODE_PRIVATE).getBoolean("journalMode", false);
+        clipboard = getSystemService(ClipboardManager.class);
         if (saved == null) {
-            showFolders();
+            if (journalMode) showJournal();
+            else showFolders();
             return;
         }
         folder = saved.getString("folder", JournalStore.DEFAULT);
@@ -144,7 +156,18 @@ public final class JournalActivity extends Activity {
         out.putString("pendingCapture", pendingCapture);
     }
 
+    @Override public void onResume() {
+        super.onResume();
+        if (clipboard != null) clipboard.addPrimaryClipChangedListener(clipboardListener);
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) refreshClipboard();
+    }
+
     @Override public void onPause() {
+        if (clipboard != null) clipboard.removePrimaryClipChangedListener(clipboardListener);
         save();
         stopVideo();
         super.onPause();
@@ -170,6 +193,7 @@ public final class JournalActivity extends Activity {
                 searchMode = false;
                 showList();
             } else {
+                if (JournalStore.JOURNAL.equals(folder)) setJournalMode(false);
                 showFolders();
             }
         } else {
@@ -305,6 +329,7 @@ public final class JournalActivity extends Activity {
         LinearLayout bar = header("日志三号", null, null);
         bar.addView(action("新建文件夹", this::newFolder));
         LinearLayout content = scrollContent();
+        content.addView(action(journalMode ? "进入日志 · 已启用" : "进入日志", this::showJournal));
         content.addView(label("此设备"));
         folderRow(content, "", "全部备忘录");
         for (JournalStore.Folder entry : store.folders()) folderRow(content, entry.id, entry.name);
@@ -357,16 +382,33 @@ public final class JournalActivity extends Activity {
         dialog.show();
     }
 
+    private void showJournal() {
+        if (!write(store::ensureJournalFolder)) return;
+        setJournalMode(true);
+        folder = JournalStore.JOURNAL;
+        searchMode = false;
+        showList();
+    }
+
+    private void setJournalMode(boolean enabled) {
+        journalMode = enabled;
+        getPreferences(MODE_PRIVATE).edit().putBoolean("journalMode", enabled).apply();
+    }
+
     private void showList() {
         page("list");
-        LinearLayout bar = header(store.folderName(folder), "文件夹", this::showFolders);
+        boolean journal = JournalStore.JOURNAL.equals(folder);
+        LinearLayout bar = header(store.folderName(folder), "文件夹", () -> {
+            if (journal) setJournalMode(false);
+            showFolders();
+        });
         if (!JournalStore.TRASH.equals(folder)) {
             bar.addView(action(searchMode ? "取消搜索" : "搜索", () -> {
                 searchMode = !searchMode;
                 hideKeyboard();
                 showList();
             }));
-            bar.addView(action("新建", this::newNote));
+            if (!journal) bar.addView(action("新建", this::newNote));
         }
         EditText search = new EditText(this);
         if (searchMode) {
@@ -375,6 +417,7 @@ public final class JournalActivity extends Activity {
             search.setContentDescription("搜索备忘录");
             root.addView(search, new LinearLayout.LayoutParams(-1, -2));
         }
+        if (journal) root.addView(action("写当前时间日志", this::newNote));
         ListView content = new ListView(this);
         content.setPadding(dp(20), dp(14), dp(20), dp(20));
         content.setClipToPadding(false);
@@ -463,7 +506,7 @@ public final class JournalActivity extends Activity {
             hideKeyboard();
             searchMode = false;
             note = selected;
-            showEditor(false);
+            showEditor(JournalStore.JOURNAL.equals(folder) && !selected.deleted);
         });
         row.setOnLongClickListener(view -> {
             JournalStore.Note selected = store.find(entry.id);
@@ -498,6 +541,10 @@ public final class JournalActivity extends Activity {
         hideKeyboard();
         searchMode = false;
         note = store.draft(folder.isEmpty() ? JournalStore.DEFAULT : folder);
+        if (JournalStore.JOURNAL.equals(folder)) {
+            String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date());
+            note.blocks.get(0).text = timestamp + "\n";
+        }
         showEditor(true);
     }
 
@@ -567,9 +614,12 @@ public final class JournalActivity extends Activity {
 
     private void showEditor(boolean keyboard) {
         page("editor");
-        LinearLayout bar = header("备忘录", "列表", this::leaveEditor);
+        LinearLayout bar = header(JournalStore.JOURNAL.equals(note.folder) ? "日志" : "备忘录",
+            "列表", this::leaveEditor);
+        clipboardAction = null;
         bar.addView(action("更多", this::editorMenu));
-        if (!note.deleted) bar.addView(action("完成", this::finishEditing));
+        boolean journal = JournalStore.JOURNAL.equals(note.folder);
+        if (!note.deleted) bar.addView(action("完成", journal ? this::leaveEditor : this::finishEditing));
         editorScroll = new ScrollView(this);
         editorScroll.setFillViewport(true);
         root.addView(editorScroll, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -607,9 +657,13 @@ public final class JournalActivity extends Activity {
             }));
             toolbar.addView(action("附件", this::attachmentMenu));
             root.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(52)));
+            clipboardAction = action("预览剪贴板坐标", this::previewClipboard);
+            clipboardAction.setVisibility(View.GONE);
+            root.addView(clipboardAction);
+            refreshClipboard();
         }
         if (keyboard) {
-            noteEditor.setSelection(0);
+            noteEditor.setSelection(journal ? noteEditor.length() : 0);
             showKeyboard(noteEditor);
         } else {
             editor.requestFocus();
@@ -737,11 +791,52 @@ public final class JournalActivity extends Activity {
         mediaStart = start < 0 || end < 0 ? noteEditor.length() : Math.min(start, end);
     }
 
+    private void refreshClipboard() {
+        if (clipboard == null || clipboardAction == null || !"editor".equals(screen)
+                || note == null || note.deleted || !hasWindowFocus()) return;
+        android.content.ClipDescription description = clipboard.getPrimaryClipDescription();
+        if (description == null || !description.hasMimeType("text/*")) {
+            clipboardTimestamp = Long.MIN_VALUE;
+            clipboardCoordinates = null;
+        } else if (description.getTimestamp() != clipboardTimestamp) {
+            ClipData clip = clipboard.getPrimaryClip();
+            if (clip == null || clip.getItemCount() == 0) return;
+            clipboardCoordinates = Coordinates.parse(clip.getItemAt(0).getText());
+            clipboardTimestamp = description.getTimestamp();
+        }
+        clipboardAction.setVisibility(clipboardCoordinates == null ? View.GONE : View.VISIBLE);
+    }
+
+    private void previewClipboard() {
+        if (clipboardCoordinates == null) return;
+        captureCaret();
+        Coordinates coordinates = clipboardCoordinates;
+        JournalStore.Note destination = note;
+        int offset = mediaStart;
+        new AlertDialog.Builder(this).setTitle("预览坐标")
+            .setMessage("纬度 " + coordinates.latitude + "\n经度 " + coordinates.longitude)
+            .setNegativeButton("取消", null)
+            .setNeutralButton("在地图上调整", (dialog, which) -> pickLocation(coordinates, destination, offset))
+            .setPositiveButton("插入位置", (dialog, which) -> addLocation(coordinates, destination, offset))
+            .show();
+    }
+
+    private void pickLocation(Coordinates initial, JournalStore.Note destination, int offset) {
+        hideKeyboard();
+        CoordinateMap.show(this, initial, chosen -> addLocation(chosen, destination, offset));
+    }
+
+    private void addLocation(Coordinates coordinates, JournalStore.Note destination, int offset) {
+        if (note != destination || !"editor".equals(screen) || note.deleted) return;
+        lastLocation = coordinates;
+        addAttachment("location", coordinates.toString(), "", offset);
+    }
+
     private void attachmentMenu() {
         captureCaret();
         if (!save()) return;
         new AlertDialog.Builder(this).setTitle("插入附件")
-            .setItems(new String[]{"选择照片或视频", "拍照", "录制视频", "当前位置", "选择文件"},
+            .setItems(new String[]{"选择照片或视频", "拍照", "录制视频", "当前位置", "选择文件", "地图选点"},
                 (dialog, choice) -> {
                     switch (choice) {
                         case 0: pickAttachment(false); break;
@@ -749,6 +844,8 @@ public final class JournalActivity extends Activity {
                         case 2: captureMedia(true); break;
                         case 3: insertCurrentLocation(); break;
                         case 4: pickAttachment(true); break;
+                        case 5: pickLocation(lastLocation != null ? lastLocation : clipboardCoordinates,
+                            note, mediaStart); break;
                     }
                 }).show();
     }
@@ -790,7 +887,7 @@ public final class JournalActivity extends Activity {
                 if (note != destination || !"editor".equals(screen)) return;
                 String coordinates = String.format(Locale.ROOT, "%.6f,%.6f",
                     fix.getLatitude(), fix.getLongitude());
-                addAttachment("location", coordinates, "", offset);
+                addLocation(Coordinates.parse(coordinates), destination, offset);
             }
 
             @Override public void onProviderEnabled(String provider) {}

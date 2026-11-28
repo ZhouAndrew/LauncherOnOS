@@ -3,6 +3,8 @@ package com.journalthree;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.Uri;
@@ -50,6 +52,7 @@ public final class StoreAcceptance extends Instrumentation {
             verifyPlayback(getTargetContext());
             verifyPhotoAndExport(getTargetContext());
             verifyNewAttachments(getTargetContext());
+            verifyJournalMode(getTargetContext());
             result.putString("stream", "\nPASS: SQLite create, legacy migration, ordered blocks, "
                 + "search, edits, folders, trash, reopen and rollback\n"
                 + "PASS: continuous editor, cross-media selection and replacement, SQLite readback\n"
@@ -57,6 +60,7 @@ public final class StoreAcceptance extends Instrumentation {
                 + "PASS: JPEG rendered in the editor, paginated PDF, original attachment bytes\n"
                 + "PASS: oversized previews are sampled, offscreen photos load on scroll, and HTML ZIP streams\n"
                 + "PASS: system file picker result, inline open, SQLite and original ZIP bytes\n"
+                + "PASS: clipboard coordinate preview, map confirmation, and timed journal editing\n"
                 + (testCurrentLocation ? "PASS: system GPS fix, inline map, and SQLite readback\n" : ""));
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {
@@ -121,6 +125,65 @@ public final class StoreAcceptance extends Instrumentation {
             require(saved.blocks.size() == 1 && saved.blocks.get(0).text.equals(title + "\nReplacement"),
                 "replacement survives close and SQLite reopen");
             store.deleteNote(id);
+        }
+    }
+
+    private void verifyJournalMode(Context context) throws Exception {
+        require(Coordinates.parse("-31.95，115.86").toString().equals("-31.950000,115.860000"), "plain coordinates");
+        require(Coordinates.parse(" 91, 10 ") == null && Coordinates.parse("ordinary note") == null,
+            "invalid latitude and regular prose are ignored");
+        require(Coordinates.parse("https://www.openstreetmap.org/#map=13/-31.95/115.86") != null, "OSM link");
+        require(Coordinates.parse("geo:0,0?q=-31.95%2C115.86") != null, "Android geo link");
+        String body = "Acceptance journal " + UUID.randomUUID();
+        Intent launch = new Intent(context, JournalActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Activity activity = startActivitySync(launch);
+        View root = activity.findViewById(android.R.id.content);
+        ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
+        String title;
+        try {
+            runOnMainSync(() -> {
+                button(root, "进入日志").performClick();
+                button(root, "写当前时间日志").performClick();
+                NoteEditor field = editor(root);
+                require(field.getSelectionStart() == field.length(), "cursor follows the generated timestamp");
+                clipboard.setPrimaryClip(ClipData.newPlainText("coordinate test", "-31.95,115.86"));
+            });
+            awaitUi(() -> {
+                View action = labelledView(root, "预览剪贴板坐标");
+                return action != null && action.isShown();
+            }, "foreground clipboard reveals a coordinate preview action");
+            runOnMainSync(() -> button(root, "预览剪贴板坐标").performClick());
+            clickDialogItem("在地图上调整");
+            clickDialogItem("使用此位置");
+            awaitUi(() -> editor(root).blocks().stream().anyMatch(JournalStore.Block::location),
+                "map confirms and inserts the visible location");
+            String[] timestamp = new String[1];
+            runOnMainSync(() -> {
+                NoteEditor field = editor(root);
+                timestamp[0] = field.blocks().get(0).text.trim();
+                require(timestamp[0].matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"), "automatic timestamp");
+                field.getText().append("\n" + body);
+                button(root, "完成").performClick();
+            });
+            title = timestamp[0];
+            awaitUi(() -> labelledView(root, title) != null, "done goes back to the timestamped journal list");
+            runOnMainSync(() -> {
+                View item = button(root, title);
+                ((View) item.getParent()).performClick();
+                require(editor(root).getText().toString().contains(body), "selecting an older entry reopens that entry");
+                editor(root).getText().append(" edited");
+                button(root, "完成").performClick();
+            });
+            try (JournalStore store = new JournalStore(context.getFilesDir())) {
+                JournalStore.Note entry = store.find(store.list(JournalStore.JOURNAL, body).get(0).id);
+                require(entry.body().contains(body + " edited"), "editing changes the existing journal entry");
+                require(entry.blocks.stream().anyMatch(block -> block.location() && block.text.equals("-31.950000,115.860000")),
+                    "confirmed map coordinates survive SQLite readback");
+                store.deleteNote(entry.id);
+            }
+        } finally {
+            runOnMainSync(activity::finish);
+            waitForIdleSync();
         }
     }
 

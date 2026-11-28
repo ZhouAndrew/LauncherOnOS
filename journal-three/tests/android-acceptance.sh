@@ -26,3 +26,4 @@ grep -q 'PASS: system file picker result' "$artifacts/android-acceptance.txt"
 if [[ "${JOURNAL_ACCEPTANCE_GPS:-0}" == 1 ]]; then
   grep -q 'PASS: system GPS fix' "$artifacts/android-acceptance.txt"
 fi
+grep -q 'PASS: clipboard coordinate preview' "$artifacts/android-acceptance.txt"
