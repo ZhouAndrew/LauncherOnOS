@@ -264,8 +264,8 @@ final class NoteEditor extends EditText {
         Layout layout = getLayout();
         if (layout == null || getWindowVisibility() != VISIBLE || !getLocalVisibleRect(visible)) return;
 
-        int firstLine = layout.getLineForVertical(visible.top + getScrollY() - getTotalPaddingTop());
-        int lastLine = layout.getLineForVertical(visible.bottom + getScrollY() - getTotalPaddingTop());
+        int firstLine = layout.getLineForVertical(visible.top - getTotalPaddingTop());
+        int lastLine = layout.getLineForVertical(visible.bottom - getTotalPaddingTop());
         Editable text = getText();
         MediaSpan[] spans = text.getSpans(layout.getLineStart(firstLine), layout.getLineEnd(lastLine), MediaSpan.class);
         canvas.save();
