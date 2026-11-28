@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -35,6 +36,7 @@ final class NoteExport {
         Set<String> files = new HashSet<>();
         Set<String> names = new HashSet<>();
         try (ZipOutputStream zip = new ZipOutputStream(output)) {
+            zip.setLevel(Deflater.BEST_SPEED);
             for (JournalStore.Block block : blocks) {
                 if (!block.fileBacked() || !files.add(block.file)) continue;
                 String name = block.text.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();

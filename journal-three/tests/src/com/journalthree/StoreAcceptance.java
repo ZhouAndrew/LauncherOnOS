@@ -14,6 +14,7 @@ import android.os.ParcelFileDescriptor;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.ScrollView;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
@@ -54,6 +55,7 @@ public final class StoreAcceptance extends Instrumentation {
                 + "PASS: continuous editor, cross-media selection and replacement, SQLite readback\n"
                 + "PASS: tapped in-body H.264 MP4, playback centered, advanced and returned to the note\n"
                 + "PASS: JPEG rendered in the editor, paginated PDF, original attachment bytes\n"
+                + "PASS: oversized previews are sampled, offscreen photos load on scroll, and HTML ZIP streams\n"
                 + "PASS: system file picker result, inline open, SQLite and original ZIP bytes\n"
                 + (testCurrentLocation ? "PASS: system GPS fix, inline map, and SQLite readback\n" : ""));
             finish(Activity.RESULT_OK, result);
@@ -261,27 +263,50 @@ public final class StoreAcceptance extends Instrumentation {
         String fileName = UUID.randomUUID() + ".jpg";
         File media = new File(context.getFilesDir(), "media");
         File file = new File(media, fileName);
+        File offscreenFile = new File(media, UUID.randomUUID() + ".jpg");
+        View[] editorScroll = new View[1];
         File pdf = File.createTempFile("journal-", ".pdf", context.getCacheDir());
         File zip = File.createTempFile("journal-", ".zip", context.getCacheDir());
         Intent launch = new Intent(context, JournalActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Activity activity = startActivitySync(launch);
         try {
-            Bitmap fixture = Bitmap.createBitmap(180, 120, Bitmap.Config.ARGB_8888);
+            Bitmap fixture = Bitmap.createBitmap(1600, 1200, Bitmap.Config.ARGB_8888);
             fixture.eraseColor(Color.MAGENTA);
             try (OutputStream output = Files.newOutputStream(file.toPath())) {
                 require(fixture.compress(Bitmap.CompressFormat.JPEG, 90, output), "write a camera-style JPEG");
             } finally {
                 fixture.recycle();
             }
+            Bitmap sampled = PhotoPreview.decode(file, 640);
+            require(sampled != null && Math.max(sampled.getWidth(), sampled.getHeight()) <= 640,
+                "large photographs are sampled to the requested limit");
+            sampled.recycle();
+
             JournalStore.Block photo = new JournalStore.Block("image", "拍摄照片.jpg");
             photo.file = fileName;
+            JournalStore.Block second = new JournalStore.Block("image", "later photo");
+            second.file = offscreenFile.getName();
             runOnMainSync(() -> {
                 View root = activity.findViewById(android.R.id.content);
                 button(root, "新建备忘录").performClick();
                 NoteEditor field = editor(root);
                 field.getText().append(title + "\n");
                 field.insertMedia(photo, field.length());
+                for (int line = 0; line < 80; line++) field.getText().append("\nOffscreen " + line);
+                field.getText().append("\n");
+                field.insertMedia(second, field.length());
+                field.setSelection(0);
+                editorScroll[0] = (View) field.getParent().getParent();
                 button(root, "完成").performClick();
+            });
+            awaitPhotoPixels();
+            // The second image is still absent during the first draw. An offscreen decode
+            // would cache it as unavailable and it would stay blank after scrolling.
+            Files.copy(file.toPath(), offscreenFile.toPath());
+            runOnMainSync(() -> {
+                ScrollView scroll = (ScrollView) editorScroll[0];
+                scroll.scrollTo(0, scroll.getChildAt(0).getHeight());
+                require(scroll.getScrollY() > scroll.getHeight(), "first photo is well offscreen");
             });
             awaitPhotoPixels();
             StringBuilder content = new StringBuilder();
@@ -305,6 +330,21 @@ public final class StoreAcceptance extends Instrumentation {
                 }
             }
             try (OutputStream output = Files.newOutputStream(zip.toPath())) {
+                JournalActivity.writeTextArchive(output, "html", title, blocks, media);
+            }
+            try (ZipFile archive = new ZipFile(zip)) {
+                require(archive.getEntry("media/" + fileName) != null, "HTML ZIP includes the original JPEG");
+                try (InputStream input = archive.getInputStream(archive.getEntry("note.html"))) {
+                    java.io.ByteArrayOutputStream document = new java.io.ByteArrayOutputStream();
+                    byte[] buffer = new byte[4096];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) document.write(buffer, 0, read);
+                    String html = new String(document.toByteArray(), StandardCharsets.UTF_8);
+                    require(html.contains("<img") && html.contains("备忘录 line 109")
+                        && html.endsWith("</body></html>"), "HTML stream is complete and flushed before attachments");
+                }
+            }
+            try (OutputStream output = Files.newOutputStream(zip.toPath())) {
                 NoteExport.writeOriginals(blocks, media, output);
             }
             try (ZipFile archive = new ZipFile(zip)) {
@@ -325,6 +365,7 @@ public final class StoreAcceptance extends Instrumentation {
                 for (JournalStore.Summary match : store.list("", title)) store.deleteNote(match.id);
             }
             Files.deleteIfExists(file.toPath());
+            Files.deleteIfExists(offscreenFile.toPath());
             Files.deleteIfExists(pdf.toPath());
             Files.deleteIfExists(zip.toPath());
         }

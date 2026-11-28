@@ -54,3 +54,7 @@ Actions 使用 `JOURNAL_PREVIEW_PACKAGE=com.journalthree.preview.next` 构建新
 「附件 → 选择文件」使用系统文件选择器。文件插在光标处，保留独立的原始副本。点文件卡片可交给系统中能打开它的应用。原始附件 ZIP 和 HTML、Markdown 导出包均包含文件。
 
 Actions 的 0.3.4 预览应用 ID 为 `com.journalthree.preview.attachments`，可与 0.3.3 并装，两个版本的数据目录独立。
+
+## 0.3.5 资源占用
+
+正文仅为当前视口加载照片预览。每个编辑器一次解码一张，缩略图缓存上限为 8 MiB，解码线程空闲五秒后回收。HTML、Markdown 及附件 ZIP 在后台流式导出，同一窗口一次执行一个导出。原始附件字节保留。

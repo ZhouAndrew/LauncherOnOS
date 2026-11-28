@@ -41,11 +41,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
 
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -56,6 +58,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.UUID;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -87,6 +90,7 @@ public final class JournalActivity extends Activity {
     private MediaController videoControls;
     private int mediaStart;
     private String exportType;
+    private boolean exporting;
     private String pendingCapture;
     private LocationListener locationListener;
     private AlertDialog locationDialog;
@@ -381,7 +385,7 @@ public final class JournalActivity extends Activity {
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
         adapter.load("");
         if (searchMode) {
-            search.addTextChangedListener(watcher(adapter::load));
+            search.addTextChangedListener(watcher(() -> adapter.load(search.getText().toString())));
             showKeyboard(search);
         }
     }
@@ -585,11 +589,12 @@ public final class JournalActivity extends Activity {
         noteEditor.setTextSize(18);
         noteEditor.setHint("开始书写");
         noteEditor.load(note.blocks, note.deleted, this::openAttachment);
-        noteEditor.addTextChangedListener(watcher(value -> {
+        noteEditor.addTextChangedListener(watcher(() -> {
             stopVideo();
             changed();
         }));
         editor.addView(noteEditor, new FrameLayout.LayoutParams(-1, -2));
+        editorScroll.setOnScrollChangeListener((view, x, y, oldX, oldY) -> noteEditor.postInvalidateOnAnimation());
 
         if (!note.deleted) {
             divider(root);
@@ -959,6 +964,10 @@ public final class JournalActivity extends Activity {
     }
 
     private void beginExport(String type) {
+        if (exporting) {
+            toast("正在导出，请稍候");
+            return;
+        }
         if (!save() || !note.hasContent()) return;
         if ("originals".equals(type) && note.blocks.stream().noneMatch(JournalStore.Block::fileBacked)) {
             toast("这篇备忘录没有可导出的附件");
@@ -980,92 +989,96 @@ public final class JournalActivity extends Activity {
     }
 
     private void writeExport(Uri destination, String type) {
-        if ("pdf".equals(type) || "originals".equals(type)) {
-            List<JournalStore.Block> blocks = new ArrayList<>(note.blocks);
-            File media = store.media;
-            new Thread(() -> {
-                try (OutputStream stream = getContentResolver().openOutputStream(destination)) {
-                    if (stream == null) throw new IOException("Cannot open export destination");
-                    if ("pdf".equals(type)) NoteExport.writePdf(blocks, media, stream);
-                    else NoteExport.writeOriginals(blocks, media, stream);
-                    runOnUiThread(() -> toast("备忘录已导出"));
-                } catch (IOException | SecurityException error) {
-                    runOnUiThread(() -> toast("导出失败"));
-                }
-            }, "journal-export").start();
-            return;
-        }
-
-        boolean html = "html".equals(type);
-        StringBuilder body = new StringBuilder();
-        Set<String> files = new LinkedHashSet<>();
-        if (html) body.append("<!doctype html><html lang=\"zh\"><meta charset=\"utf-8\"><title>")
-            .append(escape(note.title())).append("</title><body>\n");
-        for (JournalStore.Block block : note.blocks) {
-            String value = block.text;
-            if (block.location()) {
-                String url = mapUrl(value);
-                if (html) {
-                    body.append("<p><a href=\"").append(escape(url)).append("\">位置 · ")
-                        .append(escape(value)).append("</a></p>\n");
-                } else {
-                    body.append("[位置 · ").append(value).append("](").append(url).append(")\n\n");
-                }
-            } else if (block.fileBacked()) {
-                files.add(block.file);
-                String path = "media/" + block.file;
-                if ("video".equals(block.kind)) {
-                    body.append("<video controls src=\"").append(path).append("\"></video>\n\n");
-                } else if ("file".equals(block.kind)) {
-                    if (html) {
-                        body.append("<p><a href=\"").append(path).append("\" download=\"")
-                            .append(escape(value)).append("\">").append(escape(value)).append("</a></p>\n");
-                    } else {
-                        body.append('[').append(markdownLabel(value)).append("](").append(path).append(")\n\n");
-                    }
-                } else if (html) {
-                    body.append("<img alt=\"").append(escape(value)).append("\" src=\"")
-                        .append(path).append("\">\n");
-                } else {
-                    body.append("![").append(markdownLabel(value))
-                        .append("](").append(path).append(")\n\n");
-                }
-            } else if (!value.isEmpty()) {
-                String prefix = "check".equals(block.kind)
-                    ? (block.checked ? "- [x] " : "- [ ] ") : ("heading".equals(block.kind) ? "## " : "");
-                if (html) {
-                    String tag = "heading".equals(block.kind) ? "h2" : "p";
-                    String marker = "check".equals(block.kind) ? (block.checked ? "☑ " : "☐ ") : "";
-                    body.append('<').append(tag).append('>').append(marker)
-                        .append(escape(value).replace("\n", "<br>\n"))
-                        .append("</").append(tag).append(">\n");
-                } else {
-                    body.append(prefix).append(value).append("\n\n");
-                }
-            }
-        }
-        if (html) body.append("</body></html>");
-        byte[] document = body.toString().getBytes(StandardCharsets.UTF_8);
+        if (exporting) return;
+        exporting = true;
+        List<JournalStore.Block> blocks = new ArrayList<>(note.blocks);
+        String title = note.title();
+        File media = store.media;
         new Thread(() -> {
+            boolean completed = false;
             try (OutputStream stream = getContentResolver().openOutputStream(destination)) {
                 if (stream == null) throw new IOException("Cannot open export destination");
-                try (ZipOutputStream archive = new ZipOutputStream(stream)) {
-                    archive.putNextEntry(new ZipEntry("note." + type));
-                    archive.write(document);
-                    archive.closeEntry();
-                    for (String file : files) {
-                        archive.putNextEntry(new ZipEntry("media/" + file));
-                        try (InputStream source = new java.io.FileInputStream(new File(store.media, file))) {
-                            copy(source, archive);
-                        }
-                        archive.closeEntry();
-                    }
-                }
-                runOnUiThread(() -> toast("备忘录已导出"));
+                if ("pdf".equals(type)) NoteExport.writePdf(blocks, media, stream);
+                else if ("originals".equals(type)) NoteExport.writeOriginals(blocks, media, stream);
+                else writeTextArchive(stream, type, title, blocks, media);
+                completed = true;
             } catch (IOException | SecurityException error) {
-                runOnUiThread(() -> toast("导出失败"));
+                completed = false;
+                android.util.Log.w("JournalThree", "Cannot export note", error);
+            } finally {
+                boolean success = completed;
+                runOnUiThread(() -> {
+                    exporting = false;
+                    if (!isDestroyed()) toast(success ? "备忘录已导出" : "导出失败");
+                });
             }
         }, "journal-export").start();
+    }
+
+    static void writeTextArchive(OutputStream stream, String type, String title,
+                                 List<JournalStore.Block> blocks, File media) throws IOException {
+        boolean html = "html".equals(type);
+        Set<String> files = new LinkedHashSet<>();
+        try (ZipOutputStream archive = new ZipOutputStream(stream)) {
+            archive.setLevel(Deflater.BEST_SPEED);
+            archive.putNextEntry(new ZipEntry("note." + type));
+            BufferedWriter body = new BufferedWriter(new OutputStreamWriter(archive, StandardCharsets.UTF_8));
+            if (html) body.append("<!doctype html><html lang=\"zh\"><meta charset=\"utf-8\"><title>")
+                .append(escape(title)).append("</title><body>\n");
+            for (JournalStore.Block block : blocks) {
+                String value = block.text;
+                if (block.location()) {
+                    String url = mapUrl(value);
+                    if (html) {
+                        body.append("<p><a href=\"").append(escape(url)).append("\">位置 · ")
+                            .append(escape(value)).append("</a></p>\n");
+                    } else {
+                        body.append("[位置 · ").append(value).append("](").append(url).append(")\n\n");
+                    }
+                } else if (block.fileBacked()) {
+                    files.add(block.file);
+                    String path = "media/" + block.file;
+                    if ("video".equals(block.kind)) {
+                        body.append("<video controls src=\"").append(path).append("\"></video>\n\n");
+                    } else if ("file".equals(block.kind)) {
+                        if (html) {
+                            body.append("<p><a href=\"").append(path).append("\" download=\"")
+                                .append(escape(value)).append("\">").append(escape(value)).append("</a></p>\n");
+                        } else {
+                            body.append('[').append(markdownLabel(value)).append("](").append(path).append(")\n\n");
+                        }
+                    } else if (html) {
+                        body.append("<img alt=\"").append(escape(value)).append("\" src=\"")
+                            .append(path).append("\">\n");
+                    } else {
+                        body.append("![").append(markdownLabel(value))
+                            .append("](").append(path).append(")\n\n");
+                    }
+                } else if (!value.isEmpty()) {
+                    String prefix = "check".equals(block.kind)
+                        ? (block.checked ? "- [x] " : "- [ ] ") : ("heading".equals(block.kind) ? "## " : "");
+                    if (html) {
+                        String tag = "heading".equals(block.kind) ? "h2" : "p";
+                        String marker = "check".equals(block.kind) ? (block.checked ? "☑ " : "☐ ") : "";
+                        body.append('<').append(tag).append('>').append(marker)
+                            .append(escape(value).replace("\n", "<br>\n"))
+                            .append("</").append(tag).append(">\n");
+                    } else {
+                        body.append(prefix).append(value).append("\n\n");
+                    }
+                }
+            }
+            if (html) body.append("</body></html>");
+            body.flush();
+            archive.closeEntry();
+            for (String file : files) {
+                archive.putNextEntry(new ZipEntry("media/" + file));
+                try (InputStream source = new java.io.FileInputStream(new File(media, file))) {
+                    copy(source, archive);
+                }
+                archive.closeEntry();
+            }
+        }
     }
 
     private static long copy(InputStream source, OutputStream target) throws IOException {
@@ -1088,11 +1101,11 @@ public final class JournalActivity extends Activity {
             .replace("\"", "&quot;");
     }
 
-    private TextWatcher watcher(java.util.function.Consumer<String> changedText) {
+    private TextWatcher watcher(Runnable changedText) {
         return new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence text, int start, int before, int count) {
-                changedText.accept(text.toString());
+                changedText.run();
             }
             @Override public void afterTextChanged(Editable text) {}
         };

@@ -21,6 +21,7 @@ grep -q 'PASS: SQLite' "$artifacts/android-acceptance.txt"
 grep -q 'PASS: continuous editor' "$artifacts/android-acceptance.txt"
 grep -q 'PASS: tapped in-body' "$artifacts/android-acceptance.txt"
 grep -q 'PASS: JPEG rendered' "$artifacts/android-acceptance.txt"
+grep -q 'PASS: oversized previews are sampled' "$artifacts/android-acceptance.txt"
 grep -q 'PASS: system file picker result' "$artifacts/android-acceptance.txt"
 if [[ "${JOURNAL_ACCEPTANCE_GPS:-0}" == 1 ]]; then
   grep -q 'PASS: system GPS fix' "$artifacts/android-acceptance.txt"

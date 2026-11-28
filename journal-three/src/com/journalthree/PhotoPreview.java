@@ -37,7 +37,7 @@ final class PhotoPreview {
 
     private static int sampleSize(int side, int maximumSide) {
         int sample = 1;
-        while (side / sample > maximumSide) sample *= 2;
+        while ((side - 1) / sample >= maximumSide) sample *= 2;
         return sample;
     }
 }

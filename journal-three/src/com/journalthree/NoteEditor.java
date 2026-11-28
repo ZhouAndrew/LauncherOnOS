@@ -6,7 +6,11 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Layout;
 import android.text.Editable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -18,8 +22,9 @@ import android.widget.EditText;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /** One Android text buffer and selection for the entire note. */
 final class NoteEditor extends EditText {
@@ -28,12 +33,19 @@ final class NoteEditor extends EditText {
     private static final int PANEL = 0xffe5ede2;
     private static final int FOREST = 0xff224b40;
     private final File media;
-    private final ExecutorService previews = Executors.newFixedThreadPool(2);
-    private final LruCache<String, Bitmap> bitmaps = new LruCache<String, Bitmap>(12 * 1024 * 1024) {
+    private static final int PHOTO_HEIGHT_DP = 180;
+    private static final int PREVIEW_CACHE_BYTES = 8 * 1024 * 1024;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ThreadPoolExecutor previews = new ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(1), work -> new Thread(work, "journal-photo-preview"));
+    private final LruCache<String, Bitmap> bitmaps = new LruCache<String, Bitmap>(PREVIEW_CACHE_BYTES) {
         @Override protected int sizeOf(String path, Bitmap bitmap) { return bitmap.getAllocationByteCount(); }
     };
-    private final java.util.Set<String> loading = new java.util.HashSet<>();
-    private final java.util.Set<String> unavailable = new java.util.HashSet<>();
+    private final LruCache<String, Boolean> unavailable = new LruCache<>(128);
+    private final Rect visible = new Rect();
+    private final RectF photoDestination = new RectF();
+    private final Paint photoPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private boolean decoding;
     private final float slop;
     private float downX;
     private float downY;
@@ -247,35 +259,53 @@ final class NoteEditor extends EditText {
         super.onMeasure(width, height);
     }
 
+    @Override protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        Layout layout = getLayout();
+        if (layout == null || getWindowVisibility() != VISIBLE || !getLocalVisibleRect(visible)) return;
+
+        int firstLine = layout.getLineForVertical(visible.top + getScrollY() - getTotalPaddingTop());
+        int lastLine = layout.getLineForVertical(visible.bottom + getScrollY() - getTotalPaddingTop());
+        Editable text = getText();
+        MediaSpan[] spans = text.getSpans(layout.getLineStart(firstLine), layout.getLineEnd(lastLine), MediaSpan.class);
+        canvas.save();
+        canvas.translate(getTotalPaddingLeft(), getTotalPaddingTop());
+        for (MediaSpan span : spans) {
+            if (!span.block.kind.equals("image") || span.bounds.isEmpty()) continue;
+            Bitmap image = bitmaps.get(span.block.file);
+            if (image != null) {
+                span.drawPhoto(canvas, image);
+            } else if (unavailable.get(span.block.file) != null) {
+                span.drawPanel(canvas, "无法预览 · " + span.block.text, photoPaint);
+            } else if (!decoding) {
+                decodePhoto(span.block.file);
+            }
+        }
+        canvas.restore();
+    }
+
     @Override protected void onDetachedFromWindow() {
         previews.shutdownNow();
+        bitmaps.evictAll();
+        unavailable.evictAll();
         super.onDetachedFromWindow();
     }
 
-    private void requestBitmap(String name) {
-        if (previews.isShutdown() || unavailable.contains(name) || !loading.add(name)) return;
+    private void decodePhoto(String name) {
+        if (previews.isShutdown()) return;
+        decoding = true;
+        int visibleCards = getResources().getDisplayMetrics().heightPixels / dp(PHOTO_HEIGHT_DP) + 2;
+        int maxSide = Math.min(640, (int) Math.sqrt(PREVIEW_CACHE_BYTES / (8.0 * visibleCards)));
         previews.execute(() -> {
-            Bitmap image = PhotoPreview.decode(new File(media, name), 1000);
-            post(() -> {
-                loading.remove(name);
-                if (image == null) unavailable.add(name);
+            Bitmap image = PhotoPreview.decode(new File(media, name), maxSide);
+            main.post(() -> {
+                decoding = false;
+                if (previews.isShutdown()) return;
+                if (image == null) unavailable.put(name, true);
                 else bitmaps.put(name, image);
-                refreshPhotoSpans(name);
+                postInvalidateOnAnimation();
             });
         });
-    }
-
-    private void refreshPhotoSpans(String name) {
-        Editable text = getText();
-        for (MediaSpan span : text.getSpans(0, text.length(), MediaSpan.class)) {
-            if (!span.block.file.equals(name)) continue;
-            int start = text.getSpanStart(span);
-            int end = text.getSpanEnd(span);
-            int flags = text.getSpanFlags(span);
-            // Notify EditText so its cached text drawing is updated after background decoding.
-            text.removeSpan(span);
-            text.setSpan(span, start, end, flags);
-        }
     }
 
     private static final class Heading extends android.text.style.MetricAffectingSpan {
@@ -296,7 +326,7 @@ final class NoteEditor extends EditText {
         MediaSpan(JournalStore.Block block) { this.block = block; }
         private int height() {
             if (block.kind.equals("video")) return dp(205);
-            return dp(block.kind.equals("image") ? 180 : 52);
+            return dp(block.kind.equals("image") ? PHOTO_HEIGHT_DP : 52);
         }
 
         @Override public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
@@ -310,37 +340,41 @@ final class NoteEditor extends EditText {
         @Override public void draw(Canvas canvas, CharSequence text, int start, int end, float x,
                                    int top, int baseline, int bottom, Paint paint) {
             bounds.set(x, baseline - height(), x + getSize(paint, text, start, end, null), baseline);
-            Paint ink = new Paint(paint);
-            ink.setColor(PANEL);
-            canvas.drawRoundRect(bounds, dp(10), dp(10), ink);
+            String label;
             if (block.kind.equals("image")) {
-                Bitmap image = bitmaps.get(block.file);
-                if (image == null) {
-                    requestBitmap(block.file);
-                } else {
-                    float scale = Math.min(bounds.width() / image.getWidth(), bounds.height() / image.getHeight());
-                    float width = image.getWidth() * scale;
-                    float height = image.getHeight() * scale;
-                    RectF destination = new RectF(bounds.centerX() - width / 2, bounds.centerY() - height / 2,
-                        bounds.centerX() + width / 2, bounds.centerY() + height / 2);
-                    ink.setFilterBitmap(true);
-                    canvas.drawBitmap(image, null, destination, ink);
-                    return;
-                }
-            }
-            String label = "播放视频";
-            if (block.kind.equals("image")) {
-                label = (unavailable.contains(block.file) ? "无法预览 · " : "正在加载 · ") + block.text;
+                label = "正在加载 · " + block.text;
             } else if (block.location()) {
                 label = "位置 · " + block.text;
             } else if (block.kind.equals("file")) {
                 label = "文件 · " + block.text;
+            } else {
+                label = "播放视频";
             }
-            label = android.text.TextUtils.ellipsize(label, new android.text.TextPaint(ink),
+            drawPanel(canvas, label, paint);
+        }
+
+        private void drawPanel(Canvas canvas, String label, Paint paint) {
+            android.text.TextPaint ink = new android.text.TextPaint(paint);
+            if (ink.getTextSize() < dp(14)) ink.setTextSize(dp(14));
+            ink.setColor(PANEL);
+            canvas.drawRoundRect(bounds, dp(10), dp(10), ink);
+            label = android.text.TextUtils.ellipsize(label, ink,
                 Math.max(0, bounds.width() - dp(24)), android.text.TextUtils.TruncateAt.END).toString();
             ink.setColor(FOREST);
             ink.setTextAlign(Paint.Align.CENTER);
             canvas.drawText(label, bounds.centerX(), bounds.centerY(), ink);
+        }
+
+        // Keep bitmaps out of EditText's cached text display lists.
+        private void drawPhoto(Canvas canvas, Bitmap image) {
+            photoPaint.setColor(PANEL);
+            canvas.drawRoundRect(bounds, dp(10), dp(10), photoPaint);
+            float scale = Math.min(bounds.width() / image.getWidth(), bounds.height() / image.getHeight());
+            float halfWidth = image.getWidth() * scale / 2;
+            float halfHeight = image.getHeight() * scale / 2;
+            photoDestination.set(bounds.centerX() - halfWidth, bounds.centerY() - halfHeight,
+                bounds.centerX() + halfWidth, bounds.centerY() + halfHeight);
+            canvas.drawBitmap(image, null, photoDestination, photoPaint);
         }
     }
 
