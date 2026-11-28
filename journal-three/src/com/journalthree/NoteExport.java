@@ -36,7 +36,7 @@ final class NoteExport {
         Set<String> names = new HashSet<>();
         try (ZipOutputStream zip = new ZipOutputStream(output)) {
             for (JournalStore.Block block : blocks) {
-                if (!block.media() || !files.add(block.file)) continue;
+                if (!block.fileBacked() || !files.add(block.file)) continue;
                 String name = block.text.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
                 if (name.isEmpty() || name.equals(".") || name.equals("..")) name = block.file;
                 int dot = name.lastIndexOf('.');
@@ -66,6 +66,10 @@ final class NoteExport {
                         else pages.photo(photo);
                     } else if ("video".equals(block.kind)) {
                         pages.text("视频 · " + block.text, false);
+                    } else if (block.location()) {
+                        pages.text("位置 · " + block.text + "\n" + JournalActivity.mapUrl(block.text), false);
+                    } else if ("file".equals(block.kind)) {
+                        pages.text("文件 · " + block.text, false);
                     } else {
                         String marker = "check".equals(block.kind) ? (block.checked ? "☑ " : "☐ ") : "";
                         if (!block.text.isEmpty() || !marker.isEmpty()) {

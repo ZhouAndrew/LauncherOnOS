@@ -40,9 +40,9 @@ final class NoteEditor extends EditText {
     private long downTime;
     private boolean readOnly;
     private int availableWidth;
-    private VideoAction videoAction;
+    private AttachmentAction attachmentAction;
 
-    interface VideoAction { void open(MediaSpan span); }
+    interface AttachmentAction { void open(MediaSpan span); }
 
     NoteEditor(Context context, File media) {
         super(context);
@@ -50,17 +50,17 @@ final class NoteEditor extends EditText {
         slop = android.view.ViewConfiguration.get(context).getScaledTouchSlop();
     }
 
-    void load(List<JournalStore.Block> blocks, boolean readOnly, VideoAction videoAction) {
+    void load(List<JournalStore.Block> blocks, boolean readOnly, AttachmentAction attachmentAction) {
         this.readOnly = readOnly;
-        this.videoAction = videoAction;
+        this.attachmentAction = attachmentAction;
         SpannableStringBuilder body = new SpannableStringBuilder();
         JournalStore.Block previous = null;
         for (JournalStore.Block block : blocks) {
-            if (previous != null && !previous.media() && !block.media() && body.length() > 0
+            if (previous != null && !previous.attachment() && !block.attachment() && body.length() > 0
                 && body.charAt(body.length() - 1) != '\n' && !block.text.startsWith("\n")) {
                 body.append('\n');
             }
-            if (block.media()) {
+            if (block.attachment()) {
                 appendObject(body, new MediaSpan(block));
             } else {
                 if (block.kind.equals("check")) appendObject(body, new CheckSpan(block.checked));
@@ -223,8 +223,8 @@ final class NoteEditor extends EditText {
         float y = event.getY() - getTotalPaddingTop() + getScrollY();
         Editable text = getText();
         for (MediaSpan span : text.getSpans(0, text.length(), MediaSpan.class)) {
-            if (span.block.kind.equals("video") && span.bounds.contains(x, y)) {
-                videoAction.open(span);
+            if (!span.block.kind.equals("image") && span.bounds.contains(x, y)) {
+                attachmentAction.open(span);
                 return true;
             }
         }
@@ -294,7 +294,10 @@ final class NoteEditor extends EditText {
         final RectF bounds = new RectF();
 
         MediaSpan(JournalStore.Block block) { this.block = block; }
-        private int height() { return dp(block.kind.equals("video") ? 205 : 180); }
+        private int height() {
+            if (block.kind.equals("video")) return dp(205);
+            return dp(block.kind.equals("image") ? 180 : 52);
+        }
 
         @Override public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
             if (fm != null) {
@@ -328,7 +331,13 @@ final class NoteEditor extends EditText {
             String label = "播放视频";
             if (block.kind.equals("image")) {
                 label = (unavailable.contains(block.file) ? "无法预览 · " : "正在加载 · ") + block.text;
+            } else if (block.location()) {
+                label = "位置 · " + block.text;
+            } else if (block.kind.equals("file")) {
+                label = "文件 · " + block.text;
             }
+            label = android.text.TextUtils.ellipsize(label, new android.text.TextPaint(ink),
+                Math.max(0, bounds.width() - dp(24)), android.text.TextUtils.TruncateAt.END).toString();
             ink.setColor(FOREST);
             ink.setTextAlign(Paint.Align.CENTER);
             canvas.drawText(label, bounds.centerX(), bounds.centerY(), ink);

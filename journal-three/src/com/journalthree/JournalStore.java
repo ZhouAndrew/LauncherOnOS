@@ -33,7 +33,9 @@ final class JournalStore implements AutoCloseable {
 
         Block(String kind, String text) { this.kind = kind; this.text = text; }
 
-        boolean media() { return kind.equals("image") || kind.equals("video"); }
+        boolean location() { return kind.equals("location"); }
+        boolean fileBacked() { return kind.equals("image") || kind.equals("video") || kind.equals("file"); }
+        boolean attachment() { return fileBacked() || location(); }
     }
 
     static final class Note {
@@ -48,7 +50,7 @@ final class JournalStore implements AutoCloseable {
 
         String title() {
             for (Block block : blocks) {
-                if (!block.media() && !block.text.trim().isEmpty()) {
+                if (!block.attachment() && !block.text.trim().isEmpty()) {
                     return block.text.trim().split("\\R", 2)[0];
                 }
             }
@@ -65,7 +67,7 @@ final class JournalStore implements AutoCloseable {
         }
 
         boolean hasContent() {
-            for (Block block : blocks) if (block.media() || block.kind.equals("check") || !block.text.trim().isEmpty()) return true;
+            for (Block block : blocks) if (block.attachment() || block.kind.equals("check") || !block.text.trim().isEmpty()) return true;
             return false;
         }
     }

@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.pdf.PdfRenderer;
@@ -31,8 +34,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
 public final class StoreAcceptance extends Instrumentation {
+    private boolean testCurrentLocation;
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
+        testCurrentLocation = arguments != null && "true".equals(arguments.getString("testCurrentLocation"));
         start();
     }
 
@@ -43,11 +48,14 @@ public final class StoreAcceptance extends Instrumentation {
             verifyEditor(getTargetContext());
             verifyPlayback(getTargetContext());
             verifyPhotoAndExport(getTargetContext());
+            verifyNewAttachments(getTargetContext());
             result.putString("stream", "\nPASS: SQLite create, legacy migration, ordered blocks, "
                 + "search, edits, folders, trash, reopen and rollback\n"
                 + "PASS: continuous editor, cross-media selection and replacement, SQLite readback\n"
                 + "PASS: tapped in-body H.264 MP4, playback centered, advanced and returned to the note\n"
-                + "PASS: JPEG rendered in the editor, paginated PDF, original attachment bytes\n");
+                + "PASS: JPEG rendered in the editor, paginated PDF, original attachment bytes\n"
+                + "PASS: system file picker result, inline open, SQLite and original ZIP bytes\n"
+                + (testCurrentLocation ? "PASS: system GPS fix, inline map, and SQLite readback\n" : ""));
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {
             result.putString("stream", android.util.Log.getStackTraceString(error));
@@ -112,6 +120,140 @@ public final class StoreAcceptance extends Instrumentation {
                 "replacement survives close and SQLite reopen");
             store.deleteNote(id);
         }
+    }
+
+    private void verifyNewAttachments(Context context) throws Exception {
+        String title = "New attachment acceptance " + UUID.randomUUID();
+        String label = "原始附件.bin";
+        byte[] fixture = {0, 7, 0, -1, 12};
+        File media = new File(context.getFilesDir(), "media");
+        File source = new File(media, UUID.randomUUID() + ".bin");
+        File zip = File.createTempFile("journal-attachments-", ".zip", context.getCacheDir());
+        Intent intent = new Intent(context, JournalActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Activity activity = startActivitySync(intent);
+        View root = activity.findViewById(android.R.id.content);
+        IntentFilter picker = new IntentFilter(Intent.ACTION_OPEN_DOCUMENT);
+        picker.addCategory(Intent.CATEGORY_OPENABLE);
+        picker.addDataType("*/*");
+        Uri fixtureUri = CaptureProvider.attachmentUri(context, source.getName(), label);
+        ActivityMonitor filePick = addMonitor(picker,
+            new ActivityResult(Activity.RESULT_OK, new Intent().setData(fixtureUri)), true);
+        IntentFilter fileView = new IntentFilter(Intent.ACTION_VIEW);
+        fileView.addDataScheme("content");
+        fileView.addDataType("*/*");
+        ActivityMonitor fileOpen = addMonitor(fileView, null, true);
+        IntentFilter mapView = new IntentFilter(Intent.ACTION_VIEW);
+        mapView.addDataScheme("geo");
+        ActivityMonitor locationOpen = addMonitor(mapView, null, true);
+        try {
+            Files.write(source.toPath(), fixture);
+            runOnMainSync(() -> {
+                button(root, "新建备忘录").performClick();
+                NoteEditor field = editor(root);
+                field.getText().append(title + "\n");
+                field.setSelection(field.length());
+                button(root, "附件").performClick();
+            });
+            clickDialogItem("选择文件");
+            awaitUi(() -> editor(root).blocks().stream().anyMatch(block -> "file".equals(block.kind)),
+                "system file picker result inserts a file block");
+            require(filePick.getHits() == 1, "file chooser uses ACTION_OPEN_DOCUMENT");
+
+            if (testCurrentLocation) {
+                runOnMainSync(() -> button(root, "附件").performClick());
+                clickDialogItem("当前位置");
+                awaitUi(() -> editor(root).blocks().stream().anyMatch(JournalStore.Block::location),
+                    "location attachment is inserted from the Android location service");
+            }
+
+            runOnMainSync(() -> button(root, "完成").performClick());
+            if (testCurrentLocation) tapAttachment(activity, root, "location");
+            tapAttachment(activity, root, "file");
+            require(fileOpen.getHits() == 1, "tapping the file requests an Android viewer");
+            if (testCurrentLocation) require(locationOpen.getHits() == 1, "tapping the position opens a map");
+
+            try (JournalStore store = new JournalStore(context.getFilesDir())) {
+                JournalStore.Note saved = store.find(store.list("", title).get(0).id);
+                JournalStore.Block attached = saved.blocks.stream().filter(x -> "file".equals(x.kind))
+                    .findFirst().orElseThrow(() -> new AssertionError("file survived SQLite readback"));
+                require(label.equals(attached.text), "original display name survives SQLite readback");
+                require(!attached.file.equals(source.getName()), "the app keeps an independent copy");
+                require(Arrays.equals(fixture, Files.readAllBytes(new File(media, attached.file).toPath())),
+                    "file is copied without transformation");
+                if (testCurrentLocation) {
+                    JournalStore.Block location = saved.blocks.stream().filter(JournalStore.Block::location)
+                        .findFirst().orElseThrow(() -> new AssertionError("location survived SQLite readback"));
+                    String[] coords = location.text.split(",");
+                    require(coords.length == 2 && Math.abs(Double.parseDouble(coords[0]) + 31.95) < 0.001
+                        && Math.abs(Double.parseDouble(coords[1]) - 115.86) < 0.001 && location.file.isEmpty(),
+                        "SQLite keeps the detected coordinates in latitude,longitude order");
+                }
+                try (OutputStream output = Files.newOutputStream(zip.toPath())) {
+                    NoteExport.writeOriginals(saved.blocks, media, output);
+                }
+                try (ZipFile exported = new ZipFile(zip)) {
+                    require(exported.size() == 1 && exported.getEntry(label) != null, "ZIP uses original name");
+                    byte[] read = new byte[fixture.length];
+                    try (java.io.DataInputStream input =
+                            new java.io.DataInputStream(exported.getInputStream(exported.getEntry(label)))) {
+                        input.readFully(read);
+                        require(Arrays.equals(read, fixture) && input.read() == -1, "arbitrary file bytes survive ZIP");
+                    }
+                }
+                Files.deleteIfExists(new File(media, attached.file).toPath());
+                store.deleteNote(saved.id);
+            }
+        } finally {
+            removeMonitor(filePick);
+            removeMonitor(fileOpen);
+            removeMonitor(locationOpen);
+            runOnMainSync(activity::finish);
+            waitForIdleSync();
+            Files.deleteIfExists(source.toPath());
+            Files.deleteIfExists(zip.toPath());
+        }
+    }
+
+    private void clickDialogItem(String label) {
+        long deadline = SystemClock.uptimeMillis() + 5_000;
+        do {
+            AccessibilityNodeInfo window = getUiAutomation().getRootInActiveWindow();
+            if (window != null) {
+                for (AccessibilityNodeInfo node : window.findAccessibilityNodeInfosByText(label)) {
+                    if (!label.contentEquals(node.getText())) continue;
+                    for (AccessibilityNodeInfo action = node; action != null; action = action.getParent()) {
+                        if (action.isClickable() && action.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return;
+                    }
+                }
+            }
+            SystemClock.sleep(80);
+        } while (SystemClock.uptimeMillis() < deadline);
+        throw new AssertionError("Missing attachment picker action: " + label);
+    }
+
+    private void tapAttachment(Activity activity, View root, String kind) {
+        awaitUi(() -> {
+            NoteEditor field = editor(root);
+            return Arrays.stream(field.getText().getSpans(0, field.length(), NoteEditor.MediaSpan.class))
+                .anyMatch(span -> kind.equals(span.block.kind) && !span.bounds.isEmpty());
+        }, "attachment is drawn before tapping: " + kind);
+        runOnMainSync(() -> {
+            NoteEditor field = editor(root);
+            NoteEditor.MediaSpan span = Arrays.stream(
+                field.getText().getSpans(0, field.length(), NoteEditor.MediaSpan.class))
+                .filter(item -> kind.equals(item.block.kind)).findFirst().get();
+            int[] origin = new int[2];
+            field.getLocationInWindow(origin);
+            float x = origin[0] + field.getTotalPaddingLeft() + span.bounds.centerX() - field.getScrollX();
+            float y = origin[1] + field.getTotalPaddingTop() + span.bounds.centerY() - field.getScrollY();
+            long now = SystemClock.uptimeMillis();
+            MotionEvent down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0);
+            MotionEvent up = MotionEvent.obtain(now, now + 35, MotionEvent.ACTION_UP, x, y, 0);
+            activity.dispatchTouchEvent(down);
+            activity.dispatchTouchEvent(up);
+            down.recycle();
+            up.recycle();
+        });
     }
 
     private void verifyPhotoAndExport(Context context) throws Exception {

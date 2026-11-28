@@ -46,3 +46,11 @@ adb shell am instrument -w com.journalthree.tests/com.journalthree.StoreAcceptan
 ## 0.3.3 并装预览
 
 Actions 使用 `JOURNAL_PREVIEW_PACKAGE=com.journalthree.preview.next` 构建新版，可与 0.3.2 预览并装。两个版本的数据目录独立。用已有包名覆盖安装时，仍需原 APK 的签名密钥。
+
+## 0.3.4 附件
+
+「附件 → 当前位置」通过 Android 获取一次当前位置。点正文里的位置可打开地图，HTML 和 Markdown 中保留地图链接。使用定位时才请求前台权限。
+
+「附件 → 选择文件」使用系统文件选择器。文件插在光标处，保留独立的原始副本。点文件卡片可交给系统中能打开它的应用。原始附件 ZIP 和 HTML、Markdown 导出包均包含文件。
+
+Actions 的 0.3.4 预览应用 ID 为 `com.journalthree.preview.attachments`，可与 0.3.3 并装，两个版本的数据目录独立。

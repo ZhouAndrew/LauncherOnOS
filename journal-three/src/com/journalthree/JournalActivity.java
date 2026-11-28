@@ -1,18 +1,24 @@
 package com.journalthree;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.database.SQLException;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.provider.MediaStore;
 import android.text.Editable;
@@ -44,7 +50,11 @@ import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -58,6 +68,8 @@ public final class JournalActivity extends Activity {
     private static final int PICK = 1;
     private static final int EXPORT = 2;
     private static final int CAPTURE = 3;
+    private static final int PICK_FILE = 4;
+    private static final int LOCATION_PERMISSION = 5;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable autosave = this::save;
@@ -76,6 +88,12 @@ public final class JournalActivity extends Activity {
     private int mediaStart;
     private String exportType;
     private String pendingCapture;
+    private LocationListener locationListener;
+    private AlertDialog locationDialog;
+    private final Runnable locationTimeout = () -> {
+        stopLocating();
+        toast("定位超时，请在信号较好的地方重试");
+    };
     private boolean searchMode;
 
     @Override public void onCreate(Bundle saved) {
@@ -126,6 +144,11 @@ public final class JournalActivity extends Activity {
         save();
         stopVideo();
         super.onPause();
+    }
+
+    @Override public void onStop() {
+        stopLocating();
+        super.onStop();
     }
 
     @Override public void onDestroy() {
@@ -489,7 +512,7 @@ public final class JournalActivity extends Activity {
                         .setNegativeButton("取消", null).setPositiveButton("删除", (prompt, button) -> {
                             if (write(() -> store.deleteNote(entry.id))) {
                                 for (JournalStore.Block block : entry.blocks) {
-                                    if (block.media()) new File(store.media, block.file).delete();
+                                    if (block.fileBacked()) new File(store.media, block.file).delete();
                                 }
                                 if (note == entry) note = null;
                                 showList();
@@ -561,7 +584,7 @@ public final class JournalActivity extends Activity {
             InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         noteEditor.setTextSize(18);
         noteEditor.setHint("开始书写");
-        noteEditor.load(note.blocks, note.deleted, this::playInline);
+        noteEditor.load(note.blocks, note.deleted, this::openAttachment);
         noteEditor.addTextChangedListener(watcher(value -> {
             stopVideo();
             changed();
@@ -586,6 +609,51 @@ public final class JournalActivity extends Activity {
         } else {
             editor.requestFocus();
         }
+    }
+
+    private void openAttachment(NoteEditor.MediaSpan attachment) {
+        JournalStore.Block item = attachment.block;
+        if ("video".equals(item.kind)) {
+            playInline(attachment);
+        } else if (item.location()) {
+            openLocation(item.text);
+        } else {
+            openFile(item);
+        }
+    }
+
+    private void openFile(JournalStore.Block item) {
+        if (!new File(store.media, item.file).isFile()) {
+            toast("找不到附件文件");
+            return;
+        }
+        Uri uri = CaptureProvider.attachmentUri(this, item.file, item.text);
+        String mime = CaptureProvider.attachmentType(item.file);
+        Intent open = new Intent(Intent.ACTION_VIEW).setDataAndType(uri,
+            "application/octet-stream".equals(mime) ? "*/*" : mime)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(open);
+        } catch (ActivityNotFoundException | SecurityException error) {
+            toast("没有可打开此文件的应用，可在「更多」中导出原始附件");
+        }
+    }
+
+    private void openLocation(String coordinates) {
+        Uri geo = Uri.parse("geo:" + coordinates + "?q=" + Uri.encode(coordinates));
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, geo));
+        } catch (ActivityNotFoundException error) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(mapUrl(coordinates))));
+            } catch (ActivityNotFoundException noBrowser) {
+                toast("找不到可打开位置的地图或浏览器");
+            }
+        }
+    }
+
+    static String mapUrl(String coordinates) {
+        return "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(coordinates);
     }
 
     private void playInline(NoteEditor.MediaSpan attachment) {
@@ -668,19 +736,110 @@ public final class JournalActivity extends Activity {
         captureCaret();
         if (!save()) return;
         new AlertDialog.Builder(this).setTitle("插入附件")
-            .setItems(new String[]{"选择照片或视频", "拍照", "录制视频"}, (dialog, choice) -> {
-                if (choice == 0) pickMedia();
-                else captureMedia(choice == 2);
-            }).show();
+            .setItems(new String[]{"选择照片或视频", "拍照", "录制视频", "当前位置", "选择文件"},
+                (dialog, choice) -> {
+                    switch (choice) {
+                        case 0: pickAttachment(false); break;
+                        case 1: captureMedia(false); break;
+                        case 2: captureMedia(true); break;
+                        case 3: insertCurrentLocation(); break;
+                        case 4: pickAttachment(true); break;
+                    }
+                }).show();
     }
 
-    private void pickMedia() {
-        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+    private void pickAttachment(boolean anyFile) {
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        if (!anyFile) picker.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
         try {
-            startActivityForResult(picker, PICK);
+            startActivityForResult(picker, anyFile ? PICK_FILE : PICK);
         } catch (ActivityNotFoundException error) {
             toast("找不到系统文件选择器");
+        }
+    }
+
+    private void insertCurrentLocation() {
+        if (note == null || note.deleted || !"editor".equals(screen)) return;
+        boolean precise = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+            == PackageManager.PERMISSION_GRANTED;
+        if (!precise && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_PERMISSION);
+            return;
+        }
+
+        LocationManager manager = getSystemService(LocationManager.class);
+        if (manager == null) {
+            toast("此设备没有可用的定位服务");
+            return;
+        }
+        stopLocating();
+        JournalStore.Note destination = note;
+        int offset = mediaStart;
+        long oldestFix = SystemClock.elapsedRealtimeNanos() - TimeUnit.SECONDS.toNanos(30);
+        locationListener = new LocationListener() {
+            @Override public void onLocationChanged(Location fix) {
+                if (locationListener != this || fix.getElapsedRealtimeNanos() < oldestFix) return;
+                stopLocating();
+                if (note != destination || !"editor".equals(screen)) return;
+                String coordinates = String.format(Locale.ROOT, "%.6f,%.6f",
+                    fix.getLatitude(), fix.getLongitude());
+                addAttachment("location", coordinates, "", offset);
+            }
+
+            @Override public void onProviderEnabled(String provider) {}
+            @Override public void onProviderDisabled(String provider) {}
+            @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+        };
+        boolean requested = false;
+        String[] providers = {"fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER};
+        for (String provider : providers) {
+            try {
+                if (!manager.isProviderEnabled(provider)) continue;
+                manager.requestLocationUpdates(provider, 0, 0, locationListener, Looper.getMainLooper());
+                requested = true;
+            } catch (IllegalArgumentException | SecurityException ignored) {
+                // Older devices and approximate permission may expose fewer providers.
+            }
+        }
+        if (!requested) {
+            stopLocating();
+            toast("定位不可用，请检查系统定位和权限");
+            return;
+        }
+        locationDialog = new AlertDialog.Builder(this).setMessage("正在获取当前位置…")
+            .setNegativeButton("取消", (dialog, which) -> stopLocating())
+            .setOnCancelListener(dialog -> stopLocating()).show();
+        handler.postDelayed(locationTimeout, 30_000);
+    }
+
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != LOCATION_PERMISSION) return;
+        for (int result : results) {
+            if (result == PackageManager.PERMISSION_GRANTED) {
+                insertCurrentLocation();
+                return;
+            }
+        }
+        toast("需要定位权限才能插入当前位置");
+    }
+
+    private void stopLocating() {
+        handler.removeCallbacks(locationTimeout);
+        if (locationListener != null) {
+            LocationManager manager = getSystemService(LocationManager.class);
+            try {
+                if (manager != null) manager.removeUpdates(locationListener);
+            } catch (SecurityException ignored) {
+                // Permission may have changed while the system was locating the device.
+            }
+            locationListener = null;
+        }
+        if (locationDialog != null) {
+            locationDialog.dismiss();
+            locationDialog = null;
         }
     }
 
@@ -707,7 +866,7 @@ public final class JournalActivity extends Activity {
         }
         if (result != RESULT_OK || data == null || data.getData() == null || note == null) return;
         Uri uri = data.getData();
-        if (request == PICK) importMedia(uri);
+        if (request == PICK || request == PICK_FILE) importAttachment(uri, request == PICK_FILE);
         if (request == EXPORT && exportType != null) writeExport(uri, exportType);
     }
 
@@ -722,24 +881,30 @@ public final class JournalActivity extends Activity {
             file.delete();
         } else if (file.length() > 0) {
             boolean video = name.endsWith(".mp4");
-            addMedia(video ? "video" : "image", video ? "录制视频.mp4" : "拍摄照片.jpg", name);
+            addAttachment(video ? "video" : "image", video ? "录制视频.mp4" : "拍摄照片.jpg", name, mediaStart);
         } else {
             file.delete();
             Uri fallback = data == null ? null : data.getData();
             if (fallback == null) toast("相机未返回照片或视频");
-            else importMedia(fallback);
+            else importAttachment(fallback, false);
         }
     }
 
-    private void importMedia(Uri uri) {
-        String type = getContentResolver().getType(uri);
-        if (type == null || (!type.startsWith("image/") && !type.startsWith("video/"))) {
+    private void importAttachment(Uri uri, boolean anyFile) {
+        String name = mediaName(uri);
+        String detected = getContentResolver().getType(uri);
+        String type = detected == null ? CaptureProvider.attachmentType(name) : detected;
+        if (!anyFile && !type.startsWith("image/") && !type.startsWith("video/")) {
             toast("请选择照片或视频");
             return;
         }
-        String name = mediaName(uri);
-        String extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+        int dot = name.lastIndexOf('.');
+        String extension = dot < 0 ? "" : name.substring(dot + 1);
+        if (!extension.matches("[A-Za-z0-9]{1,20}")) {
+            extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+        }
         String fileName = UUID.randomUUID().toString() + (extension == null ? "" : "." + extension);
+        String kind = anyFile ? "file" : (type.startsWith("video/") ? "video" : "image");
         File target = new File(store.media, fileName);
         JournalStore.Note destination = note;
         int start = mediaStart;
@@ -749,7 +914,7 @@ public final class JournalActivity extends Activity {
             try (InputStream input = getContentResolver().openInputStream(uri);
                  OutputStream output = new FileOutputStream(target)) {
                 if (input == null) throw new IOException("Cannot open attachment");
-                if (copy(input, output) == 0) throw new IOException("Attachment is empty");
+                if (copy(input, output) == 0 && !anyFile) throw new IOException("Attachment is empty");
             } catch (IOException | SecurityException error) {
                 target.delete();
                 runOnUiThread(() -> {
@@ -761,21 +926,24 @@ public final class JournalActivity extends Activity {
                 return;
             }
             runOnUiThread(() -> {
-                if (isDestroyed() || note != destination) {
+                if (isDestroyed()) {
                     target.delete();
                     return;
                 }
                 progress.dismiss();
-                mediaStart = start;
-                addMedia(type.startsWith("video/") ? "video" : "image", name, fileName);
+                if (note != destination || !"editor".equals(screen)) {
+                    target.delete();
+                    return;
+                }
+                addAttachment(kind, name, fileName, start);
             });
         }, "journal-attachment").start();
     }
 
-    private void addMedia(String kind, String label, String fileName) {
+    private void addAttachment(String kind, String label, String fileName, int offset) {
         JournalStore.Block item = new JournalStore.Block(kind, label);
         item.file = fileName;
-        noteEditor.insertMedia(item, mediaStart);
+        noteEditor.insertMedia(item, offset);
         save();
         showKeyboard(noteEditor);
     }
@@ -792,7 +960,7 @@ public final class JournalActivity extends Activity {
 
     private void beginExport(String type) {
         if (!save() || !note.hasContent()) return;
-        if ("originals".equals(type) && note.blocks.stream().noneMatch(JournalStore.Block::media)) {
+        if ("originals".equals(type) && note.blocks.stream().noneMatch(JournalStore.Block::fileBacked)) {
             toast("这篇备忘录没有可导出的附件");
             return;
         }
@@ -830,21 +998,36 @@ public final class JournalActivity extends Activity {
 
         boolean html = "html".equals(type);
         StringBuilder body = new StringBuilder();
-        List<String> files = new ArrayList<>();
+        Set<String> files = new LinkedHashSet<>();
         if (html) body.append("<!doctype html><html lang=\"zh\"><meta charset=\"utf-8\"><title>")
             .append(escape(note.title())).append("</title><body>\n");
         for (JournalStore.Block block : note.blocks) {
             String value = block.text;
-            if (block.media()) {
+            if (block.location()) {
+                String url = mapUrl(value);
+                if (html) {
+                    body.append("<p><a href=\"").append(escape(url)).append("\">位置 · ")
+                        .append(escape(value)).append("</a></p>\n");
+                } else {
+                    body.append("[位置 · ").append(value).append("](").append(url).append(")\n\n");
+                }
+            } else if (block.fileBacked()) {
                 files.add(block.file);
                 String path = "media/" + block.file;
                 if ("video".equals(block.kind)) {
                     body.append("<video controls src=\"").append(path).append("\"></video>\n\n");
+                } else if ("file".equals(block.kind)) {
+                    if (html) {
+                        body.append("<p><a href=\"").append(path).append("\" download=\"")
+                            .append(escape(value)).append("\">").append(escape(value)).append("</a></p>\n");
+                    } else {
+                        body.append('[').append(markdownLabel(value)).append("](").append(path).append(")\n\n");
+                    }
                 } else if (html) {
                     body.append("<img alt=\"").append(escape(value)).append("\" src=\"")
                         .append(path).append("\">\n");
                 } else {
-                    body.append("![").append(value.replace("[", "\\[").replace("]", "\\]"))
+                    body.append("![").append(markdownLabel(value))
                         .append("](").append(path).append(")\n\n");
                 }
             } else if (!value.isEmpty()) {
@@ -894,6 +1077,10 @@ public final class JournalActivity extends Activity {
             count += length;
         }
         return count;
+    }
+
+    private static String markdownLabel(String value) {
+        return value.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]").replace('\n', ' ');
     }
 
     private static String escape(String value) {
