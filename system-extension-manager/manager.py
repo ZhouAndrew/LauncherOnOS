@@ -20,7 +20,7 @@ def main(argv=None):
     ops.add_argument('--update-all', action='store_true', help='one-time upgrade installed outdated extensions, then manually review security updates')
     ops.add_argument('--disable', metavar='ID', choices=choices, help='uninstall the extension package')
     ops.add_argument('--build', metavar='ID', choices=choices, help='build pinned sources as a regular user, then install')
-    ops.add_argument('--open', metavar='ID', choices=choices, help='open an installed extension or a portable tool in a terminal')
+    ops.add_argument('--open', metavar='ID', choices=choices, help='open an installed extension or a portable tool')
     args = parser.parse_args(argv)
     try:
         if args.build_package:
