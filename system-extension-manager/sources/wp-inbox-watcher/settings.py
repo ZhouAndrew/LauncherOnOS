@@ -3,21 +3,24 @@
 import argparse
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 import fcntl
+import io
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import tempfile
 import time
 from urllib.parse import urlsplit
 
-from wp_inbox_watcher import main as watch
+from wp_inbox_watcher import build_parser as watcher_parser, main as watch
 
 NAME = "WordPress Inbox Watcher"
 PROGRAM = "/usr/bin/wp-inbox-watcher"
 DESKTOP_NAME = "wp-inbox-watcher.desktop"
 LEGACY_NAMES = {"wp_inbox_watcher.py", "wp_inbox_watcher_fixed.py"}
+LOCK_NAME = ".wpi-managed.lock"
 AUTOSTART = (
     "[Desktop Entry]\nType=Application\nName=WordPress Inbox Watcher\n"
     f"Exec={PROGRAM} --autostart\nTryExec={PROGRAM}\nTerminal=false\n"
@@ -98,26 +101,80 @@ def legacy_startup():
     return None
 
 
-def legacy_process(inbox):
+def legacy_processes(inbox):
+    matches, unknown = [], []
     for entry in Path("/proc").iterdir():
         if not entry.name.isdecimal() or int(entry.name) == os.getpid():
             continue
         try:
             if entry.stat().st_uid != os.getuid():
                 continue
+            if not (entry / "exe").readlink().name.startswith(("python", "pypy")):
+                continue
             argv = (entry / "cmdline").read_bytes().decode(errors="surrogateescape").split("\0")
             for index, arg in enumerate(argv[:-1]):
                 if Path(arg).name not in LEGACY_NAMES:
                     continue
-                # The packaged launcher is settings.py, so a direct invocation
-                # of the old file still needs to be treated as a legacy watcher.
-                paths = [p for p in argv[index + 1:] if p and not p.startswith("-")]
-                cwd = (entry / "cwd").resolve(strict=True)
-                if not paths or any((cwd / Path(p).expanduser()).resolve() == inbox for p in paths):
-                    return entry.name
+                directory = legacy_directory(entry, argv[index + 1:-1])
+                if directory == inbox:
+                    matches.append(int(entry.name))
+                elif directory is None:
+                    unknown.append(int(entry.name))
+                break
         except (OSError, RuntimeError):
             continue
+    return sorted(matches), sorted(unknown)
+
+
+def legacy_directory(process, args):
+    with redirect_stderr(io.StringIO()):
+        try:
+            options = watcher_parser().parse_args(args)
+        except (SystemExit, ValueError):
+            return None
+    if options.directory:
+        return ((process / "cwd").resolve(strict=True) / Path(options.directory).expanduser()).resolve()
+    # A legacy watcher launched through the folder picker keeps its log open.
+    try:
+        for fd in (process / "fd").iterdir():
+            try:
+                path = fd.readlink()
+            except OSError:
+                continue
+            if path.is_absolute() and path.name == "debug.log" and path.parent.name == "work":
+                return path.parent.parent.resolve()
+    except OSError:
+        pass
     return None
+
+
+def watcher_busy(inbox):
+    try:
+        fd = os.open(inbox / LOCK_NAME, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return False
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("监视锁必须是普通文件。")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        return False
+    finally:
+        os.close(fd)
+
+
+def process_conflicts(inbox):
+    conflicts = []
+    if watcher_busy(inbox):
+        conflicts.append("该目录已有监视器在运行")
+    matches, unknown = legacy_processes(inbox)
+    if matches:
+        conflicts.append("旧监视器正在处理此目录，PID " + "、".join(map(str, matches)))
+    if unknown:
+        conflicts.append("旧监视器的目录无法确认，PID " + "、".join(map(str, unknown)))
+    return conflicts
 
 
 def normalize(values):
@@ -168,14 +225,18 @@ def save_settings(values, enable):
 
 @contextmanager
 def watch_lock(inbox):
-    fd = os.open(inbox / ".wpi-managed.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    fd = os.open(inbox / LOCK_NAME, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("监视锁必须是普通文件。")
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise ValueError(f"该目录已有监视器在运行：{inbox}") from error
-        if pid := legacy_process(inbox):
-            raise ValueError(f"旧监视器仍在处理此目录（PID {pid}）。请先关闭旧监视器。")
+        matches, unknown = legacy_processes(inbox)
+        if matches or unknown:
+            pids = "、".join(map(str, matches + unknown))
+            raise ValueError(f"发现可能重复的旧监视器（PID {pids}）。请先核对并关闭旧进程。")
         yield
     finally:
         os.close(fd)
@@ -240,10 +301,35 @@ def show_settings():
     ttk.Label(frame, textvariable=status, wraplength=550).grid(
         row=7, column=0, columnspan=3, sticky="w", pady=4
     )
+    process_status = tk.StringVar()
+    ttk.Label(frame, textvariable=process_status, wraplength=550).grid(
+        row=8, column=0, columnspan=3, sticky="w", pady=4
+    )
+
+    def refresh_process_status():
+        try:
+            raw = fields["directory"].get().strip()
+            inbox = Path(raw).expanduser().resolve() if raw else None
+            if inbox is None or not inbox.is_dir():
+                message, available = "请选择已存在的监视目录。", False
+            else:
+                conflicts = process_conflicts(inbox)
+                message = "；".join(conflicts) if conflicts else "当前目录未发现重复监视进程。"
+                available = not conflicts
+        except (OSError, RuntimeError, ValueError) as error:
+            message, available = f"无法检查监视进程：{error}", False
+        process_status.set(message)
+        start_button.configure(state="normal" if available else "disabled")
+        root.after(2000, refresh_process_status)
 
     def save(start=False):
         try:
-            save_settings({key: value.get() for key, value in fields.items()}, enabled.get())
+            values = {key: value.get() for key, value in fields.items()}
+            if start:
+                conflicts = process_conflicts(Path(normalize(values)["directory"]))
+                if conflicts:
+                    raise ValueError("；".join(conflicts))
+            save_settings(values, enabled.get())
             status.set("设置已保存。自动启动设置将在下次登录生效。")
             if start:
                 with watch_log() as output:
@@ -254,9 +340,11 @@ def show_settings():
         except (OSError, ValueError) as error:
             messagebox.showerror(NAME, str(error), parent=root)
     buttons = ttk.Frame(frame)
-    buttons.grid(row=8, column=0, columnspan=3, sticky="e", pady=(8, 0))
+    buttons.grid(row=9, column=0, columnspan=3, sticky="e", pady=(8, 0))
     ttk.Button(buttons, text="保存设置", command=save).pack(side="left", padx=5)
-    ttk.Button(buttons, text="保存并启动监视", command=lambda: save(True)).pack(side="left")
+    start_button = ttk.Button(buttons, text="保存并启动监视", command=lambda: save(True))
+    start_button.pack(side="left")
+    refresh_process_status()
     root.mainloop()
     return 0
 

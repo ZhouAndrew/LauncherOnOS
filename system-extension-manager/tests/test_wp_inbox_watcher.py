@@ -42,10 +42,34 @@ class InboxWatcherTests(unittest.TestCase):
         self.assertFalse(settings.startup_path().exists())
         self.assertTrue(old.exists())
 
+    def test_process_check_finds_legacy_path_and_clears_after_exit(self):
+        old_script = self.base / "wp_inbox_watcher.py"
+        old_script.write_text("import time\ntime.sleep(20)\n")
+        other_inbox = self.base / "other"
+        other_inbox.mkdir()
+        old = subprocess.Popen([sys.executable, old_script, "--no-gui", "--wp-path",
+                                other_inbox, self.inbox.name], cwd=self.base)
+        try:
+            with settings.watch_lock(other_inbox):
+                self.assertTrue(settings.watcher_busy(other_inbox))
+            self.assertFalse(settings.watcher_busy(other_inbox))
+            matched, unknown = settings.legacy_processes(self.inbox)
+            self.assertIn(old.pid, matched)
+            self.assertNotIn(old.pid, unknown)
+            self.assertTrue(any(str(old.pid) in problem for problem in settings.process_conflicts(self.inbox)))
+            with self.assertRaisesRegex(ValueError, str(old.pid)):
+                with settings.watch_lock(self.inbox):
+                    self.fail("Allowed the duplicate watchdog")
+            self.assertNotIn(old.pid, settings.legacy_processes(other_inbox)[0])
+        finally:
+            old.terminate()
+            old.wait(timeout=4)
+        self.assertFalse(settings.process_conflicts(self.inbox))
+
     def test_packaged_login_worker_uploads_and_blocks_a_duplicate(self):
         unpacked = self.base / 'unpacked'
         subprocess.run(['/usr/bin/dpkg-deb', '-x',
-                        ROOT / 'packages/wp-inbox-watcher_0.1.0_all.deb', unpacked], check=True)
+                        ROOT / 'packages/wp-inbox-watcher_0.1.1_all.deb', unpacked], check=True)
         launcher = unpacked / 'usr/bin/wp-inbox-watcher'
         site = self.base / 'site'
         site.mkdir()

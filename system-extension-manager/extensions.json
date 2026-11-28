@@ -135,13 +135,13 @@
     "id": "wp-inbox-watcher",
     "name": "WordPress Inbox Watcher",
     "package": "wp-inbox-watcher",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "launch": [
       "/usr/bin/wp-inbox-watcher"
     ],
     "description": "Watch a folder and upload files to WordPress. Open settings to choose a directory, connection and optional login startup.",
-    "deb": "packages/wp-inbox-watcher_0.1.0_all.deb",
-    "sha256": "1159ad1461980fd2328d2a845e451804b89038d2c6cb8597ed7606822617bdad",
+    "deb": "packages/wp-inbox-watcher_0.1.1_all.deb",
+    "sha256": "c580581650bbd2f1878e130576520ebf6586688fc40f2bfb2947e6a915b9edfd",
     "source": {
       "kind": "bundled",
       "requires": [
@@ -150,8 +150,8 @@
         "xz"
       ],
       "files": {
-        "sources/wp-inbox-watcher/build.py": "d130b458ed4f5ca171d86261564de56e60712a00ca045da3f57919fb818a8188",
-        "sources/wp-inbox-watcher/settings.py": "7709fa555b086e2e1a86bb7eb717be4b002eb39c2e38648da7319c1e299b8980",
+        "sources/wp-inbox-watcher/build.py": "ce8a9ed8287bd1c74caa9d1cf539f70310cc13510e45393cedbd1374428e6cff",
+        "sources/wp-inbox-watcher/settings.py": "8d69c3897b9f6e5d0de2c4c7f72131f29339bc844e70f65a5d897dbca84806db",
         "sources/wp-inbox-watcher/wp-inbox-watcher.desktop": "0c29226d3aea68a60e5ddbe826ceaeeefb2e1a0b2c30d4164dcec22d2964af86",
         "sources/wp-inbox-watcher/wp_inbox_watcher.py": "f53b8783a9d94646324eb3573b00c45c8fa7c7124d520bf7f35e4990b34880f3"
       },
