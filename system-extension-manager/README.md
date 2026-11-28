@@ -1,6 +1,6 @@
 # System Extension Manager
 
-**ACTIVE / MAINTAINED — 0.3.2.**
+**ACTIVE / MAINTAINED — 0.3.3.**
 See [security status](../SECURITY_STATUS.md) for fixed and retained risks.
 ZIP 0.4.5 keeps originals by default and rechecks each remaining input before opt-in Trash. HomeBackUp 0.1.6 uses guarded no-follow root locks and verifies service shutdown.
 Anki 0.1.6 intentionally PUBLISHES: validated same-import updates may overwrite body,
@@ -49,7 +49,7 @@ Review the new versions and explicitly use the manager's Update action. Actual
 Linux Mint 22.x root APT, Borg retention/restore and live WordPress acceptance
 remain separate. Do not upgrade the kernel/NVIDIA driver as part of this review.
 
-## Portable release: 0.3.2
+## Portable release: 0.3.3
 
 Extract the source ZIP, open its folder and run as your desktop user:
 
@@ -61,7 +61,7 @@ No manager installation or package build runs at startup. Requires Linux Mint / 
 Python 3.10+ and python3-tk for the desktop window. CLI listing does not require Tk.
 The source folder can be moved; run.sh resolves its own location.
 
-The manager includes four installable extensions and two portable tools, Security Updates and MKV Merge.
+The manager includes five installable extensions and two portable tools, Security Updates and MKV Merge.
 Package extensions use administrator authorization for installation/removal.
 
 ## Optional manager package
@@ -113,6 +113,7 @@ GitHub.
 - **HomeBackUp**: Independent Borg recovery backup extension. Installs into the manager as a normal system package with status/readback and optional source build. After Enable, configure once from the Linux Mint applications menu using `homebackup-ext setup` or `homebackup-ext use-existing` (existing root-only Borg credentials). Reuses `/media/andrew/HomeBackUp/Mint-Recovery-Borg` without deleting existing backups on installation; monthly timer with at most three backup dates. Requires an existing Borg 1.x repo and the configured HomeBackUp disk; `/dev/sdc7` is not included. The extension opens a dedicated GTK window from the manager's Open action or Mint application menu.
 - **Link Provider**: Select **Enable / Install** and then **Open** to launch the standalone English GTK window. The desktop application menu and the `link-provider` command also open it. Choose **Enable Desktop Links** for `caldav-run://` integration, or **Update Desktop Links** to switch an existing portable registration to the installed application. Existing link records are kept. Local commands run as the desktop user with privilege elevation blocked within the launched process tree.
 - **MKV Merge**: Select the row and click **Open**, or run `bash run.sh --open mkv-merge`. The script opens a graphical tool with filename timestamp ordering, manual ordering and per-video trim ranges. It checks FFmpeg and Tkinter at startup and requests system authorization if APT needs to install a missing dependency.
+- **WordPress Inbox Watcher**: Select **Enable / Install**, then **Open** to choose the inbox directory and WordPress connection. Use **保存并启动监视** to confirm the connection in the watcher window. To start in the background after login, save with **登录后自动监视** selected and set the delay in seconds. The default is disabled. If the previous Desktop script is in Startup Applications, disable that entry and close the old watcher before switching. For REST, set up the Application Password in the watcher before enabling unattended startup. Startup errors are logged under `~/.local/state/wp-inbox-watcher/startup.log` by default.
 - **Security Updates**: **No installation required.** Select the row and click **Run in Terminal**.
   A terminal launches the bundled Python script, refreshes indexes with sudo, lists the eligible Ubuntu
   noble-security upgrades, simulates the exact transaction and requires typing UPDATE to install.
@@ -196,9 +197,9 @@ no action. These changes apply to manager packaging, log saving and Anki file se
 
 ## Distribution
 
-The GitHub Actions `System Extension Manager` workflow builds a portable source ZIP with four extension debs and two portable scripts, plus an optional System Extension Manager `.deb`. In the manager select **HomeBackUp** and choose **Enable / Install**; the system package manager requests one administrator authorization for installation. Updating an already-installed extension uses **Update**, and removing a missing package is a no-op. The Borg encryption password is a separate credential needed only for first setup or repository access. No sensitive backup data or credentials are shipped. Reinstall-and-restore and live Mint GUI installation are not yet acceptance-tested.
+The GitHub Actions `System Extension Manager` workflow builds a portable source ZIP with five extension debs and two portable scripts, plus an optional System Extension Manager `.deb`. In the manager select **HomeBackUp** and choose **Enable / Install**; the system package manager requests one administrator authorization for installation. Updating an already-installed extension uses **Update**, and removing a missing package is a no-op. The Borg encryption password is a separate credential needed only for first setup or repository access. No sensitive backup data or credentials are shipped. Reinstall-and-restore and live Mint GUI installation are not yet acceptance-tested.
 
-Raw Git checkouts include four matching extension packages, valid source pins and both portable scripts. Run `bash system-extension-manager/run.sh` directly; no build or manager installation is needed. CI validates the committed tree before rebuilding.
+Raw Git checkouts include five matching extension packages, valid source pins and both portable scripts. Run `bash system-extension-manager/run.sh` directly; no build or manager installation is needed. CI validates the committed tree before rebuilding.
 
 ### HomeBackUp GUI update
 

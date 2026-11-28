@@ -36,7 +36,7 @@ jobs:
           from pathlib import Path
           root = Path('system-extension-manager')
           entries = json.loads((root / 'extensions.json').read_text())
-          assert {row['id'] for row in entries} == {'zip-trash','anki-time-travel','homebackup','link-provider','security-updates','mkv-merge'}
+          assert {row['id'] for row in entries} == {'zip-trash','anki-time-travel','homebackup','link-provider','wp-inbox-watcher','security-updates','mkv-merge'}
           for row in entries:
               if row.get('kind') == 'portable':
                   assert 'deb' not in row and 'package' not in row and 'source' not in row
@@ -75,6 +75,30 @@ jobs:
             done
             exit 1
           '
+      - name: Install Inbox Watcher and open its settings through the manager
+        run: |
+          python3 - <<'PYCODE'
+          import subprocess, sys
+          sys.path.insert(0, 'system-extension-manager')
+          import lifecycle
+          command = lifecycle.command('wp-inbox-watcher', True)
+          assert command[0] == '/usr/bin/pkexec'
+          subprocess.run(['sudo', *command[1:]], check=True, timeout=180)
+          assert lifecycle.installed_version('wp-inbox-watcher') == '0.1.0'
+          PYCODE
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/wp-inbox-watcher-config"
+          xvfb-run -a bash -eu -c '
+            bash system-extension-manager/run.sh --open wp-inbox-watcher &
+            manager_pid=$!
+            trap "kill $manager_pid 2>/dev/null || true" EXIT
+            for _ in $(seq 1 80); do
+              if xwininfo -root -tree 2>/dev/null | grep -Fq "WordPress Inbox Watcher"; then exit 0; fi
+              sleep 0.1
+            done
+            exit 1
+          '
+          test ! -e "$XDG_CONFIG_HOME/autostart/wp-inbox-watcher.desktop"
+          sudo apt-get remove -y wp-inbox-watcher
       - name: Use GTK setup and run from a separate network client
         run: |
           cleanup() {
@@ -145,6 +169,7 @@ jobs:
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-link-provider-extension_0.3.0_all.deb'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/security-updates/security_updates.py'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/mkv-merge/mkv_merge.py'
+          dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/wp-inbox-watcher_0.1.0_all.deb'
           ! dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-security-updates-extension'
       - name: Bundle tracked portable manager source only
         run: |
@@ -152,7 +177,7 @@ jobs:
           git archive --format=zip --output="$GITHUB_WORKSPACE/System-Extension-Manager-source.zip" HEAD:system-extension-manager
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: System-Extension-Manager-0.3.2
+          name: System-Extension-Manager-0.3.3
           path: |
             System-Extension-Manager-source.zip
             ${{ runner.temp }}/manager/system-extension-manager_*.deb

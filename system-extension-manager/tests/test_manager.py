@@ -17,7 +17,7 @@ class CatalogTests(unittest.TestCase):
     def test_catalog_contains_installable_extensions_and_portable_tools(self):
         import hashlib
         rows = lifecycle.plugins()
-        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'security-updates', 'mkv-merge'})
+        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge'})
         for row in rows:
             if row.get('kind') == 'portable':
                 self.assertIn(row['id'], {'security-updates', 'mkv-merge'})
@@ -173,6 +173,7 @@ class CatalogTests(unittest.TestCase):
         self.assertIn('security-updates\tSecurity Updates', result.stdout)
         self.assertIn('link-provider\tLink Provider', result.stdout)
         self.assertIn('mkv-merge\tMKV Merge\tReady (no installation required)', result.stdout)
+        self.assertIn('wp-inbox-watcher\tWordPress Inbox Watcher', result.stdout)
 
     def test_source_runs_without_installing_or_packaging_manager(self):
         import shutil
@@ -185,7 +186,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((app / 'dist').exists())
             self.assertFalse(list(app.glob('system-extension-manager*.deb')))
-            self.assertEqual(len(list((app / 'packages').glob('*.deb'))), 4)
+            self.assertEqual(len(list((app / 'packages').glob('*.deb'))), 5)
 
     def test_manager_packaging_requires_explicit_cli_request(self):
         with patch.object(lifecycle, 'build_manager_package') as build:
@@ -340,7 +341,7 @@ class ManagerGuiTests(unittest.TestCase):
                     yield child
                     yield from descendants(child)
             tree = next(w for w in descendants(window) if isinstance(w, ttk.Treeview))
-            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'security-updates', 'mkv-merge'})
+            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge'})
             tree.selection_set('anki-time-travel')
             tree.event_generate('<<TreeviewSelect>>')
             parent.update()
