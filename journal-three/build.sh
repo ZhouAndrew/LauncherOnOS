@@ -13,9 +13,13 @@ mkdir -p "$work/classes" "$work/dex" "$(dirname "$output")"
 "$tools/aapt2" compile --dir res -o "$work/res.zip"
 manifest=AndroidManifest.xml
 if [[ "${JOURNAL_BUILD_PREVIEW:-0}" == 1 ]]; then
-  sed 's/package="com.journalthree"/package="com.journalthree.preview"/;
-       s/com.journalthree.capture"/com.journalthree.preview.capture"/;
-       s/android:label="日志三号"/android:label="日志三号 预览"/' "$manifest" > "$work/AndroidManifest.xml"
+  preview_package="${JOURNAL_PREVIEW_PACKAGE:-com.journalthree.preview}"
+  [[ "$preview_package" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] ||
+    { printf '%s\n' "Invalid preview application ID" >&2; exit 1; }
+  sed -e "s/package=\"com\.journalthree\"/package=\"$preview_package\"/" \
+      -e "s/android:authorities=\"com\.journalthree\.capture\"/android:authorities=\"$preview_package.capture\"/" \
+      -e 's/android:label="日志三号"/android:label="日志三号 预览"/' \
+      "$manifest" > "$work/AndroidManifest.xml"
   manifest="$work/AndroidManifest.xml"
 fi
 "$tools/aapt2" link -I "$platform" --manifest "$manifest" -o "$work/base.apk" "$work/res.zip"

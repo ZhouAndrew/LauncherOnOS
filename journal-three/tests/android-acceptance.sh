@@ -10,3 +10,4 @@ timeout 180 adb shell am instrument -w com.journalthree.tests/com.journalthree.S
 grep -q 'PASS: SQLite' "$artifacts/android-acceptance.txt"
 grep -q 'PASS: continuous editor' "$artifacts/android-acceptance.txt"
 grep -q 'PASS: tapped in-body' "$artifacts/android-acceptance.txt"
+grep -q 'PASS: JPEG rendered' "$artifacts/android-acceptance.txt"

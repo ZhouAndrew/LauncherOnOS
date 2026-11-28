@@ -17,7 +17,11 @@ find "$work/test" -name '*.class' -print0 | xargs -0 "$tools/d8" --min-api 26 \
     --lib "$platform" --classpath "$work/main" --output "$work/dex"
 manifest=tests/AndroidManifest.xml
 if [[ "${JOURNAL_BUILD_PREVIEW:-0}" == 1 ]]; then
-  sed 's/android:targetPackage="com.journalthree"/android:targetPackage="com.journalthree.preview"/'     "$manifest" > "$work/AndroidManifest.xml"
+  preview_package="${JOURNAL_PREVIEW_PACKAGE:-com.journalthree.preview}"
+  [[ "$preview_package" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] ||
+    { printf '%s\n' "Invalid preview application ID" >&2; exit 1; }
+  sed "s/android:targetPackage=\"com\.journalthree\"/android:targetPackage=\"$preview_package\"/" \
+    "$manifest" > "$work/AndroidManifest.xml"
   manifest="$work/AndroidManifest.xml"
 fi
 ffmpeg -nostdin -loglevel error -f lavfi -i "testsrc2=size=144x144:rate=12" -t 7 \

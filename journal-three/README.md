@@ -42,3 +42,7 @@ adb shell am instrument -w com.journalthree.tests/com.journalthree.StoreAcceptan
 在正文中点视频卡片开始播放。播放结束或切到后台时，播放器收起，卡片保留在原位置。运行验收需安装 FFmpeg（含 libx264），测试构建会生成一段本地 H.264 MP4，模拟点按并检查实际播放进度。
 
 通过 GitHub Actions 或 Android 模拟器跑完整预览版验收时，请用 `JOURNAL_BUILD_PREVIEW=1` 分别构建 `Journal-Three-Preview.apk` 与 `StoreAcceptance.apk` 到同一目录，再执行 `./tests/android-acceptance.sh /absolute/path/to/apks`。
+
+## 0.3.3 并装预览
+
+Actions 使用 `JOURNAL_PREVIEW_PACKAGE=com.journalthree.preview.next` 构建新版，可与 0.3.2 预览并装。两个版本的数据目录独立。用已有包名覆盖安装时，仍需原 APK 的签名密钥。
