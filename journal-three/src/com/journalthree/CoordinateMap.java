@@ -1,6 +1,8 @@
 package com.journalthree;
 
 import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -50,7 +52,9 @@ final class CoordinateMap {
             map.destroy();
         });
         dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button ->
+        android.widget.Button confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        confirm.setEnabled(false);
+        confirm.setOnClickListener(button ->
             map.evaluateJavascript("typeof selected === 'function' ? selected() : null", result -> {
                 if (!dialog.isShowing()) return;
                 try {
@@ -66,6 +70,22 @@ final class CoordinateMap {
             .replace("LONGITUDE", Double.toString(initial == null ? 0 : initial.longitude))
             .replace("ZOOM", initial == null ? "2" : "15");
         map.loadDataWithBaseURL("https://journalthree.invalid/", html, "text/html", "UTF-8", null);
+        waitForMap(map, dialog, confirm, new Handler(Looper.getMainLooper()), 40);
+    }
+
+    private static void waitForMap(WebView view, AlertDialog dialog, android.widget.Button confirm,
+                                   Handler handler, int attempts) {
+        if (!dialog.isShowing()) return;
+        view.evaluateJavascript("typeof selected === 'function' && typeof latitude === 'number'", ready -> {
+            if (!dialog.isShowing()) return;
+            if ("true".equals(ready)) {
+                confirm.setEnabled(true);
+            } else if (attempts > 0) {
+                handler.postDelayed(() -> waitForMap(view, dialog, confirm, handler, attempts - 1), 150);
+            } else {
+                dialog.setTitle("地图初始化失败，请重试");
+            }
+        });
     }
 
     private static final String PAGE =

@@ -287,7 +287,7 @@ public final class StoreAcceptance extends Instrumentation {
                 for (AccessibilityNodeInfo node : window.findAccessibilityNodeInfosByText(label)) {
                     if (!label.contentEquals(node.getText())) continue;
                     for (AccessibilityNodeInfo action = node; action != null; action = action.getParent()) {
-                        if (action.isClickable() && action.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return;
+                        if (action.isClickable() && action.isEnabled() && action.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return;
                     }
                 }
             }
