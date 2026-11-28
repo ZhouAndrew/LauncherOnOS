@@ -55,7 +55,8 @@ final class NoteExport {
 
     static void writePdf(List<JournalStore.Block> blocks, File media, OutputStream output)
             throws IOException {
-        try (PdfDocument document = new PdfDocument()) {
+        PdfDocument document = new PdfDocument();
+        try {
             PdfPages pages = new PdfPages(document);
             try {
                 for (JournalStore.Block block : blocks) {
@@ -76,6 +77,8 @@ final class NoteExport {
                 pages.finish();
             }
             document.writeTo(output);
+        } finally {
+            document.close();
         }
     }
 
