@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the installable extensions and catalog the portable update tool."""
+"""Build the installable extensions and catalog the portable tools."""
 import argparse
 import hashlib
 import json
@@ -73,6 +73,13 @@ def build_extensions():
         sha256=hashlib.sha256((ROOT / 'sources/security-updates/security_updates.py').read_bytes()).hexdigest(),
         description='Run one interactive command in a terminal; manually refresh and install trusted Ubuntu noble-security updates after review. No extension package or scheduled jobs. Kernel, NVIDIA, DKMS, firmware and boot packages are protected.'
     ))
+    script = 'sources/mkv-merge/mkv_merge.py'
+    definitions.append(dict(
+        id='mkv-merge', kind='portable', name='MKV Merge', version='0.2.0',
+        launch_mode='gui', script=script, sha256=hashlib.sha256((ROOT / script).read_bytes()).hexdigest(),
+        description='Merge MKV recordings with per-video trimming and manual ordering. '
+                    'The tool checks and installs missing media dependencies when opened.'
+    ))
     (ROOT / 'extensions.json').write_text(json.dumps(definitions, indent=2) + '\n')
     return definitions
 
@@ -124,7 +131,7 @@ Maintainer: ZhouAndrew <zhouandrew@users.noreply.github.com>
 Depends: python3 (>= 3.10), python3-tk, dpkg, apt, pkexec
 Description: Manage independent system extensions through Debian packages
  Provides multiple-extension listing, install/remove controls, verified source
- builds, application launching, live logs, bundled installable extensions and a portable Security Updates script.
+ builds, application launching, live logs, bundled installable extensions and portable tools.
 ''')
         write('usr/bin/system-extension-manager', '#!/bin/sh\nexec /usr/bin/python3 /usr/share/system-extension-manager/manager.py "$@"\n', 0o755)
         write('usr/share/applications/system-extension-manager.desktop', (ROOT / 'system-extension-manager.desktop').read_text())

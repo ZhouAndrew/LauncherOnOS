@@ -192,6 +192,8 @@ def plugins():
                 raise ValueError('Invalid portable script path')
             if 'package' in item or 'deb' in item or 'source' in item:
                 raise ValueError('Portable tools cannot declare installable packages')
+            if item.get('launch_mode', 'terminal') not in ('terminal', 'gui'):
+                raise ValueError('Invalid portable tool launch mode')
         else:
             if not re.fullmatch(r'[a-z0-9][a-z0-9+.-]+', item['package']) or item['package'] in packages:
                 raise ValueError('Invalid or duplicate package name')
@@ -597,10 +599,21 @@ def terminal_command(script, transcript=None):
     raise ValueError('No compatible graphical terminal found. No changes were made.')
 
 
+def opens_portable_terminal(item):
+    return bool(item and item.get('kind') == 'portable' and item.get('launch_mode', 'terminal') == 'terminal')
+
+
+def open_label(item):
+    return 'Run in Terminal' if opens_portable_terminal(item) else 'Open'
+
+
 def launch_command(key, *, transcript=None):
     item = plugin(key)
     if item.get('kind') == 'portable':
-        return terminal_command(portable_script(item), transcript=transcript)
+        script = portable_script(item)
+        if opens_portable_terminal(item):
+            return terminal_command(script, transcript=transcript)
+        return ['/usr/bin/python3', '-I', str(script)]
     if installed_version(item['package']) is None:
         raise ValueError('Enable / Install this extension before opening it')
     args = item.get('launch')
@@ -617,10 +630,10 @@ def open_extension(key, log=None):
     log = log or OperationLog('Open: ' + key)
     try:
         item = plugin(key)
-        portable = item.get('kind') == 'portable'
-        transcript = new_terminal_transcript() if portable else None
+        terminal = opens_portable_terminal(item)
+        transcript = new_terminal_transcript() if terminal else None
         args = launch_command(key, transcript=transcript)
-        if portable:
+        if terminal:
             log.stage(PORTABLE_IMPORT_WARNING)
             import shlex
             log.stage('Launching terminal for ' + item['name'] + ' (no package installation)')
@@ -781,7 +794,7 @@ def show_gui(parent=None):
         update_button.configure(state='normal' if item and item['update'] and not busy[0] else 'disabled')
         source_button.configure(state='normal' if item and item.get('source') and item['install'] and not busy[0] else 'disabled')
         portable = bool(item and item.get('kind') == 'portable')
-        open_button.configure(text='Run in Terminal' if portable else 'Open')
+        open_button.configure(text=open_label(item))
         open_ready = bool(item and (
             (portable and item['state'].startswith('Ready'))
             or (item.get('launch') and item['state'].startswith('Enabled'))
@@ -793,7 +806,7 @@ def show_gui(parent=None):
         item = selected()
         if not item or busy[0]:
             return
-        label = 'Update' if update else ('Run in Terminal' if item.get('kind') == 'portable' else 'Open') if launch else ('Build from source and install' if from_source else ('Enable / Install' if enable else 'Disable / Uninstall'))
+        label = 'Update' if update else open_label(item) if launch else ('Build from source and install' if from_source else ('Enable / Install' if enable else 'Disable / Uninstall'))
         if not launch and not messagebox.askyesno(
             label, label + ': ' + item['name']
             + '\n\nThis changes system-wide packages. Administrator authorization may be required. Proceed?',

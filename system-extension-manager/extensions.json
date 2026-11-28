@@ -139,5 +139,15 @@
     "script": "sources/security-updates/security_updates.py",
     "sha256": "33a60bfaf6716ac66d70a13887b7f11d9f245698ddf670bf91d8c7b736c9a1fd",
     "description": "Run one interactive command in a terminal; manually refresh and install trusted Ubuntu noble-security updates after review. No extension package or scheduled jobs. Kernel, NVIDIA, DKMS, firmware and boot packages are protected."
+  },
+  {
+    "id": "mkv-merge",
+    "kind": "portable",
+    "name": "MKV Merge",
+    "version": "0.2.0",
+    "launch_mode": "gui",
+    "script": "sources/mkv-merge/mkv_merge.py",
+    "sha256": "67e0f0d38bf851511b48ecb7cce73f00531a974b206beb7ab520af51f582f3e9",
+    "description": "Merge MKV recordings with per-video trimming and manual ordering. The tool checks and installs missing media dependencies when opened."
   }
 ]
