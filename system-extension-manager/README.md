@@ -234,3 +234,10 @@ Portable updates require a trusted source copy and a terminal kept open through 
 ### Additional warnings (not fixes)
 
 Selected tools describe the root-owned APT install staging, isolated updater source staging and guarded backup locks, while identifying residual plan/backup consistency risks. The package confirmation and CLI logs retain these notices. HomeBackUp 0.1.6 includes the lock notice in its GTK window and runtime scripts. Legacy PDF extraction and website-menu tools warn about output links and unrestricted icon resources. See SECURITY_STATUS.md. Publication remains intentional.
+
+### LauncherOnOS Daily Log for WordPress
+
+Install **LauncherOnOS Daily Log for WordPress** in the manager to obtain the plugin ZIP.
+Use **Open** to find the ZIP, then upload it under **Plugins → Add New → Upload Plugin**
+in WordPress. The manager installs the archive locally. Activation and upgrades
+take place on the chosen WordPress server.

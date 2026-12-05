@@ -164,6 +164,38 @@
     }
   },
   {
+    "id": "launcheronos-daily-log",
+    "name": "LauncherOnOS Daily Log for WordPress",
+    "package": "launcheronos-daily-log-distribution",
+    "version": "1.0.1",
+    "launch": [
+      "/usr/bin/xdg-open",
+      "/usr/share/launcheronos-daily-log"
+    ],
+    "description": "Install the WordPress plugin ZIP locally. Open the ZIP folder, then upload the ZIP in WordPress Plugins > Add New.",
+    "deb": "packages/launcheronos-daily-log-distribution_1.0.1_all.deb",
+    "sha256": "b3a13a8baf92da32c1327eaa8de27392497b604a596ae52293740215b96cdebb",
+    "source": {
+      "kind": "bundled",
+      "requires": [
+        "python3",
+        "dpkg-deb",
+        "xz"
+      ],
+      "files": {
+        "sources/launcheronos-daily-log/README.md": "38378f93c7ae0dc830153d138e7761be0bcc46a20cf88aeebdec835ef340d8e3",
+        "sources/launcheronos-daily-log/build.py": "784d4c1214d88c4f3c26d7c07fd05a32f27b77f57129e741f627e8aa1473460c",
+        "sources/launcheronos-daily-log/launcheronos-daily-log.php": "dda9f374411edd5de6cf526bd7a9c597758797d8fb04092c00e114ea77b6e78c"
+      },
+      "argv": [
+        "python3",
+        "sources/launcheronos-daily-log/build.py",
+        "--output-dir",
+        "{output}"
+      ]
+    }
+  },
+  {
     "id": "security-updates",
     "kind": "portable",
     "name": "Security Updates",
