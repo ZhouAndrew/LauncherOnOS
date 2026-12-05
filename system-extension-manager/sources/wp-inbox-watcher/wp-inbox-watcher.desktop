@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=WordPress Inbox Watcher
+Name[zh_CN]=WordPress 收件箱监视器
+Comment=Configure a folder to watch and upload to WordPress
+Exec=/usr/bin/wp-inbox-watcher
+Icon=folder-remote
+Terminal=false
+Categories=Utility;

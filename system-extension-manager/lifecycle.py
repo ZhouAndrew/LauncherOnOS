@@ -175,7 +175,7 @@ def reject_retired_mint_toolbox(item):
         executable = Path(str(launch[0])).name.casefold()
         if executable in ('mint-toolbox', 'mint-toolbox.py', 'mint_toolbox'):
             raise ValueError(MINT_TOOLBOX_RETIRED_WARNING)
-    for path in (item.get('script'), item.get('deb')):
+    for path in (item.get('script'), item.get('deb'), item.get('xpi')):
         if isinstance(path, str) and 'mint-toolbox' in Path(path).parts:
             raise ValueError(MINT_TOOLBOX_RETIRED_WARNING)
 
@@ -192,6 +192,14 @@ def plugins():
                 raise ValueError('Invalid portable script path')
             if 'package' in item or 'deb' in item or 'source' in item:
                 raise ValueError('Portable tools cannot declare installable packages')
+            if item.get('launch_mode', 'terminal') not in ('terminal', 'gui'):
+                raise ValueError('Invalid portable tool launch mode')
+        elif item.get('kind') == 'thunderbird-xpi':
+            xpi = item.get('xpi')
+            if not isinstance(xpi, str) or not xpi.startswith('sources/') or Path(xpi).suffix != '.xpi':
+                raise ValueError('Invalid Thunderbird XPI path')
+            if any(field in item for field in ('package', 'deb', 'source', 'launch')):
+                raise ValueError('Thunderbird XPI entries cannot declare system package operations')
         else:
             if not re.fullmatch(r'[a-z0-9][a-z0-9+.-]+', item['package']) or item['package'] in packages:
                 raise ValueError('Invalid or duplicate package name')
@@ -238,6 +246,13 @@ def state_text(package):
 
 
 def extension_state(item):
+    if item.get('kind') == 'thunderbird-xpi':
+        try:
+            bundled_xpi(item)
+            state = 'Ready (install in Thunderbird)'
+        except (OSError, ValueError) as exc:
+            state = 'Unknown: ' + str(exc)
+        return dict(state=state, installed=None, install=False, remove=False, update=False)
     if item.get('kind') == 'portable':
         try:
             portable_script(item)
@@ -292,6 +307,8 @@ def command(key, enable, deb=None, log=None):
     item = plugin(key)
     if item.get('kind') == 'portable':
         raise ValueError('Portable tools run directly; choose Run in Terminal (or --open).')
+    if item.get('kind') == 'thunderbird-xpi':
+        raise ValueError('Manage this add-on from Thunderbird Add-ons and Themes.')
     if enable:
         if deb is None:
             deb = bundled_deb(item, log)
@@ -311,6 +328,8 @@ def command(key, enable, deb=None, log=None):
 def build_source(item, log):
     if item.get('kind') == 'portable':
         raise ValueError('Portable tools require no package build or installation.')
+    if item.get('kind') == 'thunderbird-xpi':
+        raise ValueError('This entry provides a bundled XPI for Thunderbird.')
     if os.geteuid() == 0:
         raise ValueError('Source builds must run as a regular user. Start System Extension Manager without sudo.')
     recipe = item.get('source')
@@ -361,6 +380,8 @@ def change(key, enable, log=None, from_source=False, update=False, admin=None):
         item = plugin(key)
         if item.get('kind') == 'portable':
             raise ValueError('Portable tools require no installation; use Run in Terminal.')
+        if item.get('kind') == 'thunderbird-xpi':
+            raise ValueError('Manage this add-on from Thunderbird Add-ons and Themes.')
         log.stage(('Enable' if enable else 'Disable') + ': ' + item['name'])
         if from_source and not enable:
             raise ValueError('Source builds are only valid for enabling an extension')
@@ -455,7 +476,7 @@ def update_all_plan(log=None):
     """
     updates = []
     for item in plugins():
-        if item.get('kind') == 'portable':
+        if item.get('kind') in ('portable', 'thunderbird-xpi'):
             continue
         status, current = package_status(item['package'], log)
         if status == 'absent' or status.endswith(' ok config-files'):
@@ -535,6 +556,15 @@ def filter_plugins(items, query='', status_filter='All'):
             and (status_filter == 'All' or item['state'].startswith(status_filter))]
 
 
+def bundled_xpi(item):
+    path = ROOT / item['xpi']
+    if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(ROOT):
+        raise ValueError('Bundled XPI is missing, linked or escapes the manager directory')
+    if hashlib.sha256(path.read_bytes()).hexdigest() != item['sha256']:
+        raise ValueError('Bundled XPI checksum mismatch')
+    return path
+
+
 def portable_script(item):
     relative = item['script']
     path = ROOT / relative
@@ -597,10 +627,25 @@ def terminal_command(script, transcript=None):
     raise ValueError('No compatible graphical terminal found. No changes were made.')
 
 
+def opens_portable_terminal(item):
+    return bool(item and item.get('kind') == 'portable' and item.get('launch_mode', 'terminal') == 'terminal')
+
+
+def open_label(item):
+    if item and item.get('kind') == 'thunderbird-xpi':
+        return 'Show XPI'
+    return 'Run in Terminal' if opens_portable_terminal(item) else 'Open'
+
+
 def launch_command(key, *, transcript=None):
     item = plugin(key)
     if item.get('kind') == 'portable':
-        return terminal_command(portable_script(item), transcript=transcript)
+        script = portable_script(item)
+        if opens_portable_terminal(item):
+            return terminal_command(script, transcript=transcript)
+        return ['/usr/bin/python3', '-I', str(script)]
+    if item.get('kind') == 'thunderbird-xpi':
+        return ['/usr/bin/xdg-open', str(bundled_xpi(item).parent)]
     if installed_version(item['package']) is None:
         raise ValueError('Enable / Install this extension before opening it')
     args = item.get('launch')
@@ -617,10 +662,10 @@ def open_extension(key, log=None):
     log = log or OperationLog('Open: ' + key)
     try:
         item = plugin(key)
-        portable = item.get('kind') == 'portable'
-        transcript = new_terminal_transcript() if portable else None
+        terminal = opens_portable_terminal(item)
+        transcript = new_terminal_transcript() if terminal else None
         args = launch_command(key, transcript=transcript)
-        if portable:
+        if terminal:
             log.stage(PORTABLE_IMPORT_WARNING)
             import shlex
             log.stage('Launching terminal for ' + item['name'] + ' (no package installation)')
@@ -631,6 +676,9 @@ def open_extension(key, log=None):
                 subprocess.Popen(args, start_new_session=True, stdin=subprocess.DEVNULL,
                                  stdout=terminal_output, stderr=subprocess.STDOUT)
             log.stage('Terminal launch requested. Check the transcript for the actual result.')
+        elif item.get('kind') == 'thunderbird-xpi':
+            log.stage('Bundled XPI: ' + str(ROOT / item['xpi']))
+            log.run(args)
         else:
             log.stage('Opening ' + item['name'])
             log.run(args)
@@ -760,7 +808,7 @@ def show_gui(parent=None):
         old = tree.selection()
         tree.delete(*tree.get_children())
         for item in filter_plugins(rows, query.get(), status.get()):
-            tree.insert('', 'end', iid=item['id'], values=(item['name'], item['version'], item['state'], 'Not needed' if item.get('kind') == 'portable' else ('Available' if item.get('source') else 'Unavailable')))
+            tree.insert('', 'end', iid=item['id'], values=(item['name'], item['version'], item['state'], 'Not needed' if item.get('kind') in ('portable', 'thunderbird-xpi') else ('Available' if item.get('source') else 'Unavailable')))
         if old and tree.exists(old[0]):
             tree.selection_set(old)
         update_selection()
@@ -780,10 +828,10 @@ def show_gui(parent=None):
         remove_button.configure(state='normal' if item and item['remove'] and not busy[0] else 'disabled')
         update_button.configure(state='normal' if item and item['update'] and not busy[0] else 'disabled')
         source_button.configure(state='normal' if item and item.get('source') and item['install'] and not busy[0] else 'disabled')
-        portable = bool(item and item.get('kind') == 'portable')
-        open_button.configure(text='Run in Terminal' if portable else 'Open')
+        bundled_tool = bool(item and item.get('kind') in ('portable', 'thunderbird-xpi'))
+        open_button.configure(text=open_label(item))
         open_ready = bool(item and (
-            (portable and item['state'].startswith('Ready'))
+            (bundled_tool and item['state'].startswith('Ready'))
             or (item.get('launch') and item['state'].startswith('Enabled'))
         ))
         open_button.configure(state='normal' if open_ready and not busy[0] else 'disabled')
@@ -793,7 +841,7 @@ def show_gui(parent=None):
         item = selected()
         if not item or busy[0]:
             return
-        label = 'Update' if update else ('Run in Terminal' if item.get('kind') == 'portable' else 'Open') if launch else ('Build from source and install' if from_source else ('Enable / Install' if enable else 'Disable / Uninstall'))
+        label = 'Update' if update else open_label(item) if launch else ('Build from source and install' if from_source else ('Enable / Install' if enable else 'Disable / Uninstall'))
         if not launch and not messagebox.askyesno(
             label, label + ': ' + item['name']
             + '\n\nThis changes system-wide packages. Administrator authorization may be required. Proceed?',

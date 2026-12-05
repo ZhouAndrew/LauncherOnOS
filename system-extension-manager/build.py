@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the installable extensions and catalog the portable update tool."""
+"""Build the installable extensions and catalog the portable tools."""
 import argparse
 import hashlib
 import json
@@ -56,6 +56,13 @@ def build_extensions():
         dict(id='link-provider', name='Link Provider', package='mint-link-provider-extension', version='0.3.0',
              launch=['/usr/bin/link-provider'],
              description='Manage custom desktop schemes and fixed commands. Authorize individual presets for password-verified LAN launches over HTTPS. HTTP links redirect to the secure run page.'),
+        dict(id='wp-inbox-watcher', name='WordPress Inbox Watcher', package='wp-inbox-watcher', version='0.1.1',
+             launch=['/usr/bin/wp-inbox-watcher'],
+             description='Watch a folder and upload files to WordPress. Open settings to choose a directory, connection and optional login startup.'),
+        dict(id='launcheronos-daily-log', name='LauncherOnOS Daily Log for WordPress',
+             package='launcheronos-daily-log-distribution', version='1.0.3',
+             launch=['/usr/bin/xdg-open', '/usr/share/launcheronos-daily-log'],
+             description='Install the WordPress plugin ZIP locally. Open the ZIP folder, then upload the ZIP in WordPress Plugins > Add New.'),
     ]
     for item in definitions:
         source = ROOT / 'sources' / item['id']
@@ -73,6 +80,31 @@ def build_extensions():
         sha256=hashlib.sha256((ROOT / 'sources/security-updates/security_updates.py').read_bytes()).hexdigest(),
         description='Run one interactive command in a terminal; manually refresh and install trusted Ubuntu noble-security updates after review. No extension package or scheduled jobs. Kernel, NVIDIA, DKMS, firmware and boot packages are protected.'
     ))
+    script = 'sources/mkv-merge/mkv_merge.py'
+    definitions.append(dict(
+        id='mkv-merge', kind='portable', name='MKV Merge', version='0.2.0',
+        launch_mode='gui', script=script, sha256=hashlib.sha256((ROOT / script).read_bytes()).hexdigest(),
+        description='Merge MKV recordings with per-video trimming and manual ordering. '
+                    'The tool checks and installs missing media dependencies when opened.'
+    ))
+    xpi = 'sources/thunderbird-task-bulk-edit/thunderbird-task-bulk-edit-1.0.0.xpi'
+    digest = 'f0aa6874d33bea1fcc87aa4ccae7ca1167189341283b85a9d50bf1eec4d27e70'
+    checked_pinned(xpi, digest)
+    definitions.append(dict(
+        id='thunderbird-task-bulk-edit', kind='thunderbird-xpi', name='Thunderbird Task Bulk Edit',
+        version='1.0.0', xpi=xpi, sha256=digest,
+        description='Bulk edit task status, progress, priority and categories. '
+                    'Use Thunderbird Add-ons and Themes > Install Add-on From File to install the bundled XPI.'
+    ))
+    xpi = 'sources/thunderbird-task-planner/thunderbird-task-planner-0.1.31.xpi'
+    digest = 'da0685b0bd13ae148275a3134dc3698719a638d88c5f162ab5bca46e6d54978b'
+    checked_pinned(xpi, digest)
+    definitions.append(dict(
+        id='thunderbird-task-planner', kind='thunderbird-xpi', name='Thunderbird Task Planner',
+        version='0.1.31', xpi=xpi, sha256=digest,
+        description='Preview and confirm task plans, calendar reminders and confirmed work logs. '
+                    'Install the bundled XPI in Thunderbird. Upgrade LauncherOnOS Daily Log first for WordPress output.'
+    ))
     (ROOT / 'extensions.json').write_text(json.dumps(definitions, indent=2) + '\n')
     return definitions
 
@@ -89,6 +121,10 @@ def build_manager(output_dir):
         if item.get('kind') == 'portable':
             checked_pinned(item['script'], item['sha256'])
             included.add(item['script'])
+            continue
+        if item.get('kind') == 'thunderbird-xpi':
+            checked_pinned(item['xpi'], item['sha256'])
+            included.add(item['xpi'])
             continue
         checked_pinned(item['deb'], item['sha256'])
         included.add(item['deb'])
@@ -124,7 +160,7 @@ Maintainer: ZhouAndrew <zhouandrew@users.noreply.github.com>
 Depends: python3 (>= 3.10), python3-tk, dpkg, apt, pkexec
 Description: Manage independent system extensions through Debian packages
  Provides multiple-extension listing, install/remove controls, verified source
- builds, application launching, live logs, bundled installable extensions and a portable Security Updates script.
+ builds, application launching, live logs, bundled installable extensions and portable tools.
 ''')
         write('usr/bin/system-extension-manager', '#!/bin/sh\nexec /usr/bin/python3 /usr/share/system-extension-manager/manager.py "$@"\n', 0o755)
         write('usr/share/applications/system-extension-manager.desktop', (ROOT / 'system-extension-manager.desktop').read_text())

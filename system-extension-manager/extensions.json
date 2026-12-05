@@ -132,6 +132,70 @@
     }
   },
   {
+    "id": "wp-inbox-watcher",
+    "name": "WordPress Inbox Watcher",
+    "package": "wp-inbox-watcher",
+    "version": "0.1.1",
+    "launch": [
+      "/usr/bin/wp-inbox-watcher"
+    ],
+    "description": "Watch a folder and upload files to WordPress. Open settings to choose a directory, connection and optional login startup.",
+    "deb": "packages/wp-inbox-watcher_0.1.1_all.deb",
+    "sha256": "c580581650bbd2f1878e130576520ebf6586688fc40f2bfb2947e6a915b9edfd",
+    "source": {
+      "kind": "bundled",
+      "requires": [
+        "python3",
+        "dpkg-deb",
+        "xz"
+      ],
+      "files": {
+        "sources/wp-inbox-watcher/build.py": "ce8a9ed8287bd1c74caa9d1cf539f70310cc13510e45393cedbd1374428e6cff",
+        "sources/wp-inbox-watcher/settings.py": "8d69c3897b9f6e5d0de2c4c7f72131f29339bc844e70f65a5d897dbca84806db",
+        "sources/wp-inbox-watcher/wp-inbox-watcher.desktop": "0c29226d3aea68a60e5ddbe826ceaeeefb2e1a0b2c30d4164dcec22d2964af86",
+        "sources/wp-inbox-watcher/wp_inbox_watcher.py": "f53b8783a9d94646324eb3573b00c45c8fa7c7124d520bf7f35e4990b34880f3"
+      },
+      "argv": [
+        "python3",
+        "sources/wp-inbox-watcher/build.py",
+        "--output-dir",
+        "{output}"
+      ]
+    }
+  },
+  {
+    "id": "launcheronos-daily-log",
+    "name": "LauncherOnOS Daily Log for WordPress",
+    "package": "launcheronos-daily-log-distribution",
+    "version": "1.0.3",
+    "launch": [
+      "/usr/bin/xdg-open",
+      "/usr/share/launcheronos-daily-log"
+    ],
+    "description": "Install the WordPress plugin ZIP locally. Open the ZIP folder, then upload the ZIP in WordPress Plugins > Add New.",
+    "deb": "packages/launcheronos-daily-log-distribution_1.0.3_all.deb",
+    "sha256": "56cd909a5c7572bf7cd410addbd90d4729724c29187e1ca8ff4586148b6504f8",
+    "source": {
+      "kind": "bundled",
+      "requires": [
+        "python3",
+        "dpkg-deb",
+        "xz"
+      ],
+      "files": {
+        "sources/launcheronos-daily-log/README.md": "ceb87de54cf31f211223e23b62668d71d2967603f68e8cf34563da288badc53e",
+        "sources/launcheronos-daily-log/build.py": "13350cc492d5b0a23e535f70549eac84e3f59dc7ba4b3061621d1554b417e21e",
+        "sources/launcheronos-daily-log/launcheronos-daily-log.php": "564808ec0e23bcb9b4a4fc3a2cb832d78b238cbe0c9928d70ae4e65fd05b3d9c"
+      },
+      "argv": [
+        "python3",
+        "sources/launcheronos-daily-log/build.py",
+        "--output-dir",
+        "{output}"
+      ]
+    }
+  },
+  {
     "id": "security-updates",
     "kind": "portable",
     "name": "Security Updates",
@@ -139,5 +203,33 @@
     "script": "sources/security-updates/security_updates.py",
     "sha256": "33a60bfaf6716ac66d70a13887b7f11d9f245698ddf670bf91d8c7b736c9a1fd",
     "description": "Run one interactive command in a terminal; manually refresh and install trusted Ubuntu noble-security updates after review. No extension package or scheduled jobs. Kernel, NVIDIA, DKMS, firmware and boot packages are protected."
+  },
+  {
+    "id": "mkv-merge",
+    "kind": "portable",
+    "name": "MKV Merge",
+    "version": "0.2.0",
+    "launch_mode": "gui",
+    "script": "sources/mkv-merge/mkv_merge.py",
+    "sha256": "67e0f0d38bf851511b48ecb7cce73f00531a974b206beb7ab520af51f582f3e9",
+    "description": "Merge MKV recordings with per-video trimming and manual ordering. The tool checks and installs missing media dependencies when opened."
+  },
+  {
+    "id": "thunderbird-task-bulk-edit",
+    "kind": "thunderbird-xpi",
+    "name": "Thunderbird Task Bulk Edit",
+    "version": "1.0.0",
+    "xpi": "sources/thunderbird-task-bulk-edit/thunderbird-task-bulk-edit-1.0.0.xpi",
+    "sha256": "f0aa6874d33bea1fcc87aa4ccae7ca1167189341283b85a9d50bf1eec4d27e70",
+    "description": "Bulk edit task status, progress, priority and categories. Use Thunderbird Add-ons and Themes > Install Add-on From File to install the bundled XPI."
+  },
+  {
+    "id": "thunderbird-task-planner",
+    "kind": "thunderbird-xpi",
+    "name": "Thunderbird Task Planner",
+    "version": "0.1.31",
+    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.31.xpi",
+    "sha256": "da0685b0bd13ae148275a3134dc3698719a638d88c5f162ab5bca46e6d54978b",
+    "description": "Preview and confirm task plans, calendar reminders and confirmed work logs. Install the bundled XPI in Thunderbird. Upgrade LauncherOnOS Daily Log first for WordPress output."
   }
 ]

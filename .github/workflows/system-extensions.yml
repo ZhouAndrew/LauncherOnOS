@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Test dependencies
-        run: sudo apt-get update && sudo apt-get install -y python3-tk python3-gi gir1.2-gtk-3.0 xvfb x11-utils desktop-file-utils zip unzip libglib2.0-bin xz-utils
+        run: sudo apt-get update && sudo apt-get install -y python3-tk python3-gi gir1.2-gtk-3.0 xvfb x11-utils desktop-file-utils zip unzip libglib2.0-bin xz-utils ffmpeg
       - name: Validate committed packages and pinned sources before rebuilding
         run: |
           python3 - <<'PYCODE'
@@ -22,11 +22,14 @@ jobs:
               if row.get('kind') == 'portable':
                   assert hashlib.sha256((root / row['script']).read_bytes()).hexdigest() == row['sha256']
                   continue
+              if row.get('kind') == 'thunderbird-xpi':
+                  assert hashlib.sha256((root / row['xpi']).read_bytes()).hexdigest() == row['sha256']
+                  continue
               assert hashlib.sha256((root / row['deb']).read_bytes()).hexdigest() == row['sha256']
               for path, digest in row['source']['files'].items():
                   assert hashlib.sha256((root / path).read_bytes()).hexdigest() == digest, path
           PYCODE
-      - name: Build installable extensions and portable security tool
+      - name: Build installable extensions and catalog portable tools
         run: python3 system-extension-manager/build.py --extensions-only
       - name: Validate catalog and packaged extension source hashes
         run: |
@@ -36,11 +39,14 @@ jobs:
           from pathlib import Path
           root = Path('system-extension-manager')
           entries = json.loads((root / 'extensions.json').read_text())
-          assert {row['id'] for row in entries} == {'zip-trash','anki-time-travel','homebackup','link-provider','security-updates'}
+          assert {row['id'] for row in entries} == {'zip-trash','anki-time-travel','homebackup','link-provider','wp-inbox-watcher','security-updates','mkv-merge','thunderbird-task-bulk-edit'}
           for row in entries:
               if row.get('kind') == 'portable':
                   assert 'deb' not in row and 'package' not in row and 'source' not in row
                   assert (root / row['script']).is_file()
+                  continue
+              if row.get('kind') == 'thunderbird-xpi':
+                  assert hashlib.sha256((root / row['xpi']).read_bytes()).hexdigest() == row['sha256']
                   continue
               assert hashlib.sha256((root / row['deb']).read_bytes()).hexdigest() == row['sha256'], row['id']
               for path, digest in row['source']['files'].items():
@@ -63,6 +69,42 @@ jobs:
         run: desktop-file-validate system-extension-manager/system-extension-manager.desktop system-extension-manager/sources/anki-time-travel/anki-time-travel.desktop system-extension-manager/sources/link-provider/mint-link-provider.desktop
       - name: Test extension manager and catalog
         run: xvfb-run -a python3 -m unittest discover -s system-extension-manager/tests -v
+      - name: Open MKV Merge through the portable manager
+        run: |
+          xvfb-run -a bash -eu -c '
+            bash system-extension-manager/run.sh --open mkv-merge &
+            manager_pid=$!
+            trap "kill $manager_pid 2>/dev/null || true" EXIT
+            for _ in $(seq 1 80); do
+              if xwininfo -root -tree 2>/dev/null | grep -Fq "MKV 合并"; then exit 0; fi
+              sleep 0.1
+            done
+            exit 1
+          '
+      - name: Install Inbox Watcher and open its settings through the manager
+        run: |
+          python3 - <<'PYCODE'
+          import subprocess, sys
+          sys.path.insert(0, 'system-extension-manager')
+          import lifecycle
+          command = lifecycle.command('wp-inbox-watcher', True)
+          assert command[0] == '/usr/bin/pkexec'
+          subprocess.run(['sudo', *command[1:]], check=True, timeout=180)
+          assert lifecycle.installed_version('wp-inbox-watcher') == '0.1.1'
+          PYCODE
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/wp-inbox-watcher-config"
+          xvfb-run -a bash -eu -c '
+            bash system-extension-manager/run.sh --open wp-inbox-watcher &
+            manager_pid=$!
+            trap "kill $manager_pid 2>/dev/null || true" EXIT
+            for _ in $(seq 1 80); do
+              if xwininfo -root -tree 2>/dev/null | grep -Fq "WordPress Inbox Watcher"; then exit 0; fi
+              sleep 0.1
+            done
+            exit 1
+          '
+          test ! -e "$XDG_CONFIG_HOME/autostart/wp-inbox-watcher.desktop"
+          sudo apt-get remove -y wp-inbox-watcher
       - name: Use GTK setup and run from a separate network client
         run: |
           cleanup() {
@@ -127,11 +169,13 @@ jobs:
           ! gio open caldav-run://test
       - name: Build distributable manager package
         run: python3 system-extension-manager/build.py --package --output-dir "$RUNNER_TEMP/manager"
-      - name: Check bundled packages and portable security script are distributed
+      - name: Check bundled packages and portable scripts are distributed
         run: |
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-homebackup-extension_0.1.6_all.deb'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-link-provider-extension_0.3.0_all.deb'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/security-updates/security_updates.py'
+          dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/mkv-merge/mkv_merge.py'
+          dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/wp-inbox-watcher_0.1.1_all.deb'
           ! dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-security-updates-extension'
       - name: Bundle tracked portable manager source only
         run: |
@@ -139,7 +183,7 @@ jobs:
           git archive --format=zip --output="$GITHUB_WORKSPACE/System-Extension-Manager-source.zip" HEAD:system-extension-manager
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: System-Extension-Manager-0.3.1
+          name: System-Extension-Manager-0.3.5
           path: |
             System-Extension-Manager-source.zip
             ${{ runner.temp }}/manager/system-extension-manager_*.deb
