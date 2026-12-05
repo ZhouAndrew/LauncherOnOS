@@ -167,14 +167,14 @@
     "id": "launcheronos-daily-log",
     "name": "LauncherOnOS Daily Log for WordPress",
     "package": "launcheronos-daily-log-distribution",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "launch": [
       "/usr/bin/xdg-open",
       "/usr/share/launcheronos-daily-log"
     ],
     "description": "Install the WordPress plugin ZIP locally. Open the ZIP folder, then upload the ZIP in WordPress Plugins > Add New.",
-    "deb": "packages/launcheronos-daily-log-distribution_1.0.1_all.deb",
-    "sha256": "b3a13a8baf92da32c1327eaa8de27392497b604a596ae52293740215b96cdebb",
+    "deb": "packages/launcheronos-daily-log-distribution_1.0.3_all.deb",
+    "sha256": "56cd909a5c7572bf7cd410addbd90d4729724c29187e1ca8ff4586148b6504f8",
     "source": {
       "kind": "bundled",
       "requires": [
@@ -183,9 +183,9 @@
         "xz"
       ],
       "files": {
-        "sources/launcheronos-daily-log/README.md": "38378f93c7ae0dc830153d138e7761be0bcc46a20cf88aeebdec835ef340d8e3",
-        "sources/launcheronos-daily-log/build.py": "784d4c1214d88c4f3c26d7c07fd05a32f27b77f57129e741f627e8aa1473460c",
-        "sources/launcheronos-daily-log/launcheronos-daily-log.php": "dda9f374411edd5de6cf526bd7a9c597758797d8fb04092c00e114ea77b6e78c"
+        "sources/launcheronos-daily-log/README.md": "ceb87de54cf31f211223e23b62668d71d2967603f68e8cf34563da288badc53e",
+        "sources/launcheronos-daily-log/build.py": "13350cc492d5b0a23e535f70549eac84e3f59dc7ba4b3061621d1554b417e21e",
+        "sources/launcheronos-daily-log/launcheronos-daily-log.php": "564808ec0e23bcb9b4a4fc3a2cb832d78b238cbe0c9928d70ae4e65fd05b3d9c"
       },
       "argv": [
         "python3",
@@ -222,5 +222,14 @@
     "xpi": "sources/thunderbird-task-bulk-edit/thunderbird-task-bulk-edit-1.0.0.xpi",
     "sha256": "f0aa6874d33bea1fcc87aa4ccae7ca1167189341283b85a9d50bf1eec4d27e70",
     "description": "Bulk edit task status, progress, priority and categories. Use Thunderbird Add-ons and Themes > Install Add-on From File to install the bundled XPI."
+  },
+  {
+    "id": "thunderbird-task-planner",
+    "kind": "thunderbird-xpi",
+    "name": "Thunderbird Task Planner",
+    "version": "0.1.31",
+    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.31.xpi",
+    "sha256": "da0685b0bd13ae148275a3134dc3698719a638d88c5f162ab5bca46e6d54978b",
+    "description": "Preview and confirm task plans, calendar reminders and confirmed work logs. Install the bundled XPI in Thunderbird. Upgrade LauncherOnOS Daily Log first for WordPress output."
   }
 ]

@@ -60,7 +60,7 @@ def build_extensions():
              launch=['/usr/bin/wp-inbox-watcher'],
              description='Watch a folder and upload files to WordPress. Open settings to choose a directory, connection and optional login startup.'),
         dict(id='launcheronos-daily-log', name='LauncherOnOS Daily Log for WordPress',
-             package='launcheronos-daily-log-distribution', version='1.0.1',
+             package='launcheronos-daily-log-distribution', version='1.0.3',
              launch=['/usr/bin/xdg-open', '/usr/share/launcheronos-daily-log'],
              description='Install the WordPress plugin ZIP locally. Open the ZIP folder, then upload the ZIP in WordPress Plugins > Add New.'),
     ]
@@ -95,6 +95,15 @@ def build_extensions():
         version='1.0.0', xpi=xpi, sha256=digest,
         description='Bulk edit task status, progress, priority and categories. '
                     'Use Thunderbird Add-ons and Themes > Install Add-on From File to install the bundled XPI.'
+    ))
+    xpi = 'sources/thunderbird-task-planner/thunderbird-task-planner-0.1.31.xpi'
+    digest = 'da0685b0bd13ae148275a3134dc3698719a638d88c5f162ab5bca46e6d54978b'
+    checked_pinned(xpi, digest)
+    definitions.append(dict(
+        id='thunderbird-task-planner', kind='thunderbird-xpi', name='Thunderbird Task Planner',
+        version='0.1.31', xpi=xpi, sha256=digest,
+        description='Preview and confirm task plans, calendar reminders and confirmed work logs. '
+                    'Install the bundled XPI in Thunderbird. Upgrade LauncherOnOS Daily Log first for WordPress output.'
     ))
     (ROOT / 'extensions.json').write_text(json.dumps(definitions, indent=2) + '\n')
     return definitions

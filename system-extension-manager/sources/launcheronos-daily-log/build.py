@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 SOURCE = Path(__file__).resolve().parent
 PACKAGE = "launcheronos-daily-log-distribution"
-VERSION = "1.0.1"
+VERSION = "1.0.3"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

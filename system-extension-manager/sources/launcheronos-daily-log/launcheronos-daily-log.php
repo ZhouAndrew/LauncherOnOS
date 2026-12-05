@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LauncherOnOS Daily Log REST
  * Description: Authenticated access to the site's bound daily WordPress log.
- * Version: 1.0.1
+ * Version: 1.0.3
  * Requires at least: 6.0
  * Requires PHP: 7.4
  */
@@ -192,6 +192,8 @@ function read_today()
         'title' => $post->post_title,
         'content' => $post->post_content,
         'url' => get_permalink((int) $post->ID),
+        'task_plan_upsert' => 1,
+        'task_plan_blocks' => 1,
     ]);
 }
 
@@ -230,8 +232,39 @@ function append_today(\WP_REST_Request $request)
     );
     $block = "<!-- wp:paragraph -->\n<p>" . implode('<br>', $escaped) . "</p>\n<!-- /wp:paragraph -->";
 
-    return write_today($request, is_array($body) ? $body : [], static function ($post, $date, $key) use ($text, $block) {
-        return append_block($post, $date, $key, hash('sha256', 'text:' . $text), $block);
+    $revision = $body['slot_revision'] ?? null;
+    if ($revision !== null && ($body['slot_blocks'] ?? false) === true) {
+        if (count($escaped) > 2 || $text !== implode("\n", $lines)) {
+            return error('invalid_slot', 'Expected one or two task plan paragraphs.', 400);
+        }
+        $paragraphs = array_map(static function (string $line): string {
+            return "<!-- wp:paragraph -->\n<p>" . $line . "</p>\n<!-- /wp:paragraph -->";
+        }, $escaped);
+        $block = implode("\n<!-- launcheronos-plan-decision -->\n", $paragraphs);
+    }
+    $legacy = $body['legacy_archive_ids'] ?? [];
+    if (array_key_exists('slot_revision', $body)) {
+        if (!is_string($revision) || !preg_match('/\A[0-3]-[0-9]{12}-[A-Za-z0-9._-]{1,100}\z/', $revision)
+            || !preg_match('/\Atask-slot-[a-f0-9]{64}\z/', (string) $request->get_header('Idempotency-Key'))
+            || !is_array($legacy) || count($legacy) > 500) {
+            return error('invalid_slot', 'Invalid task plan slot.', 400);
+        }
+        foreach ($legacy as $id) {
+            if (!is_string($id) || !preg_match('/\A[A-Za-z0-9._-]{1,100}\z/', $id)) {
+                return error('invalid_slot', 'Invalid task plan archive ID.', 400);
+            }
+        }
+    }
+
+    return write_today($request, $body, static function ($post, $date, $key) use ($text, $block, $revision, $legacy) {
+        $digest = hash('sha256', 'text:' . $text);
+        if ($revision !== null) {
+            $oldKeys = array_map(static function ($id) {
+                return hash('sha256', get_current_user_id() . ':task-plan-' . $id);
+            }, $legacy);
+            return upsert_plan_slot($post, $date, $key, $revision, $digest, $block, $oldKeys);
+        }
+        return append_block($post, $date, $key, $digest, $block);
     });
 }
 
@@ -383,10 +416,72 @@ function attach_media($post, string $date, string $key, array $file)
     return append_block($post, $date, $key, $digest, $block, ['media_id' => $mediaId, 'url' => $url]);
 }
 
+function upsert_plan_slot($post, string $date, string $key, string $revision, string $digest, string $block, array $oldKeys)
+{
+    $content = $post->post_content;
+    $prefix = 'launcheronos-plan-slot:' . $key . ':';
+    $marker = '<!-- ' . $prefix . $revision . ':' . $digest . ' -->';
+    $entry = $marker . "\n" . $block;
+    $result = ['date' => $date, 'post_id' => (int) $post->ID, 'duplicate' => false, 'task_plan_upsert' => 1];
+    $ranges = [];
+    $ownedMarkers = [$prefix => true];
+    foreach ($oldKeys as $oldKey) {
+        $ownedMarkers['launcheronos-diary:' . $oldKey . ':'] = false;
+    }
+    $current = null;
+    foreach ($ownedMarkers as $owned => $canonical) {
+        // Match only a marked, unedited text block. Gutenberg can wrap a bare comment in a paragraph.
+        $tag = '<!-- ' . preg_quote($owned, '~') .
+            ($canonical ? '(?<revision>[0-3]-[0-9]{12}-[A-Za-z0-9._-]{1,100}):' : '') .
+            '(?<digest>[a-f0-9]{64}) -->';
+        $pattern = '~(?<wrapper><p>)?' . $tag . '(?(wrapper)</p>)\s*<!-- wp:paragraph -->\s*<p>' .
+            '(?<text>(?:[^<]|<br\s*/?>)*)</p>\s*<!-- /wp:paragraph -->' .
+            ($canonical ? '(?:\s*<!-- launcheronos-plan-decision -->\s*<!-- wp:paragraph -->\s*<p>' .
+                '(?<decision>[^<]*)</p>\s*<!-- /wp:paragraph -->)?' : '') . '~i';
+        preg_match_all($pattern, $content, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        if (count($found) !== substr_count($content, '<!-- ' . $owned) || ($canonical && count($found) > 1)) {
+            return error('slot_modified', 'A marked task plan paragraph was edited.', 409);
+        }
+        foreach ($found as $match) {
+            $plain = html_entity_decode(preg_replace('~<br\s*/?>~i', "\n", $match['text'][0]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (isset($match['decision'])) {
+                $plain .= "\n" . html_entity_decode($match['decision'][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+            if (!hash_equals($match['digest'][0], hash('sha256', 'text:' . $plain))) {
+                return error('slot_modified', 'A marked task plan paragraph was edited.', 409);
+            }
+            $ranges[$match[0][1]] = strlen($match[0][0]);
+            if ($canonical) {
+                $current = $match;
+            }
+        }
+    }
+
+    if ($current && strcmp($current['revision'][0], $revision) >= 0) {
+        if ($current['revision'][0] === $revision && $current['digest'][0] !== $digest) {
+            return error('idempotency_conflict', 'The slot revision was already used for different text.', 409);
+        }
+        $entry = $current[0][0];
+    }
+    if ($ranges) {
+        // Keep the entry in the original position and leave all unrelated bytes in place.
+        $anchor = $current ? $current[0][1] : min(array_keys($ranges));
+        krsort($ranges);
+        foreach ($ranges as $offset => $length) {
+            $content = substr_replace($content, $offset === $anchor ? $entry : '', $offset, $length);
+        }
+    } else {
+        $content .= "\n\n" . $entry;
+    }
+    if ($content === $post->post_content) {
+        $result['duplicate'] = true;
+        return success($result);
+    }
+    return save_diary_content($post, $date, $content, $result);
+}
+
 function append_block($post, string $date, string $key, string $digest, string $block, array $details = [])
 {
-    global $wpdb;
-
     $postId = (int) $post->ID;
     $prefix = '<!-- launcheronos-diary:' . $key . ':';
     $marker = $prefix . $digest . ' -->';
@@ -401,11 +496,18 @@ function append_block($post, string $date, string $key, string $digest, string $
         return success($result);
     }
 
+    $entry = $marker . "\n" . $block;
+    $content = $post->post_content . "\n\n" . $entry;
+    return save_diary_content($post, $date, $content, $result, $entry);
+}
+
+function save_diary_content($post, string $date, string $content, array $result, string $appended = '')
+{
+    global $wpdb;
+    $postId = (int) $post->ID;
     if (current_datetime()->format('Y-m-d') !== $date) {
         return error('date_changed', 'The requested date is no longer today.', 409);
     }
-
-    $content = $post->post_content . "\n\n" . $marker . "\n" . $block;
 
     // Change just the content and modification times, and reject a stale snapshot.
     $now = current_datetime();
@@ -432,7 +534,8 @@ function append_block($post, string $date, string $key, string $digest, string $
 
     clean_post_cache($postId);
     $saved = load_post($postId, $date);
-    if (is_wp_error($saved) || strpos($saved->post_content, $marker . "\n" . $block) === false) {
+    if (is_wp_error($saved) || ($appended === '' ? $saved->post_content !== $content
+        : strpos($saved->post_content, $appended) === false)) {
         return error('verification_failed', 'The write could not be verified. Retry with the same key.', 503);
     }
 

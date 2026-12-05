@@ -17,7 +17,7 @@ class CatalogTests(unittest.TestCase):
     def test_catalog_contains_installable_extensions_and_portable_tools(self):
         import hashlib
         rows = lifecycle.plugins()
-        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge', 'thunderbird-task-bulk-edit', 'launcheronos-daily-log'})
+        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'launcheronos-daily-log'})
         for row in rows:
             if row.get('kind') == 'thunderbird-xpi':
                 self.assertNotIn('package', row)
@@ -192,6 +192,7 @@ class CatalogTests(unittest.TestCase):
         self.assertIn('mkv-merge\tMKV Merge\tReady (no installation required)', result.stdout)
         self.assertIn('wp-inbox-watcher\tWordPress Inbox Watcher', result.stdout)
         self.assertIn('thunderbird-task-bulk-edit\tThunderbird Task Bulk Edit\tReady (install in Thunderbird)', result.stdout)
+        self.assertIn('thunderbird-task-planner\tThunderbird Task Planner\tReady (install in Thunderbird)', result.stdout)
 
     def test_source_runs_without_installing_or_packaging_manager(self):
         import shutil
@@ -359,7 +360,7 @@ class ManagerGuiTests(unittest.TestCase):
                     yield child
                     yield from descendants(child)
             tree = next(w for w in descendants(window) if isinstance(w, ttk.Treeview))
-            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge', 'thunderbird-task-bulk-edit', 'launcheronos-daily-log'})
+            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'launcheronos-daily-log'})
             tree.selection_set('anki-time-travel')
             tree.event_generate('<<TreeviewSelect>>')
             parent.update()
