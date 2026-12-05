@@ -17,8 +17,12 @@ class CatalogTests(unittest.TestCase):
     def test_catalog_contains_installable_extensions_and_portable_tools(self):
         import hashlib
         rows = lifecycle.plugins()
-        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge'})
+        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge', 'thunderbird-task-bulk-edit'})
         for row in rows:
+            if row.get('kind') == 'thunderbird-xpi':
+                self.assertNotIn('package', row)
+                self.assertTrue(lifecycle.bundled_xpi(row).is_file())
+                continue
             if row.get('kind') == 'portable':
                 self.assertIn(row['id'], {'security-updates', 'mkv-merge'})
                 self.assertNotIn('deb', row)
@@ -74,6 +78,19 @@ class CatalogTests(unittest.TestCase):
         ):
             lifecycle.open_extension('mkv-merge', log)
         log.run.assert_called_once_with(['/usr/bin/python3', '-I', str(ROOT / row['script'])])
+
+    def test_thunderbird_xpi_is_open_only_and_rejects_bad_checksum(self):
+        item = lifecycle.plugin('thunderbird-task-bulk-edit')
+        with patch.object(lifecycle, 'package_status') as dpkg:
+            state = lifecycle.extension_state(item)
+            self.assertEqual(state['state'], 'Ready (install in Thunderbird)')
+            self.assertFalse(any(state[action] for action in ('install', 'remove', 'update')))
+            self.assertEqual(lifecycle.launch_command(item['id']),
+                             ['/usr/bin/xdg-open', str(lifecycle.bundled_xpi(item).parent)])
+            with self.assertRaisesRegex(ValueError, 'Thunderbird Add-ons'):
+                lifecycle.command(item['id'], True)
+            dpkg.assert_not_called()
+        self.assertTrue(lifecycle.extension_state(dict(item, sha256='bad'))['state'].startswith('Unknown: '))
 
     def test_homebackup_gui_package_is_bundled_and_status_needs_no_root(self):
         import tempfile
@@ -174,6 +191,7 @@ class CatalogTests(unittest.TestCase):
         self.assertIn('link-provider\tLink Provider', result.stdout)
         self.assertIn('mkv-merge\tMKV Merge\tReady (no installation required)', result.stdout)
         self.assertIn('wp-inbox-watcher\tWordPress Inbox Watcher', result.stdout)
+        self.assertIn('thunderbird-task-bulk-edit\tThunderbird Task Bulk Edit\tReady (install in Thunderbird)', result.stdout)
 
     def test_source_runs_without_installing_or_packaging_manager(self):
         import shutil
@@ -202,7 +220,7 @@ import os
 assert os.geteuid() != 0
 log = OperationLog('source recipe verification', lambda line: None)
 for row in lifecycle.plugins():
-    if row.get('kind') == 'portable':
+    if row.get('kind') in ('portable', 'thunderbird-xpi'):
         continue
     artifact = lifecycle.build_source(row, log)
     assert artifact.is_file()
@@ -341,7 +359,7 @@ class ManagerGuiTests(unittest.TestCase):
                     yield child
                     yield from descendants(child)
             tree = next(w for w in descendants(window) if isinstance(w, ttk.Treeview))
-            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge'})
+            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'mkv-merge', 'thunderbird-task-bulk-edit'})
             tree.selection_set('anki-time-travel')
             tree.event_generate('<<TreeviewSelect>>')
             parent.update()

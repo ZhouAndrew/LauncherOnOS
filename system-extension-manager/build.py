@@ -83,6 +83,15 @@ def build_extensions():
         description='Merge MKV recordings with per-video trimming and manual ordering. '
                     'The tool checks and installs missing media dependencies when opened.'
     ))
+    xpi = 'sources/thunderbird-task-bulk-edit/thunderbird-task-bulk-edit-1.0.0.xpi'
+    digest = 'f0aa6874d33bea1fcc87aa4ccae7ca1167189341283b85a9d50bf1eec4d27e70'
+    checked_pinned(xpi, digest)
+    definitions.append(dict(
+        id='thunderbird-task-bulk-edit', kind='thunderbird-xpi', name='Thunderbird Task Bulk Edit',
+        version='1.0.0', xpi=xpi, sha256=digest,
+        description='Bulk edit task status, progress, priority and categories. '
+                    'Use Thunderbird Add-ons and Themes > Install Add-on From File to install the bundled XPI.'
+    ))
     (ROOT / 'extensions.json').write_text(json.dumps(definitions, indent=2) + '\n')
     return definitions
 
@@ -99,6 +108,10 @@ def build_manager(output_dir):
         if item.get('kind') == 'portable':
             checked_pinned(item['script'], item['sha256'])
             included.add(item['script'])
+            continue
+        if item.get('kind') == 'thunderbird-xpi':
+            checked_pinned(item['xpi'], item['sha256'])
+            included.add(item['xpi'])
             continue
         checked_pinned(item['deb'], item['sha256'])
         included.add(item['deb'])

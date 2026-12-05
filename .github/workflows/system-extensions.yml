@@ -22,6 +22,9 @@ jobs:
               if row.get('kind') == 'portable':
                   assert hashlib.sha256((root / row['script']).read_bytes()).hexdigest() == row['sha256']
                   continue
+              if row.get('kind') == 'thunderbird-xpi':
+                  assert hashlib.sha256((root / row['xpi']).read_bytes()).hexdigest() == row['sha256']
+                  continue
               assert hashlib.sha256((root / row['deb']).read_bytes()).hexdigest() == row['sha256']
               for path, digest in row['source']['files'].items():
                   assert hashlib.sha256((root / path).read_bytes()).hexdigest() == digest, path
@@ -36,11 +39,14 @@ jobs:
           from pathlib import Path
           root = Path('system-extension-manager')
           entries = json.loads((root / 'extensions.json').read_text())
-          assert {row['id'] for row in entries} == {'zip-trash','anki-time-travel','homebackup','link-provider','wp-inbox-watcher','security-updates','mkv-merge'}
+          assert {row['id'] for row in entries} == {'zip-trash','anki-time-travel','homebackup','link-provider','wp-inbox-watcher','security-updates','mkv-merge','thunderbird-task-bulk-edit'}
           for row in entries:
               if row.get('kind') == 'portable':
                   assert 'deb' not in row and 'package' not in row and 'source' not in row
                   assert (root / row['script']).is_file()
+                  continue
+              if row.get('kind') == 'thunderbird-xpi':
+                  assert hashlib.sha256((root / row['xpi']).read_bytes()).hexdigest() == row['sha256']
                   continue
               assert hashlib.sha256((root / row['deb']).read_bytes()).hexdigest() == row['sha256'], row['id']
               for path, digest in row['source']['files'].items():
@@ -177,7 +183,7 @@ jobs:
           git archive --format=zip --output="$GITHUB_WORKSPACE/System-Extension-Manager-source.zip" HEAD:system-extension-manager
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: System-Extension-Manager-0.3.4
+          name: System-Extension-Manager-0.3.5
           path: |
             System-Extension-Manager-source.zip
             ${{ runner.temp }}/manager/system-extension-manager_*.deb
