@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=WordPress Inbox Watcher
+Comment=Upload files from a watched folder to daily WordPress posts
+Exec=/usr/bin/wp-inbox-watcher
+Terminal=false
+Categories=Utility;

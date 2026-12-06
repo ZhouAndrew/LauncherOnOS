@@ -132,6 +132,37 @@
     }
   },
   {
+    "id": "wp-inbox-watcher",
+    "name": "WordPress Inbox Watcher",
+    "package": "wp-inbox-watcher",
+    "version": "0.1.0",
+    "launch": [
+      "/usr/bin/wp-inbox-watcher"
+    ],
+    "description": "Watch a selected folder and upload files to daily WordPress posts using WP-CLI or the REST API.",
+    "deb": "packages/wp-inbox-watcher_0.1.0_all.deb",
+    "sha256": "29f00efab267a08b9cbfbdc0ad1a9f14ab1f522f0ff2793fecd0ccfc350c30a8",
+    "source": {
+      "kind": "bundled",
+      "requires": [
+        "python3",
+        "dpkg-deb",
+        "xz"
+      ],
+      "files": {
+        "sources/wp-inbox-watcher/build.py": "3795d58ed1eb44c49d5606531103ec36615b4cbd690ba45f74a71f52521ca6fa",
+        "sources/wp-inbox-watcher/wp-inbox-watcher.desktop": "32d6e0b5c95e809ea7c4071057f70f87b08d1da00a3f3b4e74de968842ed5d60",
+        "sources/wp-inbox-watcher/wp_inbox_watcher.py": "82eacb3b1c0fedb561faf7c01f4ce308ed29e822b3eb9078b651a17d8af39289"
+      },
+      "argv": [
+        "python3",
+        "sources/wp-inbox-watcher/build.py",
+        "--output-dir",
+        "{output}"
+      ]
+    }
+  },
+  {
     "id": "security-updates",
     "kind": "portable",
     "name": "Security Updates",
