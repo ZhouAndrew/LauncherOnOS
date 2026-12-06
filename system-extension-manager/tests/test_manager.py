@@ -14,11 +14,23 @@ import manager
 
 
 class CatalogTests(unittest.TestCase):
-    def test_five_debs_plus_portable_updater(self):
+    def test_bundled_tools_and_artifacts(self):
         import hashlib
         rows = lifecycle.plugins()
-        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates'})
+        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview'})
         for row in rows:
+            if row.get('kind') == 'thunderbird-xpi':
+                from zipfile import ZipFile
+                with ZipFile(lifecycle.bundled_addon(row)) as archive:
+                    manifest = json.loads(archive.read('manifest.json'))
+                self.assertEqual(manifest['version'], row['version'])
+                continue
+            if row.get('kind') == 'wordpress-zip':
+                from zipfile import ZipFile
+                with ZipFile(lifecycle.bundled_addon(row)) as archive:
+                    plugin = archive.read('html-file-preview/html-file-preview.php').decode()
+                self.assertIn('Version: ' + row['version'], plugin)
+                continue
             if row.get('kind') == 'portable':
                 self.assertEqual(row['id'], 'security-updates')
                 self.assertNotIn('deb', row)
@@ -208,7 +220,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((app / 'dist').exists())
             self.assertFalse(list(app.glob('system-extension-manager*.deb')))
-            self.assertEqual(len(list((app / 'packages').glob('*.deb'))), 5)
+            self.assertEqual(len(list((app / 'packages').glob('*.deb'))), 6)
 
     def test_manager_packaging_requires_explicit_cli_request(self):
         with patch.object(lifecycle, 'build_manager_package') as build:
@@ -224,7 +236,7 @@ import os
 assert os.geteuid() != 0
 log = OperationLog('source recipe verification', lambda line: None)
 for row in lifecycle.plugins():
-    if row.get('kind') == 'portable':
+    if row.get('kind') in ('portable', 'thunderbird-xpi', 'wordpress-zip'):
         continue
     artifact = lifecycle.build_source(row, log)
     assert artifact.is_file()
@@ -363,7 +375,7 @@ class ManagerGuiTests(unittest.TestCase):
                     yield child
                     yield from descendants(child)
             tree = next(w for w in descendants(window) if isinstance(w, ttk.Treeview))
-            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates'})
+            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview'})
             tree.selection_set('anki-time-travel')
             tree.event_generate('<<TreeviewSelect>>')
             parent.update()

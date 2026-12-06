@@ -163,6 +163,38 @@
     }
   },
   {
+    "id": "launcheronos-daily-log",
+    "name": "LauncherOnOS Daily Log REST",
+    "package": "launcheronos-daily-log-distribution",
+    "version": "1.0.3",
+    "launch": [
+      "/usr/bin/xdg-open",
+      "/usr/share/launcheronos-daily-log"
+    ],
+    "description": "Open the WordPress plugin ZIP folder after installing this distribution package. Upload the ZIP in WordPress.",
+    "deb": "packages/launcheronos-daily-log-distribution_1.0.3_all.deb",
+    "sha256": "56cd909a5c7572bf7cd410addbd90d4729724c29187e1ca8ff4586148b6504f8",
+    "source": {
+      "kind": "bundled",
+      "requires": [
+        "python3",
+        "dpkg-deb",
+        "xz"
+      ],
+      "files": {
+        "sources/launcheronos-daily-log/README.md": "ceb87de54cf31f211223e23b62668d71d2967603f68e8cf34563da288badc53e",
+        "sources/launcheronos-daily-log/build.py": "13350cc492d5b0a23e535f70549eac84e3f59dc7ba4b3061621d1554b417e21e",
+        "sources/launcheronos-daily-log/launcheronos-daily-log.php": "564808ec0e23bcb9b4a4fc3a2cb832d78b238cbe0c9928d70ae4e65fd05b3d9c"
+      },
+      "argv": [
+        "python3",
+        "sources/launcheronos-daily-log/build.py",
+        "--output-dir",
+        "{output}"
+      ]
+    }
+  },
+  {
     "id": "security-updates",
     "kind": "portable",
     "name": "Security Updates",
@@ -170,5 +202,41 @@
     "script": "sources/security-updates/security_updates.py",
     "sha256": "33a60bfaf6716ac66d70a13887b7f11d9f245698ddf670bf91d8c7b736c9a1fd",
     "description": "Run one interactive command in a terminal; manually refresh and install trusted Ubuntu noble-security updates after review. No extension package or scheduled jobs. Kernel, NVIDIA, DKMS, firmware and boot packages are protected."
+  },
+  {
+    "id": "thunderbird-task-bulk-edit",
+    "kind": "thunderbird-xpi",
+    "name": "Thunderbird Task Bulk Edit",
+    "version": "1.0.0",
+    "xpi": "sources/thunderbird-task-bulk-edit/thunderbird-task-bulk-edit-1.0.0.xpi",
+    "sha256": "f0aa6874d33bea1fcc87aa4ccae7ca1167189341283b85a9d50bf1eec4d27e70",
+    "description": "Bulk edit task status, progress, priority and categories."
+  },
+  {
+    "id": "thunderbird-task-planner",
+    "kind": "thunderbird-xpi",
+    "name": "Thunderbird Task Planner",
+    "version": "0.1.38",
+    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.38.xpi",
+    "sha256": "a7e0e921f8b2dd9b28b3c180591ac318c18e8d2a3823c8090da40993f09a789a",
+    "description": "Schedule tasks, synchronize reminders and record confirmed work."
+  },
+  {
+    "id": "thunderbird-taskfix",
+    "kind": "thunderbird-xpi",
+    "name": "Thunderbird TaskFix",
+    "version": "0.3.3",
+    "xpi": "sources/thunderbird-taskfix/thunderbird-taskfix-0.3.3.xpi",
+    "sha256": "4bad50938243f7479a475c032d4b59c5ea35fee1b3b05a8bbf17024b3b64b180",
+    "description": "Recurring-safe task list editing for Thunderbird 153."
+  },
+  {
+    "id": "html-file-preview",
+    "kind": "wordpress-zip",
+    "name": "HTML File Preview",
+    "version": "0.2.2-beta.1",
+    "zip": "sources/html-file-preview/html-file-preview-0.2.2-beta.1.zip",
+    "sha256": "e7bca58a6081b1e81de586bc7c0f7fa8b918cfeb92f8828a7d35024628fe7a1d",
+    "description": "Preview same-site HTML files in Gutenberg. Upload the bundled ZIP in WordPress."
   }
 ]

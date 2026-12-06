@@ -59,6 +59,10 @@ def build_extensions():
         dict(id='wp-inbox-watcher', name='WordPress Inbox Watcher', package='wp-inbox-watcher', version='0.1.1',
              launch=['/usr/bin/wp-inbox-watcher'],
              description='Upload files to daily WordPress posts using WP-CLI or REST. Starts at desktop login with the desktop outbox.'),
+        dict(id='launcheronos-daily-log', name='LauncherOnOS Daily Log REST',
+             package='launcheronos-daily-log-distribution', version='1.0.3',
+             launch=['/usr/bin/xdg-open', '/usr/share/launcheronos-daily-log'],
+             description='Open the WordPress plugin ZIP folder after installing this distribution package. Upload the ZIP in WordPress.'),
     ]
     for item in definitions:
         source = ROOT / 'sources' / item['id']
@@ -76,6 +80,28 @@ def build_extensions():
         sha256=hashlib.sha256((ROOT / 'sources/security-updates/security_updates.py').read_bytes()).hexdigest(),
         description='Run one interactive command in a terminal; manually refresh and install trusted Ubuntu noble-security updates after review. No extension package or scheduled jobs. Kernel, NVIDIA, DKMS, firmware and boot packages are protected.'
     ))
+    addons = [
+        ('thunderbird-task-bulk-edit', '1.0.0', 'Thunderbird Task Bulk Edit',
+         'Bulk edit task status, progress, priority and categories.',
+         'f0aa6874d33bea1fcc87aa4ccae7ca1167189341283b85a9d50bf1eec4d27e70'),
+        ('thunderbird-task-planner', '0.1.38', 'Thunderbird Task Planner',
+         'Schedule tasks, synchronize reminders and record confirmed work.',
+         'a7e0e921f8b2dd9b28b3c180591ac318c18e8d2a3823c8090da40993f09a789a'),
+        ('thunderbird-taskfix', '0.3.3', 'Thunderbird TaskFix',
+         'Recurring-safe task list editing for Thunderbird 153.',
+         '4bad50938243f7479a475c032d4b59c5ea35fee1b3b05a8bbf17024b3b64b180'),
+    ]
+    for key, version, name, description, digest in addons:
+        xpi = f'sources/{key}/{key}-{version}.xpi'
+        checked_pinned(xpi, digest)
+        definitions.append(dict(id=key, kind='thunderbird-xpi', name=name, version=version,
+                                xpi=xpi, sha256=digest, description=description))
+    zip_path = 'sources/html-file-preview/html-file-preview-0.2.2-beta.1.zip'
+    digest = 'e7bca58a6081b1e81de586bc7c0f7fa8b918cfeb92f8828a7d35024628fe7a1d'
+    checked_pinned(zip_path, digest)
+    definitions.append(dict(id='html-file-preview', kind='wordpress-zip', name='HTML File Preview',
+                            version='0.2.2-beta.1', zip=zip_path, sha256=digest,
+                            description='Preview same-site HTML files in Gutenberg. Upload the bundled ZIP in WordPress.'))
     (ROOT / 'extensions.json').write_text(json.dumps(definitions, indent=2) + '\n')
     return definitions
 
@@ -92,6 +118,11 @@ def build_manager(output_dir):
         if item.get('kind') == 'portable':
             checked_pinned(item['script'], item['sha256'])
             included.add(item['script'])
+            continue
+        artifact_key = {'thunderbird-xpi': 'xpi', 'wordpress-zip': 'zip'}.get(item.get('kind'))
+        if artifact_key:
+            checked_pinned(item[artifact_key], item['sha256'])
+            included.add(item[artifact_key])
             continue
         checked_pinned(item['deb'], item['sha256'])
         included.add(item['deb'])
