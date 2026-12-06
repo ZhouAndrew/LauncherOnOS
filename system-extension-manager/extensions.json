@@ -163,6 +163,38 @@
     }
   },
   {
+    "id": "launcheronos-daily-log",
+    "name": "LauncherOnOS Daily Log for WordPress",
+    "package": "launcheronos-daily-log-distribution",
+    "version": "1.0.3",
+    "launch": [
+      "/usr/bin/xdg-open",
+      "/usr/share/launcheronos-daily-log"
+    ],
+    "description": "Get the Daily Log plugin ZIP for upload and activation in the WordPress admin.",
+    "deb": "packages/launcheronos-daily-log-distribution_1.0.3_all.deb",
+    "sha256": "56cd909a5c7572bf7cd410addbd90d4729724c29187e1ca8ff4586148b6504f8",
+    "source": {
+      "kind": "bundled",
+      "requires": [
+        "python3",
+        "dpkg-deb",
+        "xz"
+      ],
+      "files": {
+        "sources/launcheronos-daily-log/README.md": "ceb87de54cf31f211223e23b62668d71d2967603f68e8cf34563da288badc53e",
+        "sources/launcheronos-daily-log/build.py": "13350cc492d5b0a23e535f70549eac84e3f59dc7ba4b3061621d1554b417e21e",
+        "sources/launcheronos-daily-log/launcheronos-daily-log.php": "564808ec0e23bcb9b4a4fc3a2cb832d78b238cbe0c9928d70ae4e65fd05b3d9c"
+      },
+      "argv": [
+        "python3",
+        "sources/launcheronos-daily-log/build.py",
+        "--output-dir",
+        "{output}"
+      ]
+    }
+  },
+  {
     "id": "security-updates",
     "kind": "portable",
     "name": "Security Updates",

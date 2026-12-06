@@ -59,6 +59,10 @@ def build_extensions():
         dict(id='wp-inbox-watcher', name='WordPress Inbox Watcher', package='wp-inbox-watcher', version='0.1.1',
              launch=['/usr/bin/wp-inbox-watcher'],
              description='Upload files to daily WordPress posts using WP-CLI or REST. Starts at desktop login with the desktop outbox.'),
+        dict(id='launcheronos-daily-log', name='LauncherOnOS Daily Log for WordPress',
+             package='launcheronos-daily-log-distribution', version='1.0.3',
+             launch=['/usr/bin/xdg-open', '/usr/share/launcheronos-daily-log'],
+             description='Get the Daily Log plugin ZIP for upload and activation in the WordPress admin.'),
     ]
     for item in definitions:
         source = ROOT / 'sources' / item['id']

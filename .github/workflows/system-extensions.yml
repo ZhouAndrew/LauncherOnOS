@@ -130,6 +130,7 @@ jobs:
       - name: Check bundled packages and portable security script are distributed
         run: |
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/wp-inbox-watcher_0.1.1_all.deb'
+          dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/launcheronos-daily-log-distribution_1.0.3_all.deb'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-homebackup-extension_0.1.6_all.deb'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-link-provider-extension_0.3.0_all.deb'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/security-updates/security_updates.py'
@@ -140,7 +141,7 @@ jobs:
           git archive --format=zip --output="$GITHUB_WORKSPACE/System-Extension-Manager-source.zip" HEAD:system-extension-manager
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: System-Extension-Manager-0.3.9
+          name: System-Extension-Manager-0.3.10
           path: |
             System-Extension-Manager-source.zip
             ${{ runner.temp }}/manager/system-extension-manager_*.deb
