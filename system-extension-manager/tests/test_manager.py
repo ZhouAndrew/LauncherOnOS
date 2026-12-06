@@ -131,6 +131,42 @@ class CatalogTests(unittest.TestCase):
              patch.object(lifecycle, 'package_status', return_value=('absent', None)):
             lifecycle.change('anki-time-travel', False, log)
 
+    def test_watcher_install_and_uninstall_sync_desktop_login_entry(self):
+        log = Mock()
+        log.run.return_value = subprocess.CompletedProcess([], 0, '', '')
+        installed = ('install ok installed', lifecycle.plugin('wp-inbox-watcher')['version'])
+        absent = ('absent', None)
+        with tempfile.TemporaryDirectory() as config, \
+             patch.dict(os.environ, {'XDG_CONFIG_HOME': config}), \
+             patch.object(lifecycle.os, 'geteuid', return_value=1000), \
+             patch.object(lifecycle, 'command', return_value=['apt-get']):
+            entry = Path(config) / 'autostart/wp-inbox-watcher.desktop'
+            with patch.object(lifecycle, 'package_status', side_effect=[absent, absent]):
+                with self.assertRaisesRegex(RuntimeError, 'readback'):
+                    lifecycle.change('wp-inbox-watcher', True, log)
+            self.assertFalse(entry.exists())
+
+            with patch.object(lifecycle, 'package_status', side_effect=[absent, installed]):
+                lifecycle.change('wp-inbox-watcher', True, log)
+            original = entry.read_text()
+            self.assertIn('Exec=/usr/bin/wp-inbox-watcher --desktop-outbox\n', original)
+            self.assertIn('X-GNOME-Autostart-Delay=0\n', original)
+
+            disabled = original.replace('Autostart-enabled=true', 'Autostart-enabled=false')
+            entry.write_text(disabled)
+            with patch.object(lifecycle, 'package_status', return_value=installed):
+                lifecycle.change('wp-inbox-watcher', True, log)
+            self.assertEqual(entry.read_text(), disabled)
+
+            with patch.object(lifecycle, 'package_status', side_effect=[installed, absent]):
+                lifecycle.change('wp-inbox-watcher', False, log)
+            self.assertFalse(entry.exists())
+
+            entry.write_text('[Desktop Entry]\nName=User startup item\n')
+            with patch.object(lifecycle, 'package_status', return_value=absent):
+                lifecycle.change('wp-inbox-watcher', False, log)
+            self.assertIn('User startup item', entry.read_text())
+
     def test_failed_readback_is_not_success(self):
         log = Mock()
         log.run.return_value = subprocess.CompletedProcess([], 0, '', '')

@@ -354,6 +354,46 @@ class HomeBackupUpgradeDeferred(ValueError):
     """HomeBackUp needs a maintenance window before its package changes."""
 
 
+WATCHER_STARTUP_OWNER = 'X-System-Extension-Manager=wp-inbox-watcher'
+WATCHER_STARTUP_ENTRY = (
+    '[Desktop Entry]\n'
+    'Type=Application\n'
+    'Name=WordPress Inbox Watcher\n'
+    'Comment=Watch the desktop outbox after login\n'
+    'Exec=/usr/bin/wp-inbox-watcher --desktop-outbox\n'
+    'TryExec=/usr/bin/wp-inbox-watcher\n'
+    'Terminal=false\n'
+    'X-GNOME-Autostart-enabled=true\n'
+    'X-GNOME-Autostart-Delay=0\n'
+    + WATCHER_STARTUP_OWNER + '\n'
+)
+
+
+def sync_watcher_startup(enable, log):
+    config_home = Path(os.environ.get('XDG_CONFIG_HOME') or '')
+    if not config_home.is_absolute():
+        config_home = Path.home() / '.config'
+    entry = config_home / 'autostart/wp-inbox-watcher.desktop'
+
+    if enable:
+        entry.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            # Publish a complete entry without overwriting a user's startup item.
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=entry.parent) as staged:
+                staged.write(WATCHER_STARTUP_ENTRY)
+                staged.flush()
+                os.link(staged.name, entry)
+        except FileExistsError:
+            if entry.is_symlink() or not entry.is_file() or WATCHER_STARTUP_OWNER not in entry.read_text(encoding='utf-8').splitlines():
+                raise ValueError('Startup item already exists and is user-managed: ' + str(entry))
+            log.stage('Existing WordPress Inbox Watcher startup preferences kept')
+        else:
+            log.stage('Registered WordPress Inbox Watcher for desktop login: ' + str(entry))
+    elif not entry.is_symlink() and entry.is_file() and WATCHER_STARTUP_OWNER in entry.read_text(encoding='utf-8').splitlines():
+        entry.unlink(missing_ok=True)
+        log.stage('Removed WordPress Inbox Watcher login startup: ' + str(entry))
+
+
 def change(key, enable, log=None, from_source=False, update=False, admin=None):
     owned = log is None
     log = log or OperationLog(key)
@@ -361,6 +401,9 @@ def change(key, enable, log=None, from_source=False, update=False, admin=None):
         item = plugin(key)
         if item.get('kind') == 'portable':
             raise ValueError('Portable tools require no installation; use Run in Terminal.')
+        manage_startup = key == 'wp-inbox-watcher'
+        if manage_startup and os.geteuid() == 0:
+            raise ValueError('Start System Extension Manager as your desktop user to manage login startup.')
         log.stage(('Enable' if enable else 'Disable') + ': ' + item['name'])
         if from_source and not enable:
             raise ValueError('Source builds are only valid for enabling an extension')
@@ -371,12 +414,18 @@ def change(key, enable, log=None, from_source=False, update=False, admin=None):
             if not enable or not installed:
                 raise ValueError('Update requires an installed extension')
             if subprocess.run(['/usr/bin/dpkg', '--compare-versions', current_version, 'lt', item['version']]).returncode != 0:
+                if manage_startup:
+                    sync_watcher_startup(True, log)
                 log.stage('Already up to date; no package operation performed')
                 return current_version
         elif enable and installed:
+            if manage_startup and current_version == item['version']:
+                sync_watcher_startup(True, log)
             log.stage('Already installed: ' + current_version + '; use Update for a newer version')
             return current_version
         elif not enable and absent:
+            if manage_startup:
+                sync_watcher_startup(False, log)
             log.stage('Not installed; no package operation performed')
             return None
         elif enable and not absent:
@@ -434,6 +483,8 @@ def change(key, enable, log=None, from_source=False, update=False, admin=None):
         correct = (status == 'install ok installed' and version == item['version']) if enable else (status == 'absent' or status.endswith(' ok config-files'))
         if result.returncode or not correct:
             raise RuntimeError('Operation failed or package status readback did not match')
+        if manage_startup:
+            sync_watcher_startup(enable, log)
         log.stage('Completed successfully')
         return version
     except HomeBackupUpgradeDeferred as exc:
@@ -794,8 +845,12 @@ def show_gui(parent=None):
         if not item or busy[0]:
             return
         label = 'Update' if update else ('Run in Terminal' if item.get('kind') == 'portable' else 'Open') if launch else ('Build from source and install' if from_source else ('Enable / Install' if enable else 'Disable / Uninstall'))
+        startup_note = ''
+        if item['id'] == 'wp-inbox-watcher' and not launch:
+            startup_note = ('\n\nAdds a startup item for your account. On desktop login the watcher opens the desktop outbox.'
+                            if enable else '\n\nRemoves the startup item managed for your account.')
         if not launch and not messagebox.askyesno(
-            label, label + ': ' + item['name']
+            label, label + ': ' + item['name'] + startup_note
             + '\n\nThis changes system-wide packages. Administrator authorization may be required. Proceed?',
             parent=window):
             return

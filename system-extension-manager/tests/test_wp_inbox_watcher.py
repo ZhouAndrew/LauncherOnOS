@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 SOURCE = Path(__file__).resolve().parents[1] / 'sources/wp-inbox-watcher/wp_inbox_watcher.py'
 SPEC = importlib.util.spec_from_file_location('wp_inbox_watcher', SOURCE)
@@ -60,6 +60,19 @@ class PostSelectionTests(unittest.TestCase):
             with self.subTest(backend=type(backend).__name__):
                 self.assertEqual(backend.post_for_day(DAY), 2)
                 self.assertEqual(backend.post_for_day(DAY), 1)
+
+    def test_login_uses_xdg_desktop_outbox_without_folder_prompt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            inbox = Path(directory) / 'My Desktop' / 'outbox'
+            inbox.mkdir(parents=True)
+            response = subprocess.CompletedProcess([], 0, str(inbox.parent) + '\n', '')
+            with patch.object(watcher.subprocess, 'run', return_value=response) as xdg, \
+                 patch.object(watcher, 'ask_text') as prompt, \
+                 patch.object(watcher, 'run_inbox', return_value=0) as run:
+                self.assertEqual(watcher.main(['--no-gui', '--desktop-outbox']), 0)
+            self.assertEqual(xdg.call_args.args[0], ['xdg-user-dir', 'DESKTOP'])
+            self.assertEqual(run.call_args.args[1], inbox.resolve())
+            prompt.assert_not_called()
 
     def test_second_process_refuses_inbox_before_setup(self):
         with tempfile.TemporaryDirectory() as directory:

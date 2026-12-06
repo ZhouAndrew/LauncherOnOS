@@ -56,9 +56,9 @@ def build_extensions():
         dict(id='link-provider', name='Link Provider', package='mint-link-provider-extension', version='0.3.0',
              launch=['/usr/bin/link-provider'],
              description='Manage custom desktop schemes and fixed commands. Authorize individual presets for password-verified LAN launches over HTTPS. HTTP links redirect to the secure run page.'),
-        dict(id='wp-inbox-watcher', name='WordPress Inbox Watcher', package='wp-inbox-watcher', version='0.1.0',
+        dict(id='wp-inbox-watcher', name='WordPress Inbox Watcher', package='wp-inbox-watcher', version='0.1.1',
              launch=['/usr/bin/wp-inbox-watcher'],
-             description='Watch a selected folder and upload files to daily WordPress posts using WP-CLI or the REST API.'),
+             description='Upload files to daily WordPress posts using WP-CLI or REST. Starts at desktop login with the desktop outbox.'),
     ]
     for item in definitions:
         source = ROOT / 'sources' / item['id']

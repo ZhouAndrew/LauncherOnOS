@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 PACKAGE = 'wp-inbox-watcher'
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 
 
 def main():

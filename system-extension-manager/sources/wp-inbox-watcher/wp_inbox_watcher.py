@@ -1115,9 +1115,22 @@ class StatusWindow:
         self.root.destroy()
 
 
+def desktop_outbox() -> Path:
+    try:
+        result = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True,
+                                text=True, check=True, timeout=3)
+        desktop = Path(result.stdout.rstrip("\n"))
+        if desktop.is_absolute():
+            return desktop / "outbox"
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return Path.home() / "Desktop" / "outbox"
+
+
 def build_parser():
     p = argparse.ArgumentParser(description=INSTRUCTIONS)
     p.add_argument("directory", nargs="?", help="要监视的收件目录；缺省时用 GUI 文件夹选择器")
+    p.add_argument("--desktop-outbox", action="store_true", help="监视桌面上的 outbox 文件夹")
     p.add_argument("--no-gui", action="store_true", help="只在终端运行；缺少目录时终端询问")
     p.add_argument("--wp", help="WP-CLI 可执行文件路径，未指定时自动发现")
     p.add_argument("--wp-path", help="WordPress 安装目录（含 wp-load.php）")
@@ -1133,7 +1146,12 @@ def build_parser():
 
 
 def main(argv=None):
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.desktop_outbox:
+        if args.directory:
+            parser.error("--desktop-outbox 与目录参数只能选择一个")
+        args.directory = str(desktop_outbox())
     if args.interval <= 0 or args.quiet <= 0:
         raise SystemExit("--interval / --quiet must be positive")
     if not args.no_gui and tk is None:
