@@ -40,7 +40,7 @@ jobs:
           from pathlib import Path
           root = Path('system-extension-manager')
           entries = json.loads((root / 'extensions.json').read_text())
-          assert {row['id'] for row in entries} == {'zip-trash','anki-time-travel','homebackup','link-provider','wp-inbox-watcher','security-updates','launcheronos-daily-log','thunderbird-task-bulk-edit','thunderbird-task-planner','thunderbird-taskfix','html-file-preview'}
+          assert {row['id'] for row in entries} == {'zip-trash','anki-time-travel','homebackup','link-provider','wp-inbox-watcher','security-updates','launcheronos-daily-log','thunderbird-task-bulk-edit','thunderbird-task-planner','thunderbird-taskfix','html-file-preview','local-print-tools'}
           for row in entries:
               archive_key = {'thunderbird-xpi': 'xpi', 'wordpress-zip': 'zip'}.get(row.get('kind'))
               if archive_key:
@@ -141,6 +141,9 @@ jobs:
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-homebackup-extension_0.1.6_all.deb'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-link-provider-extension_0.3.0_all.deb'
           dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/security-updates/security_updates.py'
+          dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/local-print-tools/local-print-tools-2.0.0.zip'
+          dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/launcheronos-daily-log/launcheronos-daily-log-1.0.3.zip'
+          dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'sources/thunderbird-task-planner/thunderbird-task-planner-0.1.40.xpi'
           ! dpkg-deb -c "$RUNNER_TEMP/manager/"*.deb | grep 'packages/mint-security-updates-extension'
       - name: Bundle tracked portable manager source only
         run: |
@@ -148,7 +151,7 @@ jobs:
           git archive --format=zip --output="$GITHUB_WORKSPACE/System-Extension-Manager-source.zip" HEAD:system-extension-manager
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: System-Extension-Manager-0.3.10
+          name: System-Extension-Manager-0.3.12
           path: |
             System-Extension-Manager-source.zip
             ${{ runner.temp }}/manager/system-extension-manager_*.deb

@@ -59,10 +59,6 @@ def build_extensions():
         dict(id='wp-inbox-watcher', name='WordPress Inbox Watcher', package='wp-inbox-watcher', version='0.1.1',
              launch=['/usr/bin/wp-inbox-watcher'],
              description='Upload files to daily WordPress posts using WP-CLI or REST. Starts at desktop login with the desktop outbox.'),
-        dict(id='launcheronos-daily-log', name='LauncherOnOS Daily Log REST',
-             package='launcheronos-daily-log-distribution', version='1.0.3',
-             launch=['/usr/bin/xdg-open', '/usr/share/launcheronos-daily-log'],
-             description='Open the WordPress plugin ZIP folder after installing this distribution package. Upload the ZIP in WordPress.'),
     ]
     for item in definitions:
         source = ROOT / 'sources' / item['id']
@@ -84,9 +80,9 @@ def build_extensions():
         ('thunderbird-task-bulk-edit', '1.0.0', 'Thunderbird Task Bulk Edit',
          'Bulk edit task status, progress, priority and categories.',
          'f0aa6874d33bea1fcc87aa4ccae7ca1167189341283b85a9d50bf1eec4d27e70'),
-        ('thunderbird-task-planner', '0.1.38', 'Thunderbird Task Planner',
+        ('thunderbird-task-planner', '0.1.40', 'Thunderbird Task Planner',
          'Schedule tasks, synchronize reminders and record confirmed work.',
-         'a7e0e921f8b2dd9b28b3c180591ac318c18e8d2a3823c8090da40993f09a789a'),
+         'fad36124b83fa4d0797351e24b386863d14a95116fee54c67b36093b53d9ab45'),
         ('thunderbird-taskfix', '0.3.3', 'Thunderbird TaskFix',
          'Recurring-safe task list editing for Thunderbird 153.',
          '4bad50938243f7479a475c032d4b59c5ea35fee1b3b05a8bbf17024b3b64b180'),
@@ -96,12 +92,25 @@ def build_extensions():
         checked_pinned(xpi, digest)
         definitions.append(dict(id=key, kind='thunderbird-xpi', name=name, version=version,
                                 xpi=xpi, sha256=digest, description=description))
+    zip_path = 'sources/launcheronos-daily-log/launcheronos-daily-log-1.0.3.zip'
+    digest = '230e906ba12c2d086e2a1dd2600e869fc30d7354252d6913ad454914fac3affd'
+    checked_pinned(zip_path, digest)
+    definitions.append(dict(id='launcheronos-daily-log', kind='wordpress-zip',
+                            name='LauncherOnOS Daily Log REST', version='1.0.3',
+                            zip=zip_path, sha256=digest,
+                            description='Read and append to today’s WordPress diary via REST. Upload this native ZIP in WordPress.'))
     zip_path = 'sources/html-file-preview/html-file-preview-0.2.2-beta.1.zip'
     digest = 'e7bca58a6081b1e81de586bc7c0f7fa8b918cfeb92f8828a7d35024628fe7a1d'
     checked_pinned(zip_path, digest)
     definitions.append(dict(id='html-file-preview', kind='wordpress-zip', name='HTML File Preview',
                             version='0.2.2-beta.1', zip=zip_path, sha256=digest,
                             description='Preview same-site HTML files in Gutenberg. Upload the bundled ZIP in WordPress.'))
+    zip_path = 'sources/local-print-tools/local-print-tools-2.0.0.zip'
+    digest = 'cb00e1e9cd1e143a06d351f4aeff96974c10a8246ed87dc0f5959cb1aa2e3f91'
+    checked_pinned(zip_path, digest)
+    definitions.append(dict(id='local-print-tools', kind='wordpress-zip', name='Local Print Tools',
+                            version='2.0.0', zip=zip_path, sha256=digest,
+                            description='Export posts as HTML or print and save as PDF. Upload the bundled ZIP in WordPress.'))
     (ROOT / 'extensions.json').write_text(json.dumps(definitions, indent=2) + '\n')
     return definitions
 
@@ -156,9 +165,9 @@ Priority: optional
 Architecture: all
 Maintainer: ZhouAndrew <zhouandrew@users.noreply.github.com>
 Depends: python3 (>= 3.10), python3-tk, dpkg, apt, pkexec
-Description: Manage independent system extensions through Debian packages
+Description: Manage system extensions and native application add-ons
  Provides multiple-extension listing, install/remove controls, verified source
- builds, application launching, live logs, bundled installable extensions and a portable Security Updates script.
+ builds, application launching, live logs, bundled installable extensions, native ZIP/XPI add-ons and a portable Security Updates script.
 ''')
         write('usr/bin/system-extension-manager', '#!/bin/sh\nexec /usr/bin/python3 /usr/share/system-extension-manager/manager.py "$@"\n', 0o755)
         write('usr/share/applications/system-extension-manager.desktop', (ROOT / 'system-extension-manager.desktop').read_text())

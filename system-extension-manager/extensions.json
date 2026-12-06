@@ -163,38 +163,6 @@
     }
   },
   {
-    "id": "launcheronos-daily-log",
-    "name": "LauncherOnOS Daily Log REST",
-    "package": "launcheronos-daily-log-distribution",
-    "version": "1.0.3",
-    "launch": [
-      "/usr/bin/xdg-open",
-      "/usr/share/launcheronos-daily-log"
-    ],
-    "description": "Open the WordPress plugin ZIP folder after installing this distribution package. Upload the ZIP in WordPress.",
-    "deb": "packages/launcheronos-daily-log-distribution_1.0.3_all.deb",
-    "sha256": "56cd909a5c7572bf7cd410addbd90d4729724c29187e1ca8ff4586148b6504f8",
-    "source": {
-      "kind": "bundled",
-      "requires": [
-        "python3",
-        "dpkg-deb",
-        "xz"
-      ],
-      "files": {
-        "sources/launcheronos-daily-log/README.md": "ceb87de54cf31f211223e23b62668d71d2967603f68e8cf34563da288badc53e",
-        "sources/launcheronos-daily-log/build.py": "13350cc492d5b0a23e535f70549eac84e3f59dc7ba4b3061621d1554b417e21e",
-        "sources/launcheronos-daily-log/launcheronos-daily-log.php": "564808ec0e23bcb9b4a4fc3a2cb832d78b238cbe0c9928d70ae4e65fd05b3d9c"
-      },
-      "argv": [
-        "python3",
-        "sources/launcheronos-daily-log/build.py",
-        "--output-dir",
-        "{output}"
-      ]
-    }
-  },
-  {
     "id": "security-updates",
     "kind": "portable",
     "name": "Security Updates",
@@ -216,9 +184,9 @@
     "id": "thunderbird-task-planner",
     "kind": "thunderbird-xpi",
     "name": "Thunderbird Task Planner",
-    "version": "0.1.38",
-    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.38.xpi",
-    "sha256": "a7e0e921f8b2dd9b28b3c180591ac318c18e8d2a3823c8090da40993f09a789a",
+    "version": "0.1.40",
+    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.40.xpi",
+    "sha256": "fad36124b83fa4d0797351e24b386863d14a95116fee54c67b36093b53d9ab45",
     "description": "Schedule tasks, synchronize reminders and record confirmed work."
   },
   {
@@ -231,6 +199,15 @@
     "description": "Recurring-safe task list editing for Thunderbird 153."
   },
   {
+    "id": "launcheronos-daily-log",
+    "kind": "wordpress-zip",
+    "name": "LauncherOnOS Daily Log REST",
+    "version": "1.0.3",
+    "zip": "sources/launcheronos-daily-log/launcheronos-daily-log-1.0.3.zip",
+    "sha256": "230e906ba12c2d086e2a1dd2600e869fc30d7354252d6913ad454914fac3affd",
+    "description": "Read and append to today\u2019s WordPress diary via REST. Upload this native ZIP in WordPress."
+  },
+  {
     "id": "html-file-preview",
     "kind": "wordpress-zip",
     "name": "HTML File Preview",
@@ -238,5 +215,14 @@
     "zip": "sources/html-file-preview/html-file-preview-0.2.2-beta.1.zip",
     "sha256": "e7bca58a6081b1e81de586bc7c0f7fa8b918cfeb92f8828a7d35024628fe7a1d",
     "description": "Preview same-site HTML files in Gutenberg. Upload the bundled ZIP in WordPress."
+  },
+  {
+    "id": "local-print-tools",
+    "kind": "wordpress-zip",
+    "name": "Local Print Tools",
+    "version": "2.0.0",
+    "zip": "sources/local-print-tools/local-print-tools-2.0.0.zip",
+    "sha256": "cb00e1e9cd1e143a06d351f4aeff96974c10a8246ed87dc0f5959cb1aa2e3f91",
+    "description": "Export posts as HTML or print and save as PDF. Upload the bundled ZIP in WordPress."
   }
 ]

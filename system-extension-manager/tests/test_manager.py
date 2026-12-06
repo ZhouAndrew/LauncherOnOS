@@ -17,7 +17,7 @@ class CatalogTests(unittest.TestCase):
     def test_bundled_tools_and_artifacts(self):
         import hashlib
         rows = lifecycle.plugins()
-        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview'})
+        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview', 'local-print-tools'})
         for row in rows:
             if row.get('kind') == 'thunderbird-xpi':
                 from zipfile import ZipFile
@@ -28,7 +28,7 @@ class CatalogTests(unittest.TestCase):
             if row.get('kind') == 'wordpress-zip':
                 from zipfile import ZipFile
                 with ZipFile(lifecycle.bundled_addon(row)) as archive:
-                    plugin = archive.read('html-file-preview/html-file-preview.php').decode()
+                    plugin = archive.read(f'{row["id"]}/{row["id"]}.php').decode()
                 self.assertIn('Version: ' + row['version'], plugin)
                 continue
             if row.get('kind') == 'portable':
@@ -220,7 +220,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((app / 'dist').exists())
             self.assertFalse(list(app.glob('system-extension-manager*.deb')))
-            self.assertEqual(len(list((app / 'packages').glob('*.deb'))), 6)
+            self.assertEqual(len(list((app / 'packages').glob('*.deb'))), 5)
 
     def test_manager_packaging_requires_explicit_cli_request(self):
         with patch.object(lifecycle, 'build_manager_package') as build:
@@ -375,7 +375,7 @@ class ManagerGuiTests(unittest.TestCase):
                     yield child
                     yield from descendants(child)
             tree = next(w for w in descendants(window) if isinstance(w, ttk.Treeview))
-            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview'})
+            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview', 'local-print-tools'})
             tree.selection_set('anki-time-travel')
             tree.event_generate('<<TreeviewSelect>>')
             parent.update()
