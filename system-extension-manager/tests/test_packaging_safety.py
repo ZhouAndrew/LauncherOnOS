@@ -40,6 +40,9 @@ class ManagerPackageSafetyTests(unittest.TestCase):
                 self.assertTrue((installed / 'manager.py').is_file())
                 self.assertTrue((installed / 'sources/security-updates/security_updates.py').is_file())
                 self.assertTrue((installed / 'packages/mint-link-provider-extension_0.3.0_all.deb').is_file())
+                self.assertTrue((installed / 'sources/launcheronos-daily-log/launcheronos-daily-log-1.0.3.zip').is_file())
+                self.assertTrue((installed / 'sources/thunderbird-task-planner/thunderbird-task-planner-0.1.39.xpi').is_file())
+                self.assertFalse(list((installed / 'packages').glob('launcheronos-daily-log*.deb')))
                 self.assertFalse((installed / marker.name).exists())
                 self.assertFalse((installed / 'tests').exists())
             finally:

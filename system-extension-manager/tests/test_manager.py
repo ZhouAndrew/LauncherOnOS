@@ -28,7 +28,7 @@ class CatalogTests(unittest.TestCase):
             if row.get('kind') == 'wordpress-zip':
                 from zipfile import ZipFile
                 with ZipFile(lifecycle.bundled_addon(row)) as archive:
-                    plugin = archive.read('html-file-preview/html-file-preview.php').decode()
+                    plugin = archive.read(f'{row["id"]}/{row["id"]}.php').decode()
                 self.assertIn('Version: ' + row['version'], plugin)
                 continue
             if row.get('kind') == 'portable':
@@ -44,6 +44,33 @@ class CatalogTests(unittest.TestCase):
             for name, sha in row['source']['files'].items():
                 self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), sha)
         self.assertEqual(lifecycle.plugin('anki-time-travel')['launch'], ['/usr/bin/anki-time-travel', '--gui'])
+
+    def test_native_wordpress_zip_does_not_use_system_package_management(self):
+        from admin_session import AdminSession
+        from zipfile import ZipFile
+        row = lifecycle.plugin('launcheronos-daily-log')
+        self.assertEqual(row['kind'], 'wordpress-zip')
+        self.assertEqual(row['version'], '1.0.3')
+        self.assertFalse({'package', 'deb', 'source'} & row.keys())
+        self.assertEqual(lifecycle.open_label(row), 'Show ZIP')
+        path = lifecycle.bundled_addon(row)
+        with ZipFile(path) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertEqual(archive.read('launcheronos-daily-log/launcheronos-daily-log.php'),
+                             (path.parent / 'launcheronos-daily-log.php').read_bytes())
+        self.assertNotIn(row['id'], AdminSession(lifecycle.plugins(), '').catalog)
+        with patch.object(lifecycle, 'package_status', side_effect=AssertionError('No dpkg for native archives')):
+            state = lifecycle.extension_state(row)
+            self.assertEqual(state['state'], 'Ready (install in WordPress)')
+            self.assertIsNone(state['installed'])
+            self.assertFalse(state['install'] or state['remove'] or state['update'])
+            self.assertEqual(lifecycle.launch_command(row['id']), ['/usr/bin/xdg-open', str(path.parent)])
+            for enable in (True, False):
+                with self.assertRaisesRegex(ValueError, 'host application'):
+                    lifecycle.command(row['id'], enable)
+                with self.assertRaisesRegex(ValueError, 'host application'):
+                    lifecycle.change(row['id'], enable, Mock())
+        self.assertEqual(lifecycle.plugin('thunderbird-task-planner')['version'], '0.1.39')
 
     def test_portable_security_updates_never_installs_a_package(self):
         row = lifecycle.plugin('security-updates')
@@ -220,7 +247,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((app / 'dist').exists())
             self.assertFalse(list(app.glob('system-extension-manager*.deb')))
-            self.assertEqual(len(list((app / 'packages').glob('*.deb'))), 6)
+            self.assertEqual(len(list((app / 'packages').glob('*.deb'))), 5)
 
     def test_manager_packaging_requires_explicit_cli_request(self):
         with patch.object(lifecycle, 'build_manager_package') as build:

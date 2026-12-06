@@ -163,38 +163,6 @@
     }
   },
   {
-    "id": "launcheronos-daily-log",
-    "name": "LauncherOnOS Daily Log REST",
-    "package": "launcheronos-daily-log-distribution",
-    "version": "1.0.3",
-    "launch": [
-      "/usr/bin/xdg-open",
-      "/usr/share/launcheronos-daily-log"
-    ],
-    "description": "Open the WordPress plugin ZIP folder after installing this distribution package. Upload the ZIP in WordPress.",
-    "deb": "packages/launcheronos-daily-log-distribution_1.0.3_all.deb",
-    "sha256": "56cd909a5c7572bf7cd410addbd90d4729724c29187e1ca8ff4586148b6504f8",
-    "source": {
-      "kind": "bundled",
-      "requires": [
-        "python3",
-        "dpkg-deb",
-        "xz"
-      ],
-      "files": {
-        "sources/launcheronos-daily-log/README.md": "ceb87de54cf31f211223e23b62668d71d2967603f68e8cf34563da288badc53e",
-        "sources/launcheronos-daily-log/build.py": "13350cc492d5b0a23e535f70549eac84e3f59dc7ba4b3061621d1554b417e21e",
-        "sources/launcheronos-daily-log/launcheronos-daily-log.php": "564808ec0e23bcb9b4a4fc3a2cb832d78b238cbe0c9928d70ae4e65fd05b3d9c"
-      },
-      "argv": [
-        "python3",
-        "sources/launcheronos-daily-log/build.py",
-        "--output-dir",
-        "{output}"
-      ]
-    }
-  },
-  {
     "id": "security-updates",
     "kind": "portable",
     "name": "Security Updates",
@@ -216,9 +184,9 @@
     "id": "thunderbird-task-planner",
     "kind": "thunderbird-xpi",
     "name": "Thunderbird Task Planner",
-    "version": "0.1.38",
-    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.38.xpi",
-    "sha256": "a7e0e921f8b2dd9b28b3c180591ac318c18e8d2a3823c8090da40993f09a789a",
+    "version": "0.1.39",
+    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.39.xpi",
+    "sha256": "4a8bff350018ade03f1846e19419aa2e37457d532567e15b8ab6f9c9a355d9c9",
     "description": "Schedule tasks, synchronize reminders and record confirmed work."
   },
   {
@@ -229,6 +197,15 @@
     "xpi": "sources/thunderbird-taskfix/thunderbird-taskfix-0.3.3.xpi",
     "sha256": "4bad50938243f7479a475c032d4b59c5ea35fee1b3b05a8bbf17024b3b64b180",
     "description": "Recurring-safe task list editing for Thunderbird 153."
+  },
+  {
+    "id": "launcheronos-daily-log",
+    "kind": "wordpress-zip",
+    "name": "LauncherOnOS Daily Log REST",
+    "version": "1.0.3",
+    "zip": "sources/launcheronos-daily-log/launcheronos-daily-log-1.0.3.zip",
+    "sha256": "230e906ba12c2d086e2a1dd2600e869fc30d7354252d6913ad454914fac3affd",
+    "description": "Read and append to today\u2019s WordPress diary via REST. Upload this native ZIP in WordPress."
   },
   {
     "id": "html-file-preview",
