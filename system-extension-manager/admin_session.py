@@ -75,7 +75,7 @@ class AdminSession:
     def __init__(self, entries, install_code):
         self.catalog = {
             item['id']: {key: item[key] for key in ('sha256', 'package', 'version')}
-            for item in entries if item.get('kind') != 'portable'
+            for item in entries if item.get('package')
         }
         self.install_code = install_code
         self.process = None
