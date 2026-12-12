@@ -17,7 +17,7 @@ class CatalogTests(unittest.TestCase):
     def test_bundled_tools_and_artifacts(self):
         import hashlib
         rows = lifecycle.plugins()
-        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview', 'local-print-tools'})
+        self.assertEqual({row['id'] for row in rows}, {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview', 'local-print-tools', 'mkv-merge'})
         for row in rows:
             if row.get('kind') == 'thunderbird-xpi':
                 from zipfile import ZipFile
@@ -32,7 +32,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn('Version: ' + row['version'], plugin)
                 continue
             if row.get('kind') == 'portable':
-                self.assertEqual(row['id'], 'security-updates')
+                self.assertIn(row['id'], {'security-updates', 'mkv-merge'})
                 self.assertNotIn('deb', row)
                 self.assertNotIn('package', row)
                 self.assertNotIn('source', row)
@@ -74,6 +74,18 @@ class CatalogTests(unittest.TestCase):
             lifecycle.open_extension('security-updates', log)
             popen.assert_called_once()
             self.assertNotIn('/usr/bin/apt-get', ' '.join(popen.call_args.args[0]))
+
+    def test_mkv_merge_opens_verified_gui_source_without_installing_extension(self):
+        row = lifecycle.plugin('mkv-merge')
+        self.assertEqual(lifecycle.extension_state(row)['state'], 'Ready (no installation required)')
+        self.assertEqual(lifecycle.open_label(row), 'Open')
+        log = Mock()
+        with (
+            patch.object(lifecycle, 'package_status', side_effect=AssertionError('unexpected package query')),
+            patch.object(lifecycle, 'new_terminal_transcript', side_effect=AssertionError('unexpected terminal')),
+        ):
+            lifecycle.open_extension('mkv-merge', log)
+        log.run.assert_called_once_with(['/usr/bin/python3', '-I', str(ROOT / row['script'])])
 
     def test_homebackup_gui_package_is_bundled_and_status_needs_no_root(self):
         import tempfile
@@ -199,7 +211,7 @@ class CatalogTests(unittest.TestCase):
         with patch.object(lifecycle, 'change', side_effect=subprocess.CalledProcessError(100, ['apt-get'])):
             self.assertEqual(manager.main(['--enable', 'anki-time-travel']), 1)
 
-    def test_cli_lists_five_tools(self):
+    def test_cli_lists_tools(self):
         result = subprocess.run([sys.executable, str(ROOT / 'manager.py'), '--list'],
                                 text=True, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -208,6 +220,7 @@ class CatalogTests(unittest.TestCase):
         self.assertIn('homebackup\tHomeBackUp', result.stdout)
         self.assertIn('security-updates\tSecurity Updates', result.stdout)
         self.assertIn('link-provider\tLink Provider', result.stdout)
+        self.assertIn('mkv-merge\tMKV Merge\tReady (no installation required)', result.stdout)
 
     def test_source_runs_without_installing_or_packaging_manager(self):
         import shutil
@@ -375,7 +388,7 @@ class ManagerGuiTests(unittest.TestCase):
                     yield child
                     yield from descendants(child)
             tree = next(w for w in descendants(window) if isinstance(w, ttk.Treeview))
-            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview', 'local-print-tools'})
+            self.assertEqual(set(tree.get_children()), {'zip-trash', 'anki-time-travel', 'homebackup', 'link-provider', 'wp-inbox-watcher', 'security-updates', 'launcheronos-daily-log', 'thunderbird-task-bulk-edit', 'thunderbird-task-planner', 'thunderbird-taskfix', 'html-file-preview', 'local-print-tools', 'mkv-merge'})
             tree.selection_set('anki-time-travel')
             tree.event_generate('<<TreeviewSelect>>')
             parent.update()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the installable extensions and catalog the portable update tool."""
+"""Build the installable extensions and catalog the portable tools."""
 import argparse
 import hashlib
 import json
@@ -18,7 +18,7 @@ from version import VERSION
 MANAGER_FILES = (
     'README.md', 'build.py', 'admin_session.py', 'execution.py', 'extensions.json',
     'lifecycle.py', 'manager.py', 'native_dialogs.py',
-    'run.sh', 'system-extension-manager.desktop', 'version.py',
+    'run.sh', 'system-extension-manager.desktop', 'tui.py', 'version.py',
 )
 
 
@@ -111,6 +111,13 @@ def build_extensions():
     definitions.append(dict(id='local-print-tools', kind='wordpress-zip', name='Local Print Tools',
                             version='2.0.0', zip=zip_path, sha256=digest,
                             description='Export posts as HTML or print and save as PDF. Upload the bundled ZIP in WordPress.'))
+    script = 'sources/mkv-merge/mkv_merge.py'
+    definitions.append(dict(
+        id='mkv-merge', kind='portable', name='MKV Merge', version='0.2.0',
+        launch_mode='gui', script=script, sha256=hashlib.sha256((ROOT / script).read_bytes()).hexdigest(),
+        description='Merge MKV recordings with per-video trimming and manual ordering. '
+                    'The tool checks and installs missing media dependencies when opened.'
+    ))
     (ROOT / 'extensions.json').write_text(json.dumps(definitions, indent=2) + '\n')
     return definitions
 
@@ -164,12 +171,13 @@ Section: utils
 Priority: optional
 Architecture: all
 Maintainer: ZhouAndrew <zhouandrew@users.noreply.github.com>
-Depends: python3 (>= 3.10), python3-tk, dpkg, apt, pkexec
+Depends: python3 (>= 3.10), python3-tk, dpkg, apt, pkexec, sudo
 Description: Manage system extensions and native application add-ons
  Provides multiple-extension listing, install/remove controls, verified source
- builds, application launching, live logs, bundled installable extensions, native ZIP/XPI add-ons and a portable Security Updates script.
+ builds, application launching, live logs, bundled installable extensions, native ZIP/XPI add-ons and portable Security Updates and MKV Merge tools.
 ''')
         write('usr/bin/system-extension-manager', '#!/bin/sh\nexec /usr/bin/python3 /usr/share/system-extension-manager/manager.py "$@"\n', 0o755)
+        write('usr/bin/system-extension-manager-tui', '#!/bin/sh\nexec /usr/bin/python3 -I /usr/share/system-extension-manager/tui.py "$@"\n', 0o755)
         write('usr/share/applications/system-extension-manager.desktop', (ROOT / 'system-extension-manager.desktop').read_text())
         write('usr/share/doc/system-extension-manager/README.md', (ROOT / 'README.md').read_text())
         write('usr/share/doc/system-extension-manager/copyright', 'Copyright: 2026 ZhouAndrew\nLicense: GPL-2\n See /usr/share/common-licenses/GPL-2.\n')
