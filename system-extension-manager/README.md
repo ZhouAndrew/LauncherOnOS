@@ -61,7 +61,7 @@ No manager installation or package build runs at startup. Requires Linux Mint / 
 Python 3.10+ and python3-tk for the desktop window. CLI listing does not require Tk.
 The source folder can be moved; run.sh resolves its own location.
 
-The manager includes **five installable extension debs** and one **portable Security Updates tool**.
+The manager includes **five installable extension debs** with two portable tools (Security Updates and MKV Merge) and six native ZIP/XPI add-ons.
 Package extensions use administrator authorization for installation/removal. The Security Updates
 tool never requires an extension installation.
 
@@ -201,9 +201,9 @@ no action. These changes apply to manager packaging, log saving and Anki file se
 
 ## Distribution
 
-The GitHub Actions `System Extension Manager` workflow builds a portable source ZIP **with five extension debs, a portable security script, and native ZIP and XPI add-ons** and an optional System Extension Manager `.deb` for download as CI artifacts. In the manager select **HomeBackUp** and choose **Enable / Install**; the system package manager requests one administrator authorization for installation. Updating an already-installed extension uses **Update**, and removing a missing package is a no-op. The Borg encryption password is a separate credential needed only for first setup or repository access. No sensitive backup data or credentials are shipped. Reinstall-and-restore and live Mint GUI installation are not yet acceptance-tested.
+The GitHub Actions `System Extension Manager` workflow builds a portable source ZIP **with five extension debs, two portable tools, and native ZIP and XPI add-ons** and an optional System Extension Manager `.deb` for download as CI artifacts. In the manager select **HomeBackUp** and choose **Enable / Install**; the system package manager requests one administrator authorization for installation. Updating an already-installed extension uses **Update**, and removing a missing package is a no-op. The Borg encryption password is a separate credential needed only for first setup or repository access. No sensitive backup data or credentials are shipped. Reinstall-and-restore and live Mint GUI installation are not yet acceptance-tested.
 
-Raw Git checkouts include five matching extension packages, valid source pins and the portable updater. Run `bash system-extension-manager/run.sh` directly; no build or manager installation is needed. CI validates the committed tree before rebuilding.
+Raw Git checkouts include five matching extension packages, valid source pins and both portable tools. Run `bash system-extension-manager/run.sh` directly; no build or manager installation is needed. CI validates the committed tree before rebuilding.
 
 ### HomeBackUp GUI update
 
