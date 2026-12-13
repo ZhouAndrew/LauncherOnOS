@@ -39,7 +39,7 @@ SAFETY_NOTICE = (
     'Install / Uninstall affects all users; portable tools need no installation.\n'
     'A HomeBackUp installation does not prove a backup timer is running; old archives may be pruned.\n'
     'Anki imports publish WordPress posts and can overwrite existing content; back up WordPress first.\n'
-    'ZIP keeps originals by default; optional Trash moves are not atomic.\n'
+    'Nemo ZIP and Trash moves originals after confirmation and verification; Trash moves are not atomic. Close writers first.\n'
     'Security Updates is manual in a terminal: leave it open until completion. Kernel/driver changes are excluded.\n\n'
     'Review these notes later with Safety notes...'
 )

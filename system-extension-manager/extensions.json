@@ -3,10 +3,10 @@
     "id": "zip-trash",
     "name": "ZIP and Trash",
     "package": "mint-toolbox-extension-zip-trash",
-    "version": "0.4.5",
-    "description": "Nemo verified ZIP compression, keeping originals by default. Preserves symbolic links without following their targets.",
-    "deb": "packages/mint-toolbox-extension-zip-trash_0.4.5_all.deb",
-    "sha256": "ef194c84c7e6ef3d9a2d9701a9904f259306da253e0b3627cc5bc7944d9061f1",
+    "version": "0.4.6",
+    "description": "Nemo: compress, verify, then move originals to Trash after confirmation. Close concurrent writers first. Preserves symbolic links without following their targets.",
+    "deb": "packages/mint-toolbox-extension-zip-trash_0.4.6_all.deb",
+    "sha256": "131411922550d2d44c21b1700cbaf1ca6f7c6f53c99199dfbb57b46187d73213",
     "source": {
       "kind": "bundled",
       "requires": [
@@ -15,11 +15,11 @@
         "xz"
       ],
       "files": {
-        "sources/zip-trash/build.py": "46efa39ba3ad7d39f43f1cfc6ba0ebe6c9119ee6ee9e4c67e49bbefc3ad200dc",
+        "sources/zip-trash/build.py": "a0156699f904b2857ddeec6ed6ee9d0c5a83ee88817b280b42cc96af3241b259",
         "sources/zip-trash/execution.py": "a484432184fad07dc83e76ba26b55914f22b4e0a18208e0d3400b023c67d38ea",
         "sources/zip-trash/native_dialogs.py": "4dffb7513626b47efb5276637909fad5b4cc4d90d44df59b1e5b897cd08723a8",
-        "sources/zip-trash/zip-trash.nemo_action": "c43401db202ed4db91db72d895008cada1c1ffc24daf6f3c4c9592cfae3da6a8",
-        "sources/zip-trash/zip_trash.py": "a628150e2d8d819d27cf546ef93dcfb6cbc010cacf21b484d72c8fef4ffbeea9"
+        "sources/zip-trash/zip-trash.nemo_action": "f20274de4c41c37a7823e31e280174ddceee4247293f36b5df115b3cec2f54c8",
+        "sources/zip-trash/zip_trash.py": "c0243fa3083e8cfca54e895aab0cd53fd49b2b36fc1ecbcd2ccb062014729745"
       },
       "argv": [
         "python3",

@@ -1,8 +1,8 @@
 [Nemo Action]
 Active=true
-Name=Create verified ZIP (keep originals)
-Comment=Verify ZIP contents and keep originals; automatic Trash is unsafe with concurrent writes
-Exec=/usr/bin/mint-toolbox-zip-trash --gui %F
+Name=Compress to ZIP and delete
+Comment=Verify ZIP contents, then move originals to Trash after confirmation
+Exec=/usr/bin/mint-toolbox-zip-trash --gui --trash-originals -- %F
 Icon-Name=package-x-generic
 Selection=notnone
 Extensions=any;

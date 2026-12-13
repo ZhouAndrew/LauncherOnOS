@@ -4,7 +4,7 @@
 
 **ACTIVE / MAINTAINED: System Extension Manager 0.3.0**, under
 `system-extension-manager/`. Its independently installed extensions are
-ZIP and Trash 0.4.5, Anki Time Travel 0.1.6, HomeBackUp 0.1.6,
+ZIP and Trash 0.4.6, Anki Time Travel 0.1.6, HomeBackUp 0.1.6,
 Link Provider 0.3.0, plus the built-in terminal-only Security Updates tool.
 
 The 2026-11-08 source audit in
@@ -38,7 +38,8 @@ potential public access remain intentional and explicitly warned.
 | --- | --- |
 | Anki imports | **PUBLICATION RETAINED; COLLISION/STALE-BYTE GUARDS.** Anki 0.1.6 refuses unrelated matching title/date posts and aborts before publication when attachment bytes mismatch. Existing verified Anki imports may be updated; PDFs can still be directly accessible. Back up WordPress and inspect results. |
 | WeChat imports/unlocking | **NOT SECURITY-FIXED.** Legacy GUI descriptions/confirmations, catalog, direct CLI and source comments warn about public chats/static files, active HTML/PHP, `rsync --delete` collisions and preprocessing writes even during preview. Publication remains intentional. Do not assume private posts protect uploads. |
-| ZIP default / Nemo action | **NON-DESTRUCTIVE DEFAULT.** Create and verify ZIP; KEEP originals. A writer can still change files while archiving. A verified ZIP is not a filesystem snapshot. |
+| ZIP default CLI | **NON-DESTRUCTIVE DEFAULT.** Create and verify ZIP; KEEP originals. A writer can still change files while archiving. A verified ZIP is not a filesystem snapshot. |
+| ZIP Nemo action (0.4.6, restored 2026-12-13) | **EXPLICIT TRASH AFTER CONFIRMATION.** The selected Compress to ZIP and delete action passes `--trash-originals`. Verify archive and recheck remaining originals before moves to recoverable system Trash. |
 | ZIP `--trash-originals` | **EXPLICIT RESIDUAL RISK.** CLI warning / GUI confirmation and source comments explain that validation and Trash are not atomic. Close writers and inspect before choosing this opt-in. No fallback to permanent deletion. |
 | Legacy tar tool | Refuses selected directory symlinks, uses exclusive temporary files and no-clobber publication, and keeps originals. Warns about live changes and manual cleanup. |
 | Desktop web launcher | Rejects CR/LF and other control characters at input, final URL and Exec serialization, preventing the reproduced extra-Exec-key injection. |

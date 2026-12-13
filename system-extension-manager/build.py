@@ -45,8 +45,8 @@ def build_extensions():
     packages = ROOT / 'packages'
     packages.mkdir(exist_ok=True)
     definitions = [
-        dict(id='zip-trash', name='ZIP and Trash', package='mint-toolbox-extension-zip-trash', version='0.4.5',
-             description='Nemo verified ZIP compression, keeping originals by default. Preserves symbolic links without following their targets.'),
+        dict(id='zip-trash', name='ZIP and Trash', package='mint-toolbox-extension-zip-trash', version='0.4.6',
+             description='Nemo: compress, verify, then move originals to Trash after confirmation. Close concurrent writers first. Preserves symbolic links without following their targets.'),
         dict(id='anki-time-travel', name='Anki Time Travel', package='anki-time-travel', version='0.1.6',
              launch=['/usr/bin/anki-time-travel', '--gui'],
              description='Publishes historical Anki PDF posts to WordPress, verifies dates and permalinks. Requires WP-CLI and an accessible WordPress site.'),

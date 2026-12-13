@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Verified ZIP; preserve originals by default. WARNING: opt-in Trash is not atomic with concurrent writers."""
+"""Nemo verified ZIP and Trash; CLI preserves originals unless explicitly requested. Trash is not atomic."""
 import hashlib
 import os
 from pathlib import Path
@@ -137,7 +137,7 @@ def archive_and_trash(inputs, run=subprocess.run, report=lambda text: None, *, t
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description='Compress to ZIP and move originals to Trash')
+    parser = argparse.ArgumentParser(description='Create a verified ZIP; move originals to Trash only with --trash-originals (selected by the Nemo action)')
     parser.add_argument('--gui', action='store_true')
     parser.add_argument('--trash-originals', action='store_true', help='WARNING: opt in to non-atomic Trash; close all writers first')
     parser.add_argument('paths', nargs='+')
@@ -147,12 +147,12 @@ def main():
         from tkinter import messagebox
         confirm = tk.Tk()
         confirm.withdraw()
-        accepted = messagebox.askyesno('Compress to ZIP and delete',
-            ('WARNING: move originals to Trash after compression? Concurrent writes may be missing from the ZIP. Close all writers first.' if args.trash_originals else 'Create a verified ZIP and KEEP all originals?') + '\nSymbolic links are stored as links. Commands and output remain visible.', parent=confirm)
+        accepted = messagebox.askyesno('Compress to ZIP and delete' if args.trash_originals else 'Create verified ZIP',
+            ('Compress and verify the selected files, then move originals to the system Trash?\nConcurrent writes may be missing from the ZIP. Close all writers first.' if args.trash_originals else 'Create a verified ZIP and KEEP all originals?') + '\nSymbolic links are stored as links. Commands and output remain visible.', parent=confirm)
         confirm.destroy()
         if not accepted:
             return 0
-        return run_operation_window('ZIP and Trash',
+        return run_operation_window('ZIP and Trash' if args.trash_originals else 'Create verified ZIP',
             lambda log: archive_and_trash(args.paths, log.run, log.stage, trash_originals=args.trash_originals))
     if args.trash_originals:
         print('WARNING: Trash is not atomic with file validation. Close all writers. Originals may contain newer data than the ZIP.', file=sys.stderr)

@@ -1,4 +1,8 @@
+import configparser
 import hashlib
+import os
+import shlex
+import zipfile
 import shutil
 from pathlib import Path
 import subprocess
@@ -220,6 +224,79 @@ class ZipTests(unittest.TestCase):
             zip_trash.archive_and_trash([path], fail, trash_originals=True)
         self.assertTrue((self.root / 'file.zip').is_file())
         self.assertTrue(path.exists())
+
+
+class NemoActionTests(unittest.TestCase):
+    def packaged_action(self, destination):
+        # Test what is actually shipped, not an independently constructed command.
+        item = plugins.plugin('zip-trash')
+        package = Path(plugins.ROOT) / item['deb']
+        subprocess.run(['dpkg-deb', '-x', str(package), str(destination)], check=True)
+        action = destination / 'usr/share/nemo/actions/mint-toolbox-zip-trash.nemo_action'
+        source = Path(zip_trash.__file__).parent / 'zip-trash.nemo_action'
+        self.assertEqual(action.read_bytes(), source.read_bytes())
+        launcher = destination / 'usr/bin/mint-toolbox-zip-trash'
+        self.assertEqual(launcher.read_bytes(), Path(zip_trash.__file__).read_bytes())
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(action)
+        entry = config['Nemo Action']
+        self.assertEqual(entry['Name'], 'Compress to ZIP and delete')
+        command = shlex.split(entry['Exec'])
+        self.assertEqual(command[0], '/usr/bin/mint-toolbox-zip-trash')
+        self.assertEqual(command[-1], '%F')
+        self.assertIn('--gui', command)
+        self.assertIn('--trash-originals', command)
+        return command[:-1]
+
+    def test_packaged_nemo_action_cancel_keeps_originals_and_creates_no_zip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            command = self.packaged_action(root / 'package')
+            source = root / 'original.txt'
+            source.write_text('keep me')
+            with patch.object(sys, 'argv', command + [str(source)]), \
+                 patch('tkinter.Tk'), patch('tkinter.messagebox.askyesno', return_value=False), \
+                 patch.object(zip_trash, 'run_operation_window') as window:
+                self.assertEqual(zip_trash.main(), 0)
+            window.assert_not_called()
+            self.assertEqual(source.read_text(), 'keep me')
+            self.assertFalse((root / 'original.txt.zip').exists())
+
+    @unittest.skipUnless(Path('/usr/bin/gio').exists(), 'GIO unavailable')
+    def test_packaged_nemo_action_confirm_moves_real_files_to_trash(self):
+        # Use a home-filesystem fixture so GIO can use XDG_DATA_HOME/Trash.
+        with tempfile.TemporaryDirectory(dir=Path.home()) as tmp:
+            root = Path(tmp)
+            command = self.packaged_action(root / 'package')
+            data = root / 'data'
+            data.mkdir()
+            folder = root / 'folder with spaces'
+            folder.mkdir()
+            (folder / '.hidden').write_bytes(b'original bytes')
+            second = root / '-second.txt'
+            second.write_bytes(b'other bytes')
+            def run_window(title, operation):
+                log = Mock()
+                log.run = subprocess.run
+                target = operation(log)
+                self.assertEqual(target, root / 'Archive.zip')
+                return 0
+            with patch.dict(os.environ, {'XDG_DATA_HOME': str(data)}):
+                require_trash_support(self, root, data)
+                with patch.object(sys, 'argv', command + [str(folder), str(second)]), \
+                     patch('tkinter.Tk'), patch('tkinter.messagebox.askyesno', return_value=True) as confirm, \
+                     patch.object(zip_trash, 'run_operation_window', side_effect=run_window):
+                    self.assertEqual(zip_trash.main(), 0)
+            self.assertIn('system Trash', confirm.call_args.args[1])
+            self.assertFalse(folder.exists())
+            self.assertFalse(second.exists())
+            with zipfile.ZipFile(root / 'Archive.zip') as archive:
+                self.assertIsNone(archive.testzip())
+                names = {name.removeprefix('./'): name for name in archive.namelist()}
+                self.assertEqual(archive.read(names[folder.name + '/.hidden']), b'original bytes')
+                self.assertEqual(archive.read(names[second.name]), b'other bytes')
+            self.assertEqual((data / 'Trash/files' / folder.name / '.hidden').read_bytes(), b'original bytes')
+            self.assertEqual((data / 'Trash/files' / second.name).read_bytes(), b'other bytes')
 
 
 class ManagerTests(unittest.TestCase):

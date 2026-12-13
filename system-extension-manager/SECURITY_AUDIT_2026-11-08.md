@@ -90,3 +90,7 @@ writes. This is **not** a claim of live Mint backup or real APT acceptance.
    dispatch without claiming process creation proves application readiness.
 4. Re-run full source/package hash checks, GUI tests and real Linux Mint
    interactive acceptance before calling any of the residual findings fixed.
+
+## 2026-12-13 follow-up: ZIP 0.4.6
+
+The Nemo action now explicitly selects `--trash-originals` and requires confirmation, restoring its original user-requested behavior. Plain CLI invocation still retains originals. MGR-07 residual concurrent-writer and partial-move risks remain; all ZIP validation, pre-move rechecks, source disappearance readback and no permanent-delete fallback are retained.

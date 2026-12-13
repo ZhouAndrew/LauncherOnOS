@@ -1,8 +1,8 @@
 # System Extension Manager
 
-**ACTIVE / MAINTAINED — 0.3.13.**
+**ACTIVE / MAINTAINED — 0.3.14.**
 See [security status](../SECURITY_STATUS.md) for fixed and retained risks.
-ZIP 0.4.5 keeps originals by default and rechecks each remaining input before opt-in Trash. HomeBackUp 0.1.6 uses guarded no-follow root locks and verifies service shutdown.
+ZIP 0.4.6 restores the Nemo **Compress to ZIP and delete** action: after confirmation, verifies ZIP contents and moves originals to system Trash. Plain CLI invocation still keeps originals. HomeBackUp 0.1.6 uses guarded no-follow root locks and verifies service shutdown.
 Anki 0.1.6 intentionally PUBLISHES: validated same-import updates may overwrite body,
 categories and tags; conflicting same-path PDF bytes are blocked; PDFs may be
 directly accessible. These are warned, not claimed fixed. Back up WordPress first.
@@ -35,13 +35,17 @@ Link Provider 0.3.0 adds custom desktop URI schemes, per-preset LAN permissions,
 remote password verification over HTTPS, HTTP redirects, and GTK configuration controls.
 See [Link Provider](sources/link-provider/README.md) for setup.
 
+## ZIP and Trash restoration in 0.3.14
+
+The November 6 safety change (commit `b77c9d6`) made Trash opt-in but did not pass the flag from Nemo. ZIP 0.4.6 restores the explicit `--trash-originals` flag in the existing context-menu action. No permanent-delete fallback is used. Cancel the confirmation to leave everything unchanged. Close concurrent writers before confirming; multi-file Trash is not atomic and errors may leave partial moves with a verified ZIP.
+
 ## Security hardening in 0.2.8
 
 - Privileged local Debian installation stages the approved package under root ownership, verifies the exact SHA-256 there, simulates APT and installs that same copy. The application's own package readback remains enforced.
 - The portable manual Security Updates tool uses isolated Python (`-I`) and a root-owned SHA-256-verified source snapshot; it installs nothing without explicit user approval.
 - HomeBackUp 0.1.6 uses no-follow root locks with owner/type/link and directory permission checks. Upgrade the independent package explicitly; the manager does not start any timer automatically.
 - Link Provider 0.2.2 detects immediate nonzero exits and reports that process dispatch does not establish backend readiness.
-- ZIP and Trash 0.4.5 checks each remaining input before moving it to Trash, checks its disappearance and reports partial moves; multi-file Trash is not atomic, and keeping originals remains the default.
+- ZIP and Trash 0.4.5 checks each remaining input before moving it to Trash, checks its disappearance and reports partial moves; multi-file Trash is not atomic. ZIP 0.4.6 retains these safeguards.
 - Anki Time Travel 0.1.6 retains publication but refuses unrelated WordPress title/date collisions and mismatched PDF attachment bytes.
 
 **The changes in this Git repository do not upgrade existing installed extension packages.**
@@ -49,7 +53,7 @@ Review the new versions and explicitly use the manager's Update action. Actual
 Linux Mint 22.x root APT, Borg retention/restore and live WordPress acceptance
 remain separate. Do not upgrade the kernel/NVIDIA driver as part of this review.
 
-## Portable release: 0.3.13
+## Portable release: 0.3.14
 
 Extract the source ZIP, open its folder and run as your desktop user:
 
@@ -109,7 +113,7 @@ GitHub.
 
 ## Extensions
 
-- **ZIP and Trash**: Nemo context-menu verified ZIP creation, keeping originals by default. Optional CLI --trash-originals warns about concurrent writers.
+- **ZIP and Trash**: Nemo context-menu **Compress to ZIP and delete** verifies the archive, then moves originals to system Trash after confirmation. CLI without `--trash-originals` still keeps originals. Close concurrent writers before using Trash.
   Symbolic links are stored as links without following targets, including dangling and directory links.
 - **HomeBackUp**: Independent Borg recovery backup extension. Installs into the manager as a normal system package with status/readback and optional source build. After Enable, configure once from the Linux Mint applications menu using `homebackup-ext setup` or `homebackup-ext use-existing` (existing root-only Borg credentials). Reuses `/media/andrew/HomeBackUp/Mint-Recovery-Borg` without deleting existing backups on installation; monthly timer with at most three backup dates. Requires an existing Borg 1.x repo and the configured HomeBackUp disk; `/dev/sdc7` is not included. The extension opens a dedicated GTK window from the manager's Open action or Mint application menu.
 - **Link Provider**: Select **Enable / Install** and then **Open** to launch the standalone English GTK window. The desktop application menu and the `link-provider` command also open it. Choose **Enable Desktop Links** for `caldav-run://` integration, or **Update Desktop Links** to switch an existing portable registration to the installed application. Existing link records are kept. Local commands run as the desktop user with privilege elevation blocked within the launched process tree.

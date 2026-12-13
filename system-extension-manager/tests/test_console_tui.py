@@ -134,7 +134,7 @@ class ConsoleTests(unittest.TestCase):
                     read_until(b'Up/Down')
                     os.write(master, b'\x1bOB\n')
                     output = read_until(b'Press Enter to return.')
-                    self.assertIn(b'Nemo verified', output)
+                    self.assertIn(b'Nemo: compress, verify', output)
                     self.assertNotIn(b'Choice:', output)
                     os.write(master, b'\n')
                     read_until(b'Choice:')
