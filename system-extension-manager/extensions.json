@@ -184,9 +184,9 @@
     "id": "thunderbird-task-planner",
     "kind": "thunderbird-xpi",
     "name": "Thunderbird Task Planner",
-    "version": "0.1.49",
-    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.49-20261220T013845Z-055c4c36ee2d4e248e50b5f3bfb1ead9.xpi",
-    "sha256": "d6365b2af6129b01413cf447185ad47fd9f964171f9a61b8880b1f6e5940f669",
+    "version": "0.1.50",
+    "xpi": "sources/thunderbird-task-planner/thunderbird-task-planner-0.1.50-20261220T015547Z-80dfefe6d2a446e8a613b197c7524665.xpi",
+    "sha256": "929e35c60963d7daeab79ace97e304e68d453c6fe9500e6e6ee63c94dfebfb0e",
     "description": "Schedule tasks, synchronize reminders and record confirmed work."
   },
   {
