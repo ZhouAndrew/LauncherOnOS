@@ -1,6 +1,8 @@
 # System Extension Manager
 
-**ACTIVE / MAINTAINED — 0.3.14.**
+**DEVELOPMENT CANDIDATE — 0.3.15~candidate.1.**
+
+Bundled Thunderbird Task Planner 0.1.49 (confirmed calendar writes, explicit actual-time execution, persistent shelving). The XPI is pinned by exact SHA-256 and its unique build ID; other extension versions remain unchanged. Real Thunderbird 153.1.0 / Radicale / WordPress acceptance is pending; not a stable release. No packages are installed by this build.
 See [security status](../SECURITY_STATUS.md) for fixed and retained risks.
 ZIP 0.4.6 restores the Nemo **Compress to ZIP and delete** action: after confirmation, verifies ZIP contents and moves originals to system Trash. Plain CLI invocation still keeps originals. HomeBackUp 0.1.6 uses guarded no-follow root locks and verifies service shutdown.
 Anki 0.1.6 intentionally PUBLISHES: validated same-import updates may overwrite body,

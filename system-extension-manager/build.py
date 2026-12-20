@@ -80,15 +80,17 @@ def build_extensions():
         ('thunderbird-task-bulk-edit', '1.0.0', 'Thunderbird Task Bulk Edit',
          'Bulk edit task status, progress, priority and categories.',
          'f0aa6874d33bea1fcc87aa4ccae7ca1167189341283b85a9d50bf1eec4d27e70'),
-        ('thunderbird-task-planner', '0.1.40', 'Thunderbird Task Planner',
+        ('thunderbird-task-planner', '0.1.49', 'Thunderbird Task Planner',
          'Schedule tasks, synchronize reminders and record confirmed work.',
-         'fad36124b83fa4d0797351e24b386863d14a95116fee54c67b36093b53d9ab45'),
+         'd6365b2af6129b01413cf447185ad47fd9f964171f9a61b8880b1f6e5940f669'),
         ('thunderbird-taskfix', '0.3.3', 'Thunderbird TaskFix',
          'Recurring-safe task list editing for Thunderbird 153.',
          '4bad50938243f7479a475c032d4b59c5ea35fee1b3b05a8bbf17024b3b64b180'),
     ]
     for key, version, name, description, digest in addons:
         xpi = f'sources/{key}/{key}-{version}.xpi'
+        if key == 'thunderbird-task-planner':
+            xpi = 'sources/thunderbird-task-planner/thunderbird-task-planner-0.1.49-20261220T013845Z-055c4c36ee2d4e248e50b5f3bfb1ead9.xpi'
         checked_pinned(xpi, digest)
         definitions.append(dict(id=key, kind='thunderbird-xpi', name=name, version=version,
                                 xpi=xpi, sha256=digest, description=description))

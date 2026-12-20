@@ -1,5 +1,8 @@
 """Security regressions for the optional manager .deb build (no installation)."""
 import os
+import hashlib
+import json
+import zipfile
 from pathlib import Path
 import shutil
 import subprocess
@@ -43,6 +46,22 @@ class ManagerPackageSafetyTests(unittest.TestCase):
                 self.assertTrue((installed / 'packages/mint-link-provider-extension_0.3.0_all.deb').is_file())
                 self.assertFalse((installed / marker.name).exists())
                 self.assertFalse((installed / 'tests').exists())
+                catalog = json.loads((installed / 'extensions.json').read_text())
+                self.assertEqual(len(catalog), 13)
+                planner = next(item for item in catalog if item['id'] == 'thunderbird-task-planner')
+                xpi = installed / planner['xpi']
+                self.assertEqual(hashlib.sha256(xpi.read_bytes()).hexdigest(), planner['sha256'])
+                with zipfile.ZipFile(xpi) as archive:
+                    self.assertIsNone(archive.testzip())
+                    manifest = json.loads(archive.read('manifest.json'))
+                    info = json.loads(archive.read('build-info.json'))
+                    self.assertEqual(manifest['version'], planner['version'])
+                    self.assertEqual(info['version'], planner['version'])
+                    self.assertEqual(xpi.name, f"thunderbird-task-planner-{info['version']}-{info['buildId']}.xpi")
+                    self.assertEqual(manifest['browser_specific_settings']['gecko']['id'],
+                                     'independent-task-planner@zhouandrew.addons.thunderbird.net')
+                    self.assertEqual(manifest['browser_specific_settings']['gecko']['strict_min_version'], '153.1.0')
+
             finally:
                 marker.unlink(missing_ok=True)
 
