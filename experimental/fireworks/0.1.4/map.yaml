@@ -1,0 +1,55 @@
+MapFormat: 12
+
+RequiresMod: ca
+
+Title: New Year Fireworks Showcase 0.1.4
+Author: OpenRA CA community showcase
+
+Tileset: INTERIOR
+
+MapSize: 126,162
+
+Bounds: 1,1,124,160
+
+Visibility: Lobby
+
+Categories: Showcase, NonCombat
+
+Players:
+	PlayerReference@Neutral:
+		Name: Neutral
+		OwnsWorld: True
+		NonCombatant: True
+		Faction: england
+	PlayerReference@Show:
+		Name: Show
+		Playable: True
+		NonCombatant: True
+		Faction: england
+		Color: FFFFFF
+
+Actors:
+	ShowSpawn: mpspawn
+		Owner: Neutral
+		Location: 63,74
+	ShowCenter: waypoint
+		Owner: Neutral
+		Location: 63,74
+	DropEntry: waypoint
+		Owner: Neutral
+		Location: 2,47
+	DropTarget: waypoint
+		Owner: Neutral
+		Location: 48,47
+	DropExit: waypoint
+		Owner: Neutral
+		Location: 2,47
+	RocketStage: waypoint
+		Owner: Neutral
+		Location: 63,48
+	BitmapAnchor: waypoint
+		Owner: Neutral
+		Location: 63,40
+
+Rules: rules.yaml
+Weapons: weapons.yaml
