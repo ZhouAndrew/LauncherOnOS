@@ -12534,3 +12534,14 @@ un.orca:
 	-Encyclopedia:
 
 
+
+# Historical compatibility alias: AirfieldMerge uses un.airfield as the only
+# constructible airport, but old maps/saves may still reference this actor.
+# It is intentionally not buildable and is never referenced by current AI.
+un.airborne.base:
+	Inherits: un.airfield
+	-Buildable:
+	-ProvidesPrerequisite@UNSelf:
+	Tooltip:
+		Name: UN Airborne Base (legacy compatibility)
+		Description: Legacy map/save compatibility alias; use UN Airfield for new games.

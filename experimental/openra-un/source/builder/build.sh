@@ -78,7 +78,7 @@ grep -Fq 'ParatroopersPowerCA@UNGiftLight:' "$MOD/rules/un.yaml" || die '缺少�
 grep -Fq 'ParatroopersPowerCA@UNGiftSoviet:' "$MOD/rules/un.yaml" || die '缺少苏军援助空投。'
 grep -Fq 'CarrierMaster:' "$MOD/rules/un.yaml" || die '缺少机场自主无人机。'
 grep -Fq 'Prerequisites: ~player.un, un.airfield, un.research.gdi' "$MOD/rules/un.yaml" || die '空降订单科技条件未迁移。'
-if grep -Fq 'un.airborne.base' "$MOD/rules/un.yaml" "$MOD/rules/ai.yaml"; then die '发现旧机场引用。'; fi
+if grep -Fq 'un.airborne.base' "$MOD/rules/ai.yaml"; then die '发现旧机场引用。'; fi
 mkdir "$APP/UN-build-info"
 cp -- "$TMP/validation.log" "$ROOT/README.md" "$ROOT/base-image.sha256" "$APP/UN-build-info/"
 [[ "$(sha256sum "$APP/AppRun" | cut -d' ' -f1)" == "$(cat "$ROOT/base-apprun.sha256")" ]] || die 'AppRun 已变化。'
