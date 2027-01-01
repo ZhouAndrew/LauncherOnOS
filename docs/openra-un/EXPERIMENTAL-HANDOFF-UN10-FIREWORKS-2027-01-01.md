@@ -2,7 +2,18 @@
 
 Date: 2027-01-01
 
-This commit records the experimental artifacts for Codex continuation. The large binary packages remain in ChatGPT Library and are referenced by stable Library IDs; this avoids duplicating large AppDir/ORAMAP binaries in Git history.
+This commit records the experimental artifacts for Codex continuation. The core text source files are now published in this branch. Large binary packages remain in ChatGPT Library because the AppDir/ORAMAP bundles are too large for ordinary GitHub contents commits.
+
+## GitHub source tree
+
+- `experimental/openra-un/source/builder/overlay/rules/un.yaml`
+- `experimental/openra-un/source/builder/overlay/rules/ai.yaml`
+- `experimental/openra-un/source/builder/overlay/scripts/ca-automation.lua`
+- `experimental/openra-un/source/builder/overlay/weapons/un.yaml`
+- `experimental/openra-un/source/builder/build.sh`
+- `experimental/openra-un/source/builder/validation/tactical-airlift-audit.sh`
+- `experimental/openra-un/source/patched-source/...` includes the fire-reservation and CarrierMaster C# sources published from the checkpoint.
+- `experimental/fireworks/0.1.4/...` includes the fireworks Lua, map YAML, rules, weapons and test scripts.
 
 ## UN 1.10
 
@@ -37,6 +48,13 @@ Still experimental:
 
 ## New-Year Fireworks Showcase 0.1.4
 
+GitHub source tree:
+- `experimental/fireworks/0.1.4/fireworks.lua`
+- `experimental/fireworks/0.1.4/map.yaml`
+- `experimental/fireworks/0.1.4/rules.yaml`
+- `experimental/fireworks/0.1.4/weapons.yaml`
+- `experimental/fireworks/0.1.4/tests/...`
+
 Library artifacts:
 - ORAMAP: `libfile_b90eec64213c8191b9084f3714058b03`
 - ZIP: `libfile_ea17a819c3c081918f14022c35154362`
@@ -53,4 +71,4 @@ Still experimental:
 
 ## Continuation rules
 
-Do not merge main. Treat the Library binaries as experimental construction artifacts. Keep static, automated, Utility, server-smoke, GUI, skirmish, multiplayer and long-run evidence separate. Save subsequent checkpoints and logs to this branch and Library.
+Do not merge main. Treat the Library binaries as experimental construction artifacts and the GitHub source tree as the reviewable source mirror. Keep static, automated, Utility, server-smoke, GUI, skirmish, multiplayer and long-run evidence separate. Save subsequent checkpoints and logs to this branch and Library.
