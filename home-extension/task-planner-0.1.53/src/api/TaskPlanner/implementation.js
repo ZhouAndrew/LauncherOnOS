@@ -16,6 +16,10 @@ const { CalDavMultigetSyncHandler } = ChromeUtils.importESModule(
 );
 const ESTIMATE = "X-ZHOUANDREW-PLANNER-ESTIMATE-SECONDS";
 const ORDER = "X-ZHOUANDREW-PLANNER-ORDER";
+const ACCUMULATED = "X-ZHOUANDREW-PLANNER-ACCUMULATED-SECONDS";
+const SHELVED_AT = "X-ZHOUANDREW-PLANNER-SHELVED-AT";
+const ALLOW_SPLIT = "X-ZHOUANDREW-PLANNER-ALLOW-SPLIT";
+const MIN_SEGMENT = "X-ZHOUANDREW-PLANNER-MIN-SEGMENT-SECONDS";
 const EVENT_CALENDAR = "X-ZHOUANDREW-PLANNER-CALENDAR";
 const EVENT_RELATION = "X-ZHOUANDREW-PLANNER";
 const OWNER = "X-ZHOUANDREW-PLANNER-BINDING";
@@ -213,6 +217,15 @@ function setInteger(item, name, value) {
   else if (Number.isSafeInteger(value) && value > 0) item.setProperty(name, String(value));
   else throw Error("请输入正整数");
 }
+function intPropertyAllowZero(item, name, { minimum = 0, maximum = Number.MAX_SAFE_INTEGER } = {}) {
+  const value = Number(item.getProperty(name));
+  return Number.isSafeInteger(value) && value >= minimum && value <= maximum ? value : null;
+}
+function setIntegerAllowZero(item, name, value, { minimum = 0, maximum = Number.MAX_SAFE_INTEGER } = {}) {
+  if (value === null || value === "") item.deleteProperty(name);
+  else if (Number.isSafeInteger(value) && value >= minimum && value <= maximum) item.setProperty(name, String(value));
+  else throw Error("请输入有效的整数");
+}
 
 function taggedEventRelation(relation) {
   return String(relation.getParameter(EVENT_RELATION)).toUpperCase() === "TRUE";
@@ -255,6 +268,10 @@ function taskView(item) {
     eventLinks: item.getRelations().filter(relation => relation.relId &&
       (taggedEventRelation(relation) || String(relation.relType).toUpperCase() === "SIBLING")).map(eventLink),
     estimate: intProperty(item, ESTIMATE), order: intProperty(item, ORDER),
+    accumulatedSeconds: intPropertyAllowZero(item, ACCUMULATED),
+    shelvedAt: intPropertyAllowZero(item, SHELVED_AT, { minimum: -1 }),
+    allowSplit: item.getProperty(ALLOW_SPLIT) === "1",
+    minimumSegmentSeconds: intPropertyAllowZero(item, MIN_SEGMENT, { minimum: 1 }),
     calendarName: item.calendar.name, readOnly: !cal.acl.isCalendarWritable(item.calendar) ||
       !cal.acl.userCanModifyItem(item) };
 }
@@ -746,6 +763,23 @@ function installEditor(win, owner) {
     return element;
   }
   estimates.append(field(doc, "strong", "预计耗时 "), label("分钟", minutes), label("秒", secondsInput));
+  const custom = field(doc, "div");
+  custom.style.cssText = "display:grid;gap:0.4em";
+  const accumulatedInput = field(doc, "input");
+  accumulatedInput.type = "number"; accumulatedInput.min = "0"; accumulatedInput.step = "1";
+  accumulatedInput.value = intPropertyAllowZero(item, ACCUMULATED) ?? 0;
+  const shelvedAtInput = field(doc, "input");
+  shelvedAtInput.type = "number"; shelvedAtInput.step = "1";
+  shelvedAtInput.placeholder = "0=未搁置，-1=无限期，epoch=到期";
+  const shelvedAt = intPropertyAllowZero(item, SHELVED_AT, { minimum: -1 });
+  shelvedAtInput.value = shelvedAt ?? 0;
+  const allowSplitInput = field(doc, "input");
+  allowSplitInput.type = "checkbox"; allowSplitInput.checked = item.getProperty(ALLOW_SPLIT) === "1";
+  const minSegmentInput = field(doc, "input");
+  minSegmentInput.type = "number"; minSegmentInput.min = "1"; minSegmentInput.step = "1";
+  minSegmentInput.value = intPropertyAllowZero(item, MIN_SEGMENT, { minimum: 1 }) ?? 600;
+  custom.append(label("累计追加秒数 ", accumulatedInput), label("搁置时间点 ", shelvedAtInput),
+    label("允许分段 ", allowSplitInput), label("最短分段秒数 ", minSegmentInput));
   const links = new Map();
   const originalEventRelations = new Set();
   const pendingEventRelations = new Map();
@@ -867,7 +901,7 @@ function installEditor(win, owner) {
     win.updateParentSaveControls?.();
   };
   for (const control of [minutes, secondsInput, add]) control.disabled = !writable;
-  body.append(estimates, field(doc, "strong", "关联事件"), list, add, picker, error);
+  body.append(estimates, custom, field(doc, "strong", "关联事件"), list, add, picker, error);
   panel.append(body);
   doc.getElementById("event-grid-tabs").insertBefore(tab, doc.getElementById("event-grid-tab-attendees"));
   doc.getElementById("event-grid-tabpanels").insertBefore(panel, doc.getElementById("event-grid-tabpanel-attendees"));
@@ -913,6 +947,16 @@ function installEditor(win, owner) {
       try { value = enteredEstimate(); } catch { return edited; }
       setInteger(edited, ESTIMATE, value);
     }
+    const accumulated = Number(accumulatedInput.value);
+    const shelfPoint = Number(shelvedAtInput.value);
+    const minimumSegment = Number(minSegmentInput.value);
+    if (!Number.isSafeInteger(accumulated) || accumulated < 0) throw Error("累计追加秒数无效");
+    if (!Number.isSafeInteger(shelfPoint) || shelfPoint < -1) throw Error("搁置时间点无效");
+    if (!Number.isSafeInteger(minimumSegment) || minimumSegment < 1) throw Error("最短分段时长无效");
+    setIntegerAllowZero(edited, ACCUMULATED, accumulated);
+    setIntegerAllowZero(edited, SHELVED_AT, shelfPoint, { minimum: -1 });
+    edited.setProperty(ALLOW_SPLIT, allowSplitInput.checked ? "1" : "0");
+    setIntegerAllowZero(edited, MIN_SEGMENT, minimumSegment, { minimum: 1 });
     if (linksDirty) {
       const existing = edited.getRelations();
       const kept = existing.filter(relation =>
