@@ -1,0 +1,662 @@
+UN.MilitiaOrder:
+	ValidTargets: Ground, Water
+	Projectile: InstantHit
+	Warhead@Dummy: Dummy
+
+UN.NaniteRepairField:
+	Range: 4c512
+	ReloadDelay: 25
+	ValidTargets: Vehicle, Ship
+	Projectile: InstantHit
+	Warhead@repair: GrantExternalConditionCA
+		Condition: nrepair
+		Duration: 625
+		Range: 4c512
+		ValidTargets: Vehicle, Ship
+		ValidRelationships: Ally
+
+UN.PointLaser:
+	Inherits: PointLaser
+	ValidTargets: Missile
+
+UN.PointLaser.Fast:
+	Inherits: UN.PointLaser
+	ReloadDelay: 25
+
+UN.AirEMP:
+	Range: 13c0
+	MinRange: 1c0
+	ReloadDelay: 40
+	Burst: 2
+	BurstDelays: 2
+	ValidTargets: Air, AirSmall
+	Report: missile6.aud
+	Projectile: MissileCA
+		Image: Dragon
+		Speed: 570
+		RangeLimit: 20c0
+		LockOnProbability: 100
+		HorizontalRateOfTurn: 100
+		AllowSnapping: true
+		PointDefenseType: Missile
+	Warhead@EMP: GrantExternalConditionCA
+		Range: 0c768
+		Duration: 40
+		Condition: empdisable
+		ValidTargets: Air, AirSmall
+		InvalidTargets: EmpImmune
+		ValidRelationships: Enemy
+	Warhead@UNCrashDamage: SpreadDamage
+		Damage: 45000
+		Range: 0, 0c128, 0c512
+		Falloff: 100, 100, 0
+		ValidTargets: Air, AirSmall
+		InvalidTargets: EmpImmune
+		ValidRelationships: Enemy
+		DamageTypes: ExplosionDeath
+	Warhead@Fx: CreateEffect
+		Explosions: idle
+		Image: sparks_overlay
+		ExplosionPalette: tseffect-ignore-lighting-alpha75
+		ImpactSounds: expnew16.aud
+
+UN.Aurora.InstantMine:
+	Range: 5c0
+	ValidTargets: Ground, Water, Ship, Structure
+	Projectile: BulletCA
+		Image: minvs
+		Sequences: idle
+		Palette: player
+		IsPlayerPalette: true
+		Blockable: false
+		Shadow: true
+		Speed: 50
+		LaunchAngle: 90
+	Warhead@1Dam: SpreadDamage
+		Spread: 448
+		Damage: 37000
+		AffectsParent: true
+		ValidTargets: Ground, Water, Underwater, Structure
+		InvalidTargets: Mine
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath, TankBuster
+	Warhead@2Eff: CreateEffect
+		Explosions: large_explosion
+		ImpactSounds: mineblo1.aud
+	Warhead@Smu: LeaveSmudge
+		SmudgeType: Crater
+		InvalidTargets: Structure, Wall, Trees
+
+UN.Aurora.PrecisionImpact:
+	Projectile: InstantHit
+	ValidTargets: Ground, Water, Structure, Ship, UNAuroraPrecision
+	InvalidTargets: Underwater, Submarine
+	Warhead@1Dam: SpreadDamage
+		Spread: 448
+		Damage: 592000
+		AffectsParent: true
+		ValidTargets: Ground, Water, Structure, Ship, UNAuroraPrecision
+		InvalidTargets: Mine, Underwater, Submarine
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath, TankBuster
+	Warhead@2Eff: CreateEffect
+		Explosions: large_explosion
+		ImpactSounds: mineblo1.aud
+	Warhead@Smu: LeaveSmudge
+		SmudgeType: Crater
+		InvalidTargets: Structure, Wall, Trees
+
+UN.Aurora.ScatterPayload:
+	Projectile: InstantHit
+	Warhead@Cluster1: FireClusterCA
+		Weapon: UN.Aurora.InstantMine
+		RandomClusterCount: 16
+		Dimensions: 11,11
+		Footprint: xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx
+		ValidTargets: Ground, Water, Air, Structure, Ship
+
+UN.Aurora.Accurate:
+	Range: 14c0
+	MinRange: 4c0
+	ReloadDelay: 120
+	Burst: 1
+	BurstDelays: 3
+	ValidTargets: Ship, UNAuroraPrecision
+	InvalidTargets: Submarine, Underwater
+	Projectile: InstantHit
+
+UN.Aurora.Scattered:
+	Range: 14c0
+	MinRange: 4c0
+	ReloadDelay: 120
+	Burst: 3
+	BurstDelays: 3
+	ValidTargets: Ground, Water, Structure
+	InvalidTargets: Ship, UNAuroraPrecision, Defense, AntiAirDefense, Submarine, Underwater
+	Projectile: InstantHit
+
+UN.NavalTOW:
+	Inherits: TOW
+	Range: 9c0
+	ReloadDelay: 60
+	Burst: 2
+	BurstDelays: 6
+	ValidTargets: Vehicle, Structure, Ship
+	InvalidTargets: Underwater, Submarine
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Vehicle, Structure, Ship
+		InvalidTargets: Underwater, Submarine
+
+UN.NavalHammerhead:
+	Inherits: 227mm.Hammerhead
+	Range: 9c0
+	Warhead@UNReveal: RevealShroud
+		Radius: 12c0
+		Duration: 750
+		ValidTargets: Ground, Water, Ship, Structure, Trees
+
+UN.NavalKatyusha:
+	Inherits: KatyushaRockets
+
+UN.NavalHonestJohn:
+	Inherits: HonestJohn
+	Range: 16c0
+	ValidTargets: Ground, Water, Ship, Structure, Trees
+	InvalidTargets: Underwater
+	-Projectile:
+	Projectile: MissileCA
+		Image: ssmmsl
+		Speed: 210
+		Shadow: true
+		TrailImage: smokey
+		LockOnProbability: 100
+		HorizontalRateOfTurn: 24
+		VerticalRateOfTurn: 24
+		RangeLimit: 24c0
+		PointDefenseType: Missile
+		MinimumLaunchAngle: 37
+		MaximumLaunchAngle: 37
+		AllowSnapping: true
+	Warhead@UNReveal: RevealShroud
+		Radius: 12c0
+		Duration: 750
+		ValidTargets: Ground, Water, Ship, Structure, Trees
+
+UN.NavalAA:
+	Inherits: StingerAA
+
+UN.NavalWidowAA:
+	Inherits: CA.WidowAA
+	Warhead@UNEMP: GrantExternalConditionCA
+		Range: 0c768
+		Duration: 40
+		Condition: empdisable
+		ValidTargets: Air, AirSmall
+		InvalidTargets: EmpImmune
+		ValidRelationships: Enemy
+
+UN.NavalASW:
+	Inherits: CA.HornetASW
+	Range: 12c0
+	Projectile: MissileCA
+		RangeLimit: 16c0
+
+UN.ShortSwordEMP:
+	Range: 32c0
+	ReloadDelay: 1000
+	ValidTargets: UNStrategicReserved
+	Report: icbm1.aud
+	Projectile: MissileCA
+		Speed: 12000
+		RangeLimit: 40c0
+		LockOnProbability: 100
+		AllowSnapping: true
+		HorizontalRateOfTurn: 100
+		VerticalRateOfTurn: 100
+		Blockable: false
+		Jammable: false
+		CloseEnough: 0c512
+
+UN.StrategicGate.atomic:
+	Inherits: Atomic
+	-Warhead@1Dam_impact:
+	-Warhead@2Res_impact:
+	-Warhead@3Smu_impact:
+	-Warhead@4Eff_impact:
+	-Warhead@5Dam_areanuke1:
+	-Warhead@6Res_areanuke1:
+	-Warhead@7Smu_areanuke1:
+	-Warhead@8Eff_areanuke1:
+	-Warhead@9Dam_areanuke2:
+	-Warhead@11Res_areanuke2:
+	-Warhead@12Smu_areanuke2:
+	-Warhead@13Dam_areanuke3:
+	-Warhead@15Res_areanuke3:
+	-Warhead@16Smu_areanuke3:
+	-Warhead@17Dam_areanuke4:
+	-Warhead@19Res_areanuke4:
+	-Warhead@20Smu_areanuke4:
+	-Warhead@21Shake:
+	-Warhead@22FlashEffect:
+	-Warhead@Flames:
+	-Warhead@18Radio:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.atomic
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.cluster:
+	Inherits: DeathHand
+	-Warhead@Cluster:
+	-Warhead@2Eff:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.cluster
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.chemical:
+	Inherits: Chemicbm
+	-Warhead@1Dam:
+	-Warhead@3Eff_impact:
+	-Warhead@2Dam_chem:
+	-Warhead@3Dam_chem2:
+	-Warhead@4Dam_chem2:
+	-Warhead@11Smu_areanuke3:
+	-Warhead@18Radio:
+	-Warhead@13Spawn:
+	-Warhead@14Spawn:
+	-Warhead@15Spawn:
+	-Warhead@16Spawn:
+	-Warhead@17Spawn:
+	-Warhead@Shrap:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.chemical
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.weather:
+	Inherits: WeatherStormInit
+	-Warhead@1:
+	-Warhead@DirectDamage:
+	-Warhead@4:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.weather
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.ion:
+	Inherits: IonStormInit
+	-Warhead@2:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.ion
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.rift:
+	Inherits: RiftInit
+	-Warhead@Spawn:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.rift
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.meteor:
+	Inherits: OverlordsWrath
+	-Warhead@1Dam:
+	-Warhead@3Eff_impact:
+	-Warhead@2Smu:
+	-Warhead@3Res:
+	-Warhead@4Res:
+	-Warhead@Shrap:
+	-Warhead@18Radio:
+	-Warhead@22FlashEffect:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.meteor
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.surgical:
+	Inherits: IonCannon
+	-Warhead@1Dam:
+	-Warhead@2Dam:
+	-Warhead@3Dam:
+	-Warhead@4Eff:
+	-Warhead@5Smu_impact:
+	-Warhead@6Smu_area:
+	-Warhead@7Res_area2:
+	-Warhead@8Smu_area2:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.surgical
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.helios:
+	Inherits: HeliosBomb
+	-Warhead@1Dam:
+	-Warhead@2Smu:
+	-Warhead@3Eff:
+	-Warhead@4EffWater:
+	-Warhead@4Eff:
+	-Warhead@Blind:
+	-Warhead@Flash:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.helios
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.airatomic:
+	Inherits: AtomBomb
+	-Warhead@1Dam:
+	-Warhead@2Smu:
+	-Warhead@3Eff:
+	-Warhead@4EffWater:
+	-Warhead@2Res_impact:
+	-Warhead@3Eff_impact:
+	-Warhead@5Res_areanuke1:
+	-Warhead@6Eff_areanuke1:
+	-Warhead@6Smu_areanuke1:
+	-Warhead@Flames:
+	-Warhead@18Radio:
+	-Warhead@22FlashEffect:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.airatomic
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.inferno:
+	Inherits: InfernoBomb
+	-Warhead@1Dam:
+	-Warhead@2Smu:
+	-Warhead@3Eff:
+	-Warhead@4EffWater:
+	-Warhead@4Dam_areanuke1:
+	-Warhead@8Dam_areanuke2:
+	-Warhead@Flames:
+	-Warhead@Shrap:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.inferno
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.mutation:
+	Inherits: GeneticMutationBomb
+	-Warhead@COND:
+	-Warhead@MUT:
+	-Warhead@3Eff:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.mutation
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.mutationupg:
+	Inherits: GeneticMutationBomb.UPG
+	-Warhead@COND:
+	-Warhead@MUT:
+	-Warhead@3Eff:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.mutationupg
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.StrategicGate.chaos:
+	Inherits: ChaosBomb
+	-Warhead@1Dam:
+	-Warhead@2Smu:
+	-Warhead@3Eff:
+	-Warhead@4EffWater:
+	-Warhead@Cloud1:
+	Warhead@UNGate: SpawnActor
+		Actors: un.strategic.gate.chaos
+		Range: 0
+		ForceGround: true
+		OwnerType: Attacker
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, AirSmall, Underwater, Trees
+
+UN.V2.Guided:
+	Inherits: SCUD
+	-Projectile:
+	Projectile: MissileCA
+		Image: V2
+		Speed: 190
+		Shadow: true
+		TrailImage: smokey
+		LockOnProbability: 100
+		HorizontalRateOfTurn: 24
+		VerticalRateOfTurn: 24
+		RangeLimit: 24c0
+		PointDefenseType: Missile
+		MinimumLaunchAngle: 62
+		MaximumLaunchAngle: 62
+		AllowSnapping: true
+
+UN.Aurora.TightPayload:
+	Projectile: InstantHit
+	Warhead@Cluster1: FireClusterCA
+		Weapon: UN.Aurora.InstantMine
+		RandomClusterCount: 8
+		Dimensions: 3,3
+		Footprint: xxx xxx xxx
+		ValidTargets: Ground, Water, Air, Structure, Ship
+	Warhead@Cluster2: FireClusterCA
+		Weapon: UN.Aurora.InstantMine
+		RandomClusterCount: 8
+		Dimensions: 3,3
+		Footprint: xxx xxx xxx
+		ValidTargets: Ground, Water, Air, Structure, Ship
+
+UN.Aurora.Tight:
+	Range: 14c0
+	MinRange: 4c0
+	ReloadDelay: 120
+	Burst: 3
+	BurstDelays: 3
+	ValidTargets: Defense, AntiAirDefense
+	InvalidTargets: UNAuroraPrecision, Ship, Submarine, Underwater
+	Projectile: InstantHit
+
+UN.Battery.TOW:
+	Inherits: UN.NavalTOW
+	Range: 16c0
+	MinRange: 7c1
+	ReloadDelay: 40
+	BurstDelays: 4
+	Projectile: MissileCA
+		RangeLimit: 24c0
+
+UN.Battery.Hammer:
+	Inherits: UN.NavalHammerhead
+	Range: 16c0
+	MinRange: 7c1
+	ReloadDelay: 87
+	BurstDelays: 8
+	Projectile: MissileCA
+		RangeLimit: 24c0
+
+UN.Battery.Katy:
+	Inherits: UN.NavalKatyusha
+	Range: 16c0
+	MinRange: 7c1
+	ReloadDelay: 120
+	BurstDelays: 8
+
+UN.Battery.Honest:
+	Inherits: UN.NavalHonestJohn
+	Range: 16c0
+	MinRange: 7c1
+	ReloadDelay: 87
+	BurstDelays: 33
+	Projectile: MissileCA
+		RangeLimit: 24c0
+
+UN.Battery.AA:
+	Inherits: UN.NavalAA
+	Range: 16c0
+	MinRange: 7c1
+	ReloadDelay: 27
+	BurstDelays: 4
+	Projectile: MissileCA
+		RangeLimit: 24c0
+
+UN.Battery.Widow:
+	Inherits: UN.NavalWidowAA
+	Range: 16c0
+	MinRange: 7c1
+	ReloadDelay: 53
+	BurstDelays: 3
+	Projectile: MissileCA
+		RangeLimit: 24c0
+
+UN.Battery.ASW:
+	Inherits: UN.NavalASW
+	Range: 16c0
+	MinRange: 7c1
+	ReloadDelay: 33
+	BurstDelays: 3
+	Projectile: MissileCA
+		RangeLimit: 24c0
+
+
+UN.AirfieldDroneLauncher:
+	Inherits: CA.HornetLauncher
+	Range: 40c0
+	Warhead@1Dam: TargetDamage
+		Damage: 0
+
+UN.VehicleGrenade:
+	Inherits: Grenade
+	ReloadDelay: 45
+	ValidTargets: Infantry
+	Warhead@1Dam:
+		ValidTargets: Infantry
+		Versus:
+			None: 100
+
+UN.AWACS.Recon:
+	Inherits: PitbullRockets
+	Range: 16c0
+	MinRange: 6c0
+	Burst: 1
+	ReloadDelay: 70
+	ValidTargets: Ground, Water
+	Projectile: MissileCA
+		Speed: 460
+		RangeLimit: 24c0
+		Inaccuracy: 0
+		LockOnProbability: 100
+	Warhead@UnitReveal: RevealShroud
+		Duration: 750
+		Radius: 6c0
+
+CA.WidowAA:
+	Inherits: 227mmAA.Hypersonic
+	Range: 13c0
+	Projectile: MissileCA
+		Speed: 1200
+		RangeLimit: 20c0
+		LockOnProbability: 100
+		HorizontalRateOfTurn: 100
+		AllowSnapping: true
+		MinimumLaunchAngle: 0
+		MaximumLaunchAngle: 0
+		CruiseAltitude: 0c0
+
+CA.HornetASW:
+	Inherits: ^AirToGroundMissile
+	ValidTargets: Underwater
+	Range: 8c0
+	Burst: 2
+	BurstDelays: 5
+	Projectile: MissileCA
+		Speed: 330
+		RangeLimit: 12c0
+		Inaccuracy: 0
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Underwater
+		ValidRelationships: Enemy, Neutral
+		Damage: 6500
+		Spread: 384
+		Versus:
+			Light: 100
+			Heavy: 100
+
+CA.HornetLauncher:
+	Inherits: HornetLauncher
+	ValidTargets: Ground, Water, Underwater, Air, AirSmall
+	Warhead@1Dam: TargetDamage
+		ValidTargets: Ground, Water, Underwater, Air, AirSmall
+		Damage: 0
+
+CA.GDI.Grenade:
+	Inherits: GrenadeJJ
+	ValidTargets: Infantry
+	Range: 6c0
+	ReloadDelay: 35
+	Burst: 2
+	BurstDelays: 5
+	Projectile: Bullet
+		Speed: 350
+		Inaccuracy: 96
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Infantry
+		ValidRelationships: Enemy, Neutral
+		Damage: 7200
+		Spread: 384
+		Falloff: 100, 75, 40, 15, 0
+		Versus:
+			None: 100
+			Light: 100
+			Heavy: 85
+			Wood: 0
+			Concrete: 0
+			Brick: 0
+		DamageTypes: TriggerProne, SmallExplosionDeath
+	-Warhead@2Smu:
+
+
+CA.HornetAA:
+	Inherits: HellfireAA.Harrier
+	Range: 7c0
+	Burst: 2
+	Warhead@1Dam: SpreadDamage
+		Damage: 2500
+	Warhead@smallDamage: SpreadDamage
+		Damage: 2500
+
