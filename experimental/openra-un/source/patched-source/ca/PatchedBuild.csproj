@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <OutputPath>../engine/bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>9</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>OpenRA</RootNamespace>
+    <AssemblyName>OpenRA.Mods.CA</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**/*.cs;bin/**/*.cs;PatchedBuild.csproj" />
+    <Reference Include="BeaconLib"><HintPath>../engine/bin/BeaconLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DiscordRPC"><HintPath>../engine/bin/DiscordRPC.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Eluant"><HintPath>../engine/bin/Eluant.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FuzzyLogicLibrary"><HintPath>../engine/bin/FuzzyLogicLibrary.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ICSharpCode.SharpZipLib"><HintPath>../engine/bin/ICSharpCode.SharpZipLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Linguini.Bundle"><HintPath>../engine/bin/Linguini.Bundle.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Linguini.Shared"><HintPath>../engine/bin/Linguini.Shared.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Linguini.Syntax"><HintPath>../engine/bin/Linguini.Syntax.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MP3Sharp"><HintPath>../engine/bin/MP3Sharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.Extensions.DependencyModel"><HintPath>../engine/bin/Microsoft.Extensions.DependencyModel.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Mono.Nat"><HintPath>../engine/bin/Mono.Nat.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="NVorbis"><HintPath>../engine/bin/NVorbis.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>../engine/bin/Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OpenAL-CS"><HintPath>../engine/bin/OpenAL-CS.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OpenRA.Game"><HintPath>../engine/bin/OpenRA.Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OpenRA.Mods.Cnc"><HintPath>../engine/bin/OpenRA.Mods.Cnc.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OpenRA.Mods.Common"><HintPath>../engine/bin/OpenRA.Mods.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OpenRA.Platforms.Default"><HintPath>../engine/bin/OpenRA.Platforms.Default.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Pfim"><HintPath>../engine/bin/Pfim.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SDL2-CS"><HintPath>../engine/bin/SDL2-CS.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Text.Encodings.Web"><HintPath>../engine/bin/System.Text.Encodings.Web.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Text.Json"><HintPath>../engine/bin/System.Text.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TagLibSharp"><HintPath>../engine/bin/TagLibSharp.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
