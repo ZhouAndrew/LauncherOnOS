@@ -1,0 +1,423 @@
+--- a/src/application/background.mjs
++++ b/src/application/background.mjs
+@@ -557,7 +557,15 @@
+     await browser.browserAction.setBadgeText({ text: pendingPlanChange ? "!" : attention ? String(attention) : "" });
+     await browser.browserAction.setTitle({ title: pendingPlanChange ? "计划有变化，请预览并确认" : normalTitle });
+     if (input.sourceUnavailable) throw Error("可用时段日历暂不可用，请在设置中重新选择");
+-    const alarmFailures = await restorePausedAlarms({ api, state, plan, input, now: currentTime, persist });
++    // A confirmed preview is the sole authority for reconfiguring reminders.
++    // Restoring the old paused alarm journal immediately before reconcile
++    // causes a redundant provider PUT and can temporarily recreate alarms
++    // that the user has just changed in Settings. Defer to the reviewed
++    // target; keep ordinary same-settings re-enable recovery idempotent.
++    const reminderSettingsMatch = JSON.stringify([plan.settings.leads, plan.settings.reminders]) ===
++      JSON.stringify([state.settings.leads, state.settings.reminders]);
++    const alarmFailures = !approved && reminderSettingsMatch
++      ? await restorePausedAlarms({ api, state, plan, input, now: currentTime, persist }) : [];
+     if (alarmFailures.length) throw Error(alarmFailures.join("；"));
+     plan.through = input.through;
+     const signature = planSignature(day, plan, input);
+--- a/src/application/reconcile.mjs
++++ b/src/application/reconcile.mjs
+@@ -540,6 +540,9 @@
+       try {
+         binding.notice = "";
+         binding.last = await synchronize(api, binding, desired, settings, reviewed);
++        // A successful confirmed update supersedes the old paused-alarm
++        // journal. Never replay stale reminders on the next maintenance pass.
++        if (reviewed) delete binding.pausedAlarms;
+         binding.day = input.dayOf?.(binding.last.start) || binding.day;
+         binding.planId = plan.id;
+         binding.error = "";
+@@ -575,9 +578,17 @@
+         binding.pausedAlarms = alarmOffsets(actual);
+         await persist();
+       }
+-      const confirmed = actual?.alarmCount ? await api.clearEventAlarms(ref, actual.revision) : actual;
+-      if (confirmed?.alarmCount) continue;
+-      if (confirmed?.owner === binding.uid) binding.last = confirmed;
++      const confirmed = actual.alarmCount ? await api.clearEventAlarms(ref, actual.revision) : actual;
++      // A missing or incomplete provider read-back must not be recorded as a
++      // successful disarm. Leave the binding and its persisted alarm journal
++      // available for a later authoritative retry.
++      if (!confirmed || confirmed.owner !== binding.uid || confirmed.id !== binding.uid ||
++          confirmed.calendarId !== binding.calendarId || confirmed.alarmCount !== 0 ||
++          alarmOffsets(confirmed).length !== 0 ||
++          fields.some(field => confirmed[field] !== actual[field])) {
++        throw Error("撤销提醒后的事件回读不一致");
++      }
++      binding.last = confirmed;
+       binding.error = "";
+       await persist();
+     } catch (error) {
+--- a/src/storage/sqlite.mjs
++++ b/src/storage/sqlite.mjs
+@@ -147,12 +147,41 @@
+       ensureOpen();
+       return db.prepare("SELECT * FROM conflicts WHERE status=? ORDER BY created_at, id").all(status).map(row => ({ id: row.id, resource: row.resource, local: parse(row.local_payload), remote: parse(row.remote_payload), localVersion: Number(row.local_version), remoteVersion: Number(row.remote_version), sourceDevice: row.source_device, createdAt: Number(row.created_at), status: row.status, resolution: parse(row.resolution) }));
+     },
++    // Retain the prior API name, but no longer permit metadata-only
++    // resolution without an explicit choice and optimistic version check.
+     async resolveConflict(id, resolution) {
++      return api.chooseConflict(id, resolution);
++    },
++    // Explicit, optimistic conflict selection. Never silently replace a local
++    // value during peer synchronization. Keep the original two snapshots in
++    // the conflict journal even after the user makes a choice.
++    async chooseConflict(id, { choice, merged, expectedVersion } = {}) {
++      if (!["local", "remote", "merge"].includes(choice)) throw Error("Choose local, remote or merge explicitly");
++      if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) throw Error("Display the conflict and supply its current version before choosing");
++      if (choice === "merge" && merged === undefined) throw Error("Merged payload is required");
+       return tx(() => {
+         const row = db.prepare("SELECT * FROM conflicts WHERE id=?").get(id);
+         if (!row) throw Error("Unknown conflict: " + id);
++        if (row.status !== "open") throw Error("Conflict has already been resolved");
++        const version = latestVersion(row.resource);
++        if (version !== Number(row.local_version) || version !== expectedVersion)
++          throw Error("Resource changed since comparison; refresh both versions before choosing");
++        const lease = db.prepare("SELECT * FROM device_lock WHERE resource IN (?, 'planner') ORDER BY CASE WHEN resource=? THEN 0 ELSE 1 END LIMIT 1")
++          .get(row.resource, row.resource);
++        if (lease && lease.expires_at > now() && lease.owner_device !== deviceId)
++          throw Error("Another device holds the active write lock");
++        const value = choice === "local" ? parse(row.local_payload) :
++          choice === "remote" ? parse(row.remote_payload) : merged;
++        let nextVersion = version;
++        if (choice !== "local" && json(value) !== json(getKV(`resource:${row.resource}`))) {
++          const result = db.prepare("INSERT INTO change_log(change_id,resource,operation,payload,base_version,device_id,created_at) VALUES(?,?,?,?,?,?,?)")
++            .run(randomUUID(), row.resource, `resolve:${choice}`, json(value), version, deviceId, now());
++          nextVersion = Number(result.lastInsertRowid);
++          putKV(`resource:${row.resource}`, value);
++        }
++        const resolution = { choice, value, selectedBy: deviceId, previousVersion: version, version: nextVersion, resolvedAt: now() };
+         db.prepare("UPDATE conflicts SET status='resolved',resolution=? WHERE id=?").run(json(resolution), id);
+-        return { id, status: "resolved", resolution };
++        return { id, status: "resolved", resource: row.resource, version: nextVersion, resolution };
+       });
+     },
+     async getSyncState(peer) { ensureOpen(); const row = db.prepare("SELECT * FROM sync_state WHERE peer=?").get(peer); return row ? { peer, cursor: Number(row.cursor), etag: row.etag } : { peer, cursor: 0, etag: null }; },
+--- a/src/manifest.json
++++ b/src/manifest.json
+@@ -2,7 +2,7 @@
+   "manifest_version": 2,
+   "name": "Thunderbird Task Planner",
+   "description": "Schedule native Thunderbird tasks and synchronize the plan with calendar reminders.",
+-  "version": "0.1.52",
++  "version": "0.1.53",
+   "browser_specific_settings": {
+     "gecko": {
+       "id": "independent-task-planner@zhouandrew.addons.thunderbird.net",
+--- a/tests/order-attention.mjs
++++ b/tests/order-attention.mjs
+@@ -60,7 +60,7 @@
+   globalThis.clearTimeout=id=>{timerIds.delete(id);realClearTimeout(id);};
+   const install = async () => {
+     globalThis.browser={
+-      storage:{local:{get:async()=>({planner}),set:async()=>{if(failStore){failStore=false;throw Error("simulated storage failure");}}}},
++      storage:{local:{get:async()=>({planner}),set:async value=>{if(failStore){failStore=false;throw Error("simulated storage failure");} if(value?.planner?.settings)planner.settings=value.planner.settings;}}},
+       runtime:{getURL:path=>'moz-extension://test/'+path,onMessage:{addListener(fn){listener=fn}},sendMessage:async msg=>{messages.push(msg);}},
+       tabs:{create:async({active})=>{assert.equal(active,true);if(failOpen&&failed++===0)throw Error('temporary failure');created++;tabExists=true;return {id:1,windowId:2};},
+         update:async(id,options)=>{assert.equal(id,1);assert.equal(options.active,true);if(!tabExists)throw Error('closed');activated++;return {id,windowId:2};}},
+@@ -77,6 +77,14 @@
+         getTask:async (ref,verify)=>{if(failVerify&&verify)throw Error("simulated verification failure");if(failSource)throw Error("simulated source failure");const task=tasks.find(x=>x.id===ref.id);return task&&(dav?await dav.readTask(task):{...task});},
+         setOrder:async(ref,value,expected)=>{const task=tasks.find(x=>x.id===ref.id);assert.equal(task.order,expected);task.order=value;return {...task};},
+         getEvent:async ref=>{const value=events.get(ref.id);return value&& (dav?await dav.readEvent(value):value);},
++        clearEventAlarms:async (ref,revision)=>{
++          const before=events.get(ref.id);
++          assert.equal(revision,before.revision);
++          let after={...before,alarms:[],alarmCount:0,revision:crypto.randomUUID()};
++          if(dav)after=await dav.event(after,revision);
++          events.set(ref.id,after);writes.push(after);
++          return after;
++        },
+         writeEvent:async(value,revision)=>{
+           if (failId===value.id) {failId=undefined;throw Error("simulated write failure");}
+           const before=events.get(value.id);
+@@ -208,7 +216,9 @@
+     f.advance(t('11:30'));
+     f.fireEndTimer(60000);
+     // Wait for the production debounce timer, not a retry request.
+-    await new Promise(resolve=>setTimeout(resolve,600));
++    // The fixture unrefs production timers. Keep the test wait itself
++    // referenced so Node 22+ cannot exit while this assertion is pending.
++    await new Promise(resolve=>{const wait=globalThis.setTimeout(resolve,600);wait.ref();});
+     assert.equal(f.counts().created,1);
+     assert.equal(f.counts().focused,2);
+     assert.equal(f.counts().badge,'2'); // elapsed inquiry and next start
+@@ -256,7 +266,9 @@
+   try {
+     assert.equal((await f.send('startWork',{id:'math-e'})).error?.length>0,true);
+     f.advance(t('11:20'));f.fireEndTimer(60000);
+-    await new Promise(resolve=>setTimeout(resolve,600));
++    // The fixture unrefs production timers. Keep the test wait itself
++    // referenced so Node 22+ cannot exit while this assertion is pending.
++    await new Promise(resolve=>{const wait=globalThis.setTimeout(resolve,600);wait.ref();});
+     let m=await f.checked('model');
+     assert.equal(m.startRequests[0].id,'math-e');
+     assert.equal(m.currentWork,null);assert.equal(f.planner.currentWorkId,null);assert.equal(m.activeDiarySlots.length,0);
+@@ -601,3 +613,37 @@
+     assert.equal(f.writes.length,count);
+   }finally{if(chromium)await chromium.close();await f.bridgeSend('stop');await g.close();f.dispose();}
+ });
++
++// Regression: a confirmation following a disabled plan must never restore
++// obsolete alarms first and then immediately rewrite the same VEVENT again.
++test('paused alarm settings change waits for review and updates each retained UID once', async()=>{
++  const f=await fixture();
++  try {
++    const originalUIDs=[...f.events.keys()];
++    const disabled={...f.planner.settings,enabled:false};
++    await f.checked('settings',{settings:disabled});
++    await f.checked('retryPlan');
++    assert.ok([...f.events.values()].every(e=>e.alarmCount===0));
++    const disabledWrites=f.writes.length;
++    assert.equal(disabledWrites,originalUIDs.length);
++
++    const changed={...disabled,enabled:true,leads:[60]};
++    await f.checked('settings',{settings:changed});
++    await f.checked('retryPlan');
++    assert.equal(f.writes.length,disabledWrites,'re-enable must not replay obsolete alarms when settings changed');
++    assert.ok([...f.events.values()].every(e=>e.alarmCount===0));
++
++    const preview=await f.checked('reviewPlan');
++    assert.ok(preview.changes.length>0);
++    assert.equal(f.writes.length,disabledWrites,'preview must not mutate the server');
++    const applied=await f.checked('confirmPlan',{token:preview.token});
++    assert.equal(applied.planError,'');
++    assert.deepEqual([...f.events.keys()],originalUIDs);
++    assert.ok([...f.events.values()].every(e=>JSON.stringify(e.alarms)==='[60]'));
++    for(const uid of originalUIDs) {
++      assert.equal(f.writes.filter(w=>w.id===uid&&JSON.stringify(w.alarms)==='[60]').length,1,
++        'one confirmed reconfiguration write per UID');
++      assert.equal(f.planner.bindings[uid].pausedAlarms,undefined);
++    }
++  }finally { f.dispose(); }
++});
+--- a/tests/sqlite-backend.mjs
++++ b/tests/sqlite-backend.mjs
+@@ -42,3 +42,48 @@
+   } finally { await rm(dir, { recursive: true, force: true }); }
+ });
+ 
++
++test('user compares both divergent versions and atomically selects one with a version guard', async()=>{
++  const dir=await mkdtemp(join(tmpdir(),'task-planner-conflict-choice-'));
++  const file=join(dir,'planner.sqlite');
++  try {
++    const local=await openSQLiteStore(file,{deviceId:'desktop'});
++    const original=await local.writeResource('task:42',{title:'local',notes:'keep this'}, {baseVersion:0,changeId:'a'});
++    const conflict=await local.writeResource('task:42',{title:'remote',notes:'also keep'}, {baseVersion:0,changeId:'b'});
++    assert.equal(conflict.ok,false);
++    const shown=(await local.listConflicts())[0];
++    assert.deepEqual(shown.local,{title:'local',notes:'keep this'});
++    assert.deepEqual(shown.remote,{title:'remote',notes:'also keep'});
++    await assert.rejects(local.chooseConflict(shown.id,{choice:'remote'}),/current version/);
++    await assert.rejects(local.resolveConflict(shown.id,{comment:'silently resolved'}),/Choose local/);
++    await assert.rejects(local.chooseConflict(shown.id,{choice:'merge',expectedVersion:original.version}),/Merged payload/);
++    const choice=await local.chooseConflict(shown.id,{choice:'remote',expectedVersion:original.version});
++    assert.equal((await local.readResource('task:42')).value.title,'remote');
++    assert.equal((await local.listConflicts()).length,0);
++    assert.equal((await local.listConflicts('resolved'))[0].resolution.choice,'remote');
++    assert.deepEqual((await local.listConflicts('resolved'))[0].local,shown.local);
++    assert.deepEqual((await local.listConflicts('resolved'))[0].remote,shown.remote);
++    assert.ok(choice.version>original.version);
++    await assert.rejects(local.chooseConflict(shown.id,{choice:'local',expectedVersion:original.version}),/already been resolved/);
++    local.close();
++  }finally {await rm(dir,{recursive:true,force:true});}
++});
++
++test('conflict selection refuses stale comparisons and another device active lock',async()=>{
++  const dir=await mkdtemp(join(tmpdir(),'task-planner-conflict-stale-'));
++  const file=join(dir,'planner.sqlite');
++  try {
++    const local=await openSQLiteStore(file,{deviceId:'desktop'});
++    const first=await local.writeResource('task:42',{title:'local'},{baseVersion:0});
++    const conflict=await local.writeResource('task:42',{title:'remote'},{baseVersion:0});
++    const other=await openSQLiteStore(file,{deviceId:'tablet'});
++    const lease=await other.acquireLock('planner');
++    await assert.rejects(local.chooseConflict(conflict.conflict.id,{choice:'remote',expectedVersion:first.version}),/active write lock/);
++    await other.releaseLock('planner',{leaseId:lease.lock.leaseId});
++    await local.writeResource('task:42',{title:'newer local'},{baseVersion:first.version});
++    await assert.rejects(local.chooseConflict(conflict.conflict.id,{choice:'remote',expectedVersion:first.version}),/Resource changed/);
++    assert.deepEqual((await local.readResource('task:42')).value,{title:'newer local'});
++    assert.equal((await local.listConflicts()).length,1);
++    local.close();other.close();
++  }finally {await rm(dir,{recursive:true,force:true});}
++});
+--- /dev/null
++++ b/tests/alarm-reconfiguration.mjs
+@@ -0,0 +1,84 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { disarmFutureEvents, restorePausedAlarms } from '../src/application/reconcile.mjs';
++import { normalizeSettings } from '../src/application/settings.mjs';
++
++const now = 1_800_000_000;
++function scenario() {
++  const original = { id:'uid-stable', calendarId:'plan', owner:'uid-stable',
++    title:'Confirmed', start:now+3600, end:now+4200, status:'CONFIRMED',
++    alarms:[0,300], alarmCount:2, revision:'r1' };
++  let provider={...original}, writes=[], persistCount=0, failDisarm=false, lostResponse=false;
++  const binding = { uid:original.id, calendarId:original.calendarId, taskKey:'task',
++    planId:'p', confirmed:true, last:{...original} };
++  const state={ bindings:{[binding.uid]:binding}, history:{} };
++  const plan={ id:'p', settings:normalizeSettings({target:'plan', leads:[0,300]}) };
++  const input={tasks:[{key:'task',scheduleStart:now-100}]};
++  const api={
++    async getEvent(ref) {assert.deepEqual(ref,{calendarId:'plan',id:'uid-stable'});return {...provider};},
++    async clearEventAlarms(ref,rev) {
++      assert.equal(rev,provider.revision);
++      writes.push(['disarm',ref.id]);
++      if(failDisarm) return null;
++      provider={...provider,alarms:[],alarmCount:0,revision:'r2'};
++      return {...provider};
++    },
++    async writeEvent(value,rev) {
++      assert.equal(rev,provider.revision);
++      assert.equal(value.id,original.id);
++      writes.push(['restore',value.id]);
++      provider={...provider,alarms:value.alarms,alarmCount:value.alarms.length,revision:'r3'};
++      if(lostResponse) {lostResponse=false;throw Error('transport response lost');}
++      return {...provider};
++    }
++  };
++  const opts={api,state,now,persist:async()=>{persistCount++;}};
++  return {original,binding,state,plan,input,api,opts,writes,
++    provider:()=>provider,overwrite:x=>{provider={...provider,...x};},
++    failDisarm:x=>{failDisarm=x;},lostResponse:()=>{lostResponse=true;},persistCount:()=>persistCount};
++}
++const pause = s => disarmFutureEvents({...s.opts,verify:true});
++const resume = s => restorePausedAlarms({...s.opts,plan:s.plan,input:s.input});
++
++test('disable and re-enable preserve the event UID and restore the confirmed alarms once',async()=>{
++  const s=scenario();
++  assert.deepEqual(await pause(s),[]);
++  assert.deepEqual(s.binding.pausedAlarms,[0,300]);
++  assert.deepEqual(s.provider().alarms,[]);
++  assert.deepEqual(await pause(s),[]);
++  assert.equal(s.writes.length,1);
++  assert.deepEqual(await resume(s),[]);
++  assert.deepEqual(s.provider().alarms,[0,300]);
++  assert.equal(s.provider().id,s.original.id);
++  assert.equal(s.binding.pausedAlarms,undefined);
++  assert.deepEqual(await resume(s),[]);
++  assert.deepEqual(s.writes,[['disarm',s.original.id],['restore',s.original.id]]);
++});
++
++test('failed or missing disarm read-back retains persisted alarms and fails visibly',async()=>{
++  const s=scenario();s.failDisarm(true);
++  assert.match((await pause(s))[0],/回读不一致/);
++  assert.deepEqual(s.binding.pausedAlarms,[0,300]);
++  assert.equal(s.binding.last.revision,'r1');
++  s.failDisarm(false);
++  assert.deepEqual(await pause(s),[]);
++  assert.equal(s.binding.last.revision,'r2');
++});
++
++test('lost restoration response is idempotent on authoritative re-read',async()=>{
++  const s=scenario();await pause(s);s.lostResponse();
++  assert.match((await resume(s))[0],/transport response lost/);
++  assert.deepEqual(s.binding.pausedAlarms,[0,300]);
++  assert.deepEqual(await resume(s),[]);
++  assert.equal(s.binding.pausedAlarms,undefined);
++  assert.equal(s.writes.filter(w=>w[0]==='restore').length,1);
++});
++
++test('an external alarm modification must not be silently overwritten on restore',async()=>{
++  const s=scenario();await pause(s);
++  s.overwrite({alarms:[120],alarmCount:1,revision:'external'});
++  assert.match((await resume(s))[0],/其他客户端修改/);
++  assert.deepEqual(s.provider().alarms,[120]);
++  assert.deepEqual(s.binding.pausedAlarms,[0,300]);
++  assert.equal(s.writes.filter(w=>w[0]==='restore').length,0);
++});
+--- /dev/null
++++ b/tests/conflict-cli.mjs
+@@ -0,0 +1,31 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {spawnSync} from 'node:child_process';
++import {mkdtemp,rm} from 'node:fs/promises';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {openSQLiteStore} from '../src/storage/sqlite.mjs';
++const cli=new URL('../tools/conflicts.mjs',import.meta.url).pathname;
++test('Linux/Windows compatible local CLI compares both conflict sides and requires typed consent', async()=>{
++  const dir=await mkdtemp(join(tmpdir(),'task-planner-conflict-cli-'));
++  const db=join(dir,'planner.sqlite');
++  try {
++    const store=await openSQLiteStore(db,{deviceId:'test-client'});
++    await store.writeResource('task:7',{value:'local'}, {baseVersion:0});
++    const response=await store.writeResource('task:7',{value:'remote'}, {baseVersion:0});
++    const id=response.conflict.id;
++    store.close();
++    const run=(args,input)=>spawnSync(process.execPath,[cli,db,...args],{input,encoding:'utf8',env:{...process.env,TASK_PLANNER_DEVICE_ID:'test-client'}});
++    const listing=run(['list','--json']);assert.equal(listing.status,0,listing.stderr);
++    assert.ok(listing.stdout.includes(id));
++    const comparison=run(['show',id]);assert.equal(comparison.status,0,comparison.stderr);
++    assert.match(comparison.stdout,/"local"/);assert.match(comparison.stdout,/"remote"/);
++    const refused=run(['choose',id,'remote'],'no\n');assert.equal(refused.status,1);
++    const accepted=run(['choose',id,'remote'],'CHOOSE REMOTE\n');assert.equal(accepted.status,0,accepted.stderr);
++    const reopened=await openSQLiteStore(db,{deviceId:'test-client'});
++    assert.deepEqual((await reopened.readResource('task:7')).value,{value:'remote'});
++    assert.deepEqual((await reopened.listConflicts('resolved'))[0].local,{value:'local'});
++    assert.deepEqual((await reopened.listConflicts('resolved'))[0].remote,{value:'remote'});
++    reopened.close();
++  }finally {await rm(dir,{recursive:true,force:true});}
++});
+--- /dev/null
++++ b/tools/conflicts.mjs
+@@ -0,0 +1,54 @@
++#!/usr/bin/env node
++// Windows/Linux local SQLite conflict review, independent of Thunderbird GUI.
++// Never choose a side without a typed user confirmation and a version check.
++import { hostname } from 'node:os';
++import { stdin, stdout, stderr } from 'node:process';
++import { createInterface } from 'node:readline/promises';
++import { readFile } from 'node:fs/promises';
++import { openSQLiteStore } from '../src/storage/sqlite.mjs';
++
++const help=`Usage: node tools/conflicts.mjs DATABASE list [--json]
++       node tools/conflicts.mjs DATABASE show CONFLICT_ID [--json]
++       node tools/conflicts.mjs DATABASE choose CONFLICT_ID local|remote|merge [MERGED_JSON_FILE]
++Use an isolated copy for testing. An active write lock owned by another device blocks choices.
++Choosing a side requires typing CHOOSE LOCAL, CHOOSE REMOTE or CHOOSE MERGE.
++The snapshots remain in the conflict journal after resolution.`;
++const [file, action, id, choice, jsonFile] = process.argv.slice(2);
++if (!file || !action || process.argv.includes('--help')) { console.log(help); process.exit(file ? 0 : 2); }
++const store = await openSQLiteStore(file, { deviceId:process.env.TASK_PLANNER_DEVICE_ID || hostname() });
++try {
++  if(action === 'list') {
++    const pending = await store.listConflicts();
++    if(process.argv.includes('--json')) console.log(JSON.stringify(pending,null,2));
++    else { if(!pending.length)console.log('No unresolved conflicts');
++      for(const c of pending)console.log(`${c.id}  ${c.resource}  current=${c.localVersion} incoming-base=${c.remoteVersion}`);
++    }
++  } else if(action === 'show') {
++    if(!id)throw Error('Specify a conflict ID');
++    const c=(await store.listConflicts()).find(c=>c.id===id) ?? (await store.listConflicts('resolved')).find(c=>c.id===id);
++    if(!c)throw Error('Conflict not found');
++    const current=await store.readResource(c.resource);
++    console.log(JSON.stringify({ conflict:c, current },null,2));
++  } else if(action === 'choose') {
++    if(!id || !['local','remote','merge'].includes(choice)) throw Error('Specify a conflict and local|remote|merge');
++    const c=(await store.listConflicts()).find(c=>c.id===id);
++    if(!c)throw Error('Open conflict not found');
++    const current=await store.readResource(c.resource);
++    let merged;
++    if(choice==='merge') {
++      if(!jsonFile)throw Error('Provide the complete merged JSON file');
++      merged=JSON.parse(await readFile(jsonFile,'utf8'));
++    }
++    console.log(JSON.stringify({resource:c.resource, version:c.localVersion,
++      currentVersion:current.version, local:c.local, remote:c.remote,
++      ...(choice==='merge'?{merged}:{}), choice},null,2));
++    const confirmation=`CHOOSE ${choice.toUpperCase()}`;
++    const reader=createInterface({input:stdin,output:stdout});
++    let response;
++    try { response=await reader.question(`Type ${confirmation} to apply (anything else cancels): `); }
++    finally {reader.close();}
++    if(response.trim()!==confirmation)throw Error('Cancelled: confirmation did not match');
++    console.log(JSON.stringify(await store.chooseConflict(id,{choice,merged,expectedVersion:current.version}),null,2));
++  } else throw Error(help);
++} catch(error) { stderr.write(`Conflict review failed: ${error.message}\n`);process.exitCode=1; }
++finally { store.close(); }
