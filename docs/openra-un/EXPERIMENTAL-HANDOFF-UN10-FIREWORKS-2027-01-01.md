@@ -2,7 +2,7 @@
 
 Date: 2027-01-01
 
-This commit records the experimental artifacts for Codex continuation. The core text source files are now published in this branch. Large binary packages remain in ChatGPT Library because the AppDir/ORAMAP bundles are too large for ordinary GitHub contents commits.
+This commit records the experimental artifacts for Codex continuation. The core text source files are published in this branch. Large AppDir/ORAMAP binaries remain in Library because they are too large for ordinary GitHub contents commits.
 
 ## GitHub source tree
 
@@ -12,8 +12,8 @@ This commit records the experimental artifacts for Codex continuation. The core 
 - `experimental/openra-un/source/builder/overlay/weapons/un.yaml`
 - `experimental/openra-un/source/builder/build.sh`
 - `experimental/openra-un/source/builder/validation/tactical-airlift-audit.sh`
-- `experimental/openra-un/source/patched-source/...` includes the fire-reservation and CarrierMaster C# sources published from the checkpoint.
-- `experimental/fireworks/0.1.4/...` includes the fireworks Lua, map YAML, rules, weapons and test scripts.
+- `experimental/openra-un/source/patched-source/...` includes fire-reservation and CarrierMaster C# sources.
+- `experimental/fireworks/0.1.4/...` includes Lua, map YAML, rules, weapons, tests and glyph installation scripts.
 
 ## UN 1.10
 
@@ -53,22 +53,22 @@ GitHub source tree:
 - `experimental/fireworks/0.1.4/map.yaml`
 - `experimental/fireworks/0.1.4/rules.yaml`
 - `experimental/fireworks/0.1.4/weapons.yaml`
-- `experimental/fireworks/0.1.4/tests/...`
+- `experimental/fireworks/0.1.4/tests/install-glyph-library.py`
+- `experimental/fireworks/0.1.4/tests/install-glyph-library.sh`
+
+The map does not use an AppDir delivery. Run the glyph installer before packing:
+`bash tests/install-glyph-library.sh --text '新年快乐，世界和平！'`
+It uses a cached or downloaded Noto CJK font to generate embedded glyph rows. Runtime map execution does not download; offline font mode and fallback are supported.
 
 Library artifacts:
 - ORAMAP: `libfile_b90eec64213c8191b9084f3714058b03`
-- ZIP: `libfile_ea17a819c3c081918f14022c35154362`
+- Original ZIP: `libfile_ea17a819c3c081918f14022c35154362`
+- Script-glyph source ZIP: `libfile_cf5b613608888191be3242dc15b9deff`
 - HANDOFF: `libfile_a5b83b94e6b08191a0f245695f5bcf83`
-
-Features:
-- peaceful showcase map
-- reused airlift/barrel/fire/rocket/flare/Lua timeline mechanisms
-- `SHOW_TEXT` UTF-8 text, one character per line, optional punctuation
-- flare pixel glyphs and unknown-glyph fallback
 
 Still experimental:
 - new 0.1.4 live GUI/visual, ignition, rocket, text and bitmap-unit formation acceptance remains pending
 
 ## Continuation rules
 
-Do not merge main. Treat the Library binaries as experimental construction artifacts and the GitHub source tree as the reviewable source mirror. Keep static, automated, Utility, server-smoke, GUI, skirmish, multiplayer and long-run evidence separate. Save subsequent checkpoints and logs to this branch and Library.
+Do not merge main. Treat Library binaries as experimental construction artifacts and GitHub as the reviewable source mirror. Keep static, automated, Utility, server-smoke, GUI, skirmish, multiplayer and long-run evidence separate. Save subsequent checkpoints and logs to this branch and Library.
