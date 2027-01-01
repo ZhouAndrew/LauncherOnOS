@@ -1,0 +1,112 @@
+World:
+	-CrateSpawner:
+	-StartGameNotification:
+	-SpawnStartingUnits:
+	LuaScript:
+		Scripts: fireworks.lua
+
+Player:
+	-ConquestVictoryConditions:
+	-MissionObjectives:
+	-PlaceBuilding:
+	Shroud:
+		FogCheckboxEnabled: false
+		FogCheckboxLocked: true
+		ExploredMapCheckboxEnabled: true
+		ExploredMapCheckboxLocked: true
+
+SHOWPLANE:
+	Inherits: C17
+	RenderSprites:
+		Image: c17
+	Aircraft:
+		IdleBehavior: None
+	Cargo:
+		Types: ShowBarrel
+		MaxWeight: 6
+		EjectOnDeath: false
+	ParaDrop:
+		DropRange: 4c0
+		DropInterval: 5
+	-SpawnActorOnDeath:
+	-SpawnActorOnDeath@EMP:
+	-FireWarheadsOnDeath:
+
+# Reuses the crate's native parachute and positioning traits, not a building.
+SHOWBARL:
+	Inherits@1: ^Crate
+	Inherits@2: ^ExistsInWorld
+	Inherits@shape: ^1x1Shape
+	-WithCrateBody:
+	WithSpriteBody:
+	RenderSprites:
+		Image: barl
+		-Palette:
+	CrateCA:
+		Duration: 4500
+	Passenger:
+		CargoType: ShowBarrel
+		Weight: 1
+	Health:
+		HP: 1
+	Armor:
+		Type: None
+	Targetable:
+		TargetTypes: ShowBarrel, NoAutoTarget
+	FireWarheadsOnDeath:
+		Weapon: FireworkBarrelIgnition
+	Tooltip:
+		Name: Firework Barrel (Show Only)
+
+SHOWROCKETTARGET:
+	Inherits: SHOWBARL
+	Targetable:
+		TargetTypes: ShowRocketTarget, NoAutoTarget
+	FireWarheadsOnDeath:
+		Weapon: FireworkRocketBurst
+	Tooltip:
+		Name: Firework Target (Show Only)
+
+SHOWFUSE:
+	Inherits: V2RL
+	RenderSprites:
+		Image: v2rl
+	-Buildable:
+	-Valued:
+	-UpdatesPlayerStatistics:
+	-ProducibleWithLevel:
+	-WithProductionIconOverlay:
+	-FireWarheadsOnDeath:
+	-FireWarheadsOnDeath@TEMPORAL:
+	-FireWarheadsOnDeath@Anathema:
+	Armament:
+		Weapon: FireworkIgniter
+	Armament@Iraq:
+		Name: show-disabled-iraq
+		Weapon: FireworkIgniter
+		RequiresCondition: reloading && !reloading
+	AttackFrontal:
+		ForceFireIgnoresActors: false
+		Armaments: primary
+	AutoTarget:
+		InitialStance: HoldFire
+	Tooltip:
+		Name: Firework Fuse (Show Only)
+
+SHOWROCKET:
+	Inherits: SHOWFUSE
+	Armament:
+		Weapon: FireworkRocket
+	Armament@Iraq:
+		Weapon: FireworkRocket
+	Tooltip:
+		Name: Firework Rocket (Show Only)
+
+SHOWPIXELUNIT:
+	Inherits: FLARE
+	RenderSprites:
+		Image: v2rl
+	WithSpriteBody:
+		-StartSequence:
+	Tooltip:
+		Name: Bitmap Unit (Show Only)
