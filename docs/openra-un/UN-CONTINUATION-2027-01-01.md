@@ -12,6 +12,7 @@ The previous built AppDir already contained the later AWACS / interception / pro
 - `un.awacs.hornet` is explicitly defined and returns to the AWACS while the mother survives; its description records independent control after mother loss.
 - `un.lightfactory.base` is the shared production base for `un.airstrip` and `un.forwardfactory`.
 - `builder/overlay.sha256` covers the synchronized `rules/un.yaml`.
+- Reproducible `builder/validation/airfield-merge-source-sync.sh` checks source/build byte identity and required markers.
 
 No old 1.08.2 overlay was layered on top.
 
@@ -30,6 +31,6 @@ This remains a construction checkpoint. No new claim is made for visual GUI play
 
 ## Library artifacts
 
-- `OpenRA-UN-1.10-continuation-checkpoint-2027-01-01.zip`
+- `OpenRA-UN-1.10-continuation-checkpoint-2027-01-01(1).zip`
 - `CombinedArms-UN-1.10-rules-sync-AppDir.zip`
-- `UN-CONTINUATION-2027-01-01.md`
+- `UN-CONTINUATION-2027-01-01(1).md`
