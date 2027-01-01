@@ -1,0 +1,44 @@
+FireworkIgniter:
+	ReloadDelay: 125
+	Range: 3c0
+	ValidTargets: ShowBarrel
+	Projectile: InstantHit
+	Warhead@1Dam: SpreadDamage
+		Spread: 0
+		Damage: 1
+		ValidTargets: ShowBarrel
+		ValidRelationships: Ally
+		DamageTypes: FireDeath, Incendiary
+
+FireworkRocket:
+	ReloadDelay: 250
+	Range: 12c0
+	ValidTargets: ShowRocketTarget
+	Report: missile1.aud
+	Projectile: Bullet
+		Speed: 190
+		Blockable: false
+		TrailImage: smokey
+		TrailDelay: 5
+		Inaccuracy: 0
+		Image: V2
+		Shadow: true
+		LaunchAngle: 62
+	Warhead@1Dam: SpreadDamage
+		Spread: 0
+		Damage: 1
+		ValidTargets: ShowRocketTarget
+		ValidRelationships: Ally
+		DamageTypes: FireDeath, Incendiary
+
+FireworkBarrelIgnition:
+	Warhead@1Eff: CreateEffect
+		Explosions: small_napalm
+		ImpactActors: false
+		ValidTargets: Ground
+
+FireworkRocketBurst:
+	Warhead@1Eff: CreateEffect
+		Explosions: small_napalm
+		ImpactActors: false
+		ValidTargets: Ground
