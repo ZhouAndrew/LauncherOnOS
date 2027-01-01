@@ -4,7 +4,7 @@ Continuation of Dot's 0.1.3 map. Standalone non-combat Combined Arms event: no s
 
 ## How to run
 
-Place the supplied ORAMAP in your existing OpenRA user maps directory for CA's exact version (typically `~/.config/openra/maps/ca/1.08.2-navalfix/` or `~/.config/openra/maps/ca/1.10/` on Linux, possibly `~/.openra/maps/ca/...` for an older support directory). Make sure the normal game content is installed, start CA, select **New Year Fireworks Showcase 0.1.4** in the lobby, and start the event. Do not overwrite the old 0.1.3 map.
+Place the supplied ORAMAP in your existing OpenRA user maps directory for CA's exact version. Make sure the normal game content is installed, start CA, select **New Year Fireworks Showcase 0.1.4** in the lobby, and start the event. Do not overwrite the old 0.1.3 map. The map does not include or require a duplicate AppDir.
 
 ## Timeline
 
@@ -18,16 +18,20 @@ Only special prop tags `ShowBarrel` and `ShowRocketTarget` are eligible for the 
 
 ## Change text and pixel style
 
-At the top of `fireworks.lua` change `SHOW_TEXT` and optionally `TEXT_PIXEL_STYLE` from "flare" to "unit" (a harmless static V2-shaped actor). 65 generated glyphs cover common Chinese words, punctuation, digits and uppercase Latin. Unknown glyphs show a question-box fallback.
+At the top of `fireworks.lua` change `SHOW_TEXT` and optionally `TEXT_PIXEL_STYLE` from "flare" to "unit" (a harmless static V2-shaped actor). Unknown glyphs show a question-box fallback.
 
-For more characters, use the included generator (Pillow + Noto Sans CJK SC or a specified local font):
+## Script-installed glyph library
+
+The map does not ship a full font or AppDir. Before packing the ORAMAP, run:
 
 ```bash
-python3 tests/generate-glyphs.py fireworks-showcase/fireworks.lua --text '新年快乐，世界和平！'
+bash tests/install-glyph-library.sh --text '新年快乐，世界和平！'
 ```
 
-Repack **only** map.yaml, map.bin, map.png, rules.yaml, weapons.yaml, fireworks.lua at ZIP root to create an ORAMAP.
+The installer uses a cached Noto CJK font under `~/.cache/openra-fireworks/fonts/`; when absent it downloads the Noto CJK font from the official Noto CJK GitHub source, then calls `generate-glyphs.py` to embed 16×16 glyph rows in `fireworks.lua`. Use `--font /path/to/font.otf --offline` when the machine has no network. Runtime map execution does not download anything; unknown characters use fallback.
+
+Repack only map.yaml, map.bin, map.png, rules.yaml, weapons.yaml, fireworks.lua at ZIP root to create an ORAMAP.
 
 ## Status
 
-Fresh CA 1.08.2-navalfix and the current UN 1.10 AppDir engine Utility rules validation both exited 0. UN emits ten inherited UN condition warnings, not new show-map warnings. Native Lua 5.1 mock-timeline tests passed 7/7. This is not in-game rendering/physics acceptance: both supplied runtime archives lack the required MIX game content.
+Utility and Lua mock checks are recorded in the handoff. This is not in-game rendering/physics acceptance; complete CA MIX content and a GUI environment are still required.
