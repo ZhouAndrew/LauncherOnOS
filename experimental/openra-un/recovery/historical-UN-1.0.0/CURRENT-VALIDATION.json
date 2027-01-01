@@ -1,0 +1,179 @@
+{
+  "base": "UN-CA-1.08.2-1.0.0.zip",
+  "release_status": "blocked",
+  "version_changed": false,
+  "new_installation_package": false,
+  "checks": {
+    "configuration_checks_passed": true,
+    "live_match_verified": false,
+    "all_maps_requested": false,
+    "lua_skipped": false,
+    "checks": [
+      {
+        "name": "structural",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "strategic-gates",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "ai",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "resolved-rc3",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "resolved-release",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "resolved-naval",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "shelter",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "gate-runtime",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "support-runtime",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "airlift",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "combined",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "bot-airlift",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "militia",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "frostblight-5v5",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "tib-split",
+        "result": "PASS",
+        "exit": 0
+      },
+      {
+        "name": "quadramatic",
+        "result": "PASS",
+        "exit": 0
+      }
+    ]
+  },
+  "native_hammerhead": "Original CA.ReconMissile actor; no Targetable, zero damage multiplier; 3-cell flight and impact reveals; current live flight test outstanding; no C# patch required.",
+  "strategic_gate_count": 14,
+  "live_match": "Moldova 1v1 vs Brutal AI; actual Short Sword test success, nuclear support power tested via native Lua API; all confirmed functions not yet fully tested",
+  "global_lint": {
+    "maps": 551,
+    "groups": [
+      {
+        "shard": 0,
+        "expected": 92,
+        "entered": 92,
+        "exit": 0,
+        "errors": 0
+      },
+      {
+        "shard": 1,
+        "expected": 92,
+        "entered": 92,
+        "exit": 0,
+        "errors": 0
+      },
+      {
+        "shard": 2,
+        "expected": 92,
+        "entered": 92,
+        "exit": 0,
+        "errors": 0
+      },
+      {
+        "shard": 3,
+        "expected": 92,
+        "entered": 92,
+        "exit": 0,
+        "errors": 0
+      },
+      {
+        "shard": 4,
+        "expected": 92,
+        "entered": 92,
+        "exit": 0,
+        "errors": 0
+      },
+      {
+        "shard": 5,
+        "expected": 91,
+        "entered": 91,
+        "exit": 0,
+        "errors": 0
+      }
+    ],
+    "passed": true,
+    "source_revision": "ai-queue before reusable AI flight fix, 551/551. ai-reusable run was interrupted by environment closure; latest stable-identity full lint not yet completed."
+  },
+  "native_short_sword": {
+    "mock_101_concurrent": "pass",
+    "native_12_same_cell": "pass",
+    "native_12_projectiles_fired": "pass",
+    "native_unopposed_damage": "pass",
+    "vertical_launch_first_attempt": "fail; subsequent native VTOL Move passed (12 of 12)",
+    "ordinary_nuke_activation": "native ActivateNukePower produced intercepted atomic gate; protected witness undamaged; no normal charge/UI flow tested",
+    "full_release": "blocked",
+    "native_test_log": "logs/live-sword-vertical2-test.log"
+  },
+  "roster": {
+    "baseline": 105,
+    "current": 105,
+    "missing": [],
+    "native_constructed": 105,
+    "native_total": 105,
+    "native_log": "logs/live-un-nativeorder-test.log"
+  },
+  "source_hashes": "all four original inputs verified SHA256 on current turn",
+  "latest_live_attempts": {
+    "transportfix": "real game entered; neutral RideTransport did not reproduce duplicate-registration crash before militia marker missing BodyOrientation stopped the scenario; result not accepted",
+    "militiafix": "native marker initialization succeeded; WVec.Length not exposed by Lua; corrected to Location.X/Y",
+    "militiacoord": "native actual marker -> militia identity, neutral ownership and movement; both neutral civilians entered shelter; both factory prerequisite lanes; user UI Grizzly actual production. Script p.Build false, old MCV count includes starting MCV and is not evidence.",
+    "nativeorder": "Actual original-engine 105/105 native actor instantiation; UI Spy Plane-style militia order affected only requested neutral, movement verified; two neutral civilians boarded shelter with original owner; actual Grizzly and MCV produced by same heavy factory and Galaxy by airborne base; ready check passed; paid 16-tank order entered real queue; full drop/reload not yet accepted.",
+    "ai-queue": "Native generator and all 16 tests pass; source queue-cache limitation fixed through native bot request-gated paid order fallback; actual AI run still to validate.",
+    "ai-fast-ui": "PASS two complete real UI purchase/load/drop/reuse cycles: one paid Galaxy 3500, two paid Grizzly batches 17600 each, real cargo load 16/16 each; original force-attack command bar and right-click, 32 actual vehicles delivered, same Galaxy returned and ready both cycles. Only fixture production BuildDuration=50 for 4 actors; all costs and flight rules unchanged. No scripted air drop order. Separate normal-duration run timed out while cargo order still in production; its actual heavy factory and Galaxy production had passed.",
+    "ai-fast-bot": "Native AI paid for Galaxy, paid request-gated Grizzly batch, made stock, loaded 16 and dropped actual cargo. FAIL: aircraft was removed by the original one-shot Lua Paradrop activity (source verified FlyOffMap + RemoveSelf); repaired with CA reusable ParachuteCargoOnCondition and native Move, new actual test running. Test-only build times and initial AI Galaxy delay accelerated; costs and aircraft flight unchanged.",
+    "ai-reusable": "PASS in native UN-v-UN real skirmish: AI purchased Galaxy, request-gated paid Grizzly order, stock, actual load 16, drop cargo, same aircraft landed and ready, UN_BOT_NATIVE_END. Test-only 3 production durations and Galaxy initial AI delay shortened; prices and flight/return rules unchanged. Normal timing and multi-cycle bot verification still outstanding.",
+    "naval": "Latest native Island Wars stable identity run, complete UN_NAVAL_END: battleship 40000->52015, friendly frigate 19000->24715, outside range unchanged, exactly two unique Hammerhead payloads observed airborne moving across cells and removed, not native Air/ICBM targetable per fixture, hostile cruiser damaged, carrier maximum three Hornets. Independent shroud reveal, impact damage isolation, actual interception immunity and complete armament target domains still need native checks.",
+    "stable-identity": "Exact OpenRA Actor.cs confirmed native Lua equals overload and stable ActorID in tostring. Production fixes paid order dedup, bot/player state, militia token and civilian shelter registration/cooldown dictionaries. Fresh original-input build succeeded. Lua dispatch (including distinct wrapper same ActorID), bot-airlift, militia, shelter, support, merged-scheduler checks passed. Native/naval and full independent regressions running.",
+    "strategic-all-gates": "New actual engine fixture authored for 14 gate types and friendly/ordinary control; native Lua syntax pass, not yet executed."
+  },
+  "full_release": "blocked"
+}
