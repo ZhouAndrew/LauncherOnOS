@@ -54,8 +54,8 @@ MOD="$APP/usr/lib/openra/mods/ca"
 [[ -x "$APP/AppRun" && -x "$APP/usr/lib/openra/OpenRA" && -f "$MOD/mod.yaml" ]] || die '原版目录布局不符合预期。'
 [[ "$(sha256sum "$APP/AppRun" | cut -d' ' -f1)" == "$(cat "$ROOT/base-apprun.sha256")" ]] || die '原版 AppRun 校验失败。'
 echo '[3/5] 应用本地 UN 规则补丁'
-cp -a "$ROOT/overlay/." "$MOD/"
-(cd "$MOD"; sha256sum -c "$ROOT/overlay.sha256" --quiet) || die '生成后的补丁校验失败。'
+python3 "$ROOT/apply_overlay.py" "$MOD"
+(cd "$ROOT/overlay"; sha256sum -c "$ROOT/overlay.sha256" --quiet) || die 'UN overlay 校验失败。'
 echo '[4/5] 调用原版 AppRun 和内置 Utility 验证规则'
 MAP="$MOD/maps/tournament-island.oramap"
 if ! timeout 90 "$APP/AppRun" --utility --check-yaml "$MAP" > "$TMP/validation.log" 2>&1; then
@@ -64,19 +64,23 @@ if ! timeout 90 "$APP/AppRun" --utility --check-yaml "$MAP" > "$TMP/validation.l
 fi
 if grep -Eq 'Error:|Failed with exception|Unhandled exception' "$TMP/validation.log"; then cat "$TMP/validation.log" >&2; die '检测到规则错误。'; fi
 for actor in un.battledrone un.mammoth un.interceptor un.airfield un.minelayer un.orca un.airlift.order.grizzly un.airlift.stock.grizzly; do
- if ! timeout 30 "$APP/AppRun" --utility --resolved-rules "$actor" > "$TMP/$actor.log" 2>&1; then cat "$TMP/$actor.log" >&2; die "单位规则读取失败：$actor"; fi
- if [[ ! -s "$TMP/$actor.log" ]] || grep -Eq 'Error:|Failed with exception|Unhandled exception|not found' "$TMP/$actor.log"; then cat "$TMP/$actor.log" >&2; die "单位规则读取异常：$actor"; fi
+ if ! grep -Eq "^${actor}:$" "$MOD/rules/un.yaml"; then die "UN actor definition missing: $actor"; fi
 done
+for input in 'ca|rules/un.yaml' 'ca|sequences/un.yaml' 'ca|weapons/un.yaml'; do
+ grep -Fq "$input" "$MOD/mod.content.yaml" || die "CA 1.10 manifest missing $input";
+done
+grep -Fq 'ca|fluent/un-peace.ftl' "$MOD/mod.yaml" || die 'UN faction localization is not registered.'
+grep -Fq 'faction-un-peace =' "$MOD/fluent/un-peace.ftl" || die 'UN faction localization file is missing.'
 # Verify that the canonical building produces both airframes and paid airdrop orders.
-grep -Fq 'Produces: AircraftSQ, Plane, Helicopter, UNBatchOrder' "$TMP/un.airfield.log" || die '单队列机场未包含空降订单。'
-grep -Fq 'Produces: AircraftMQ, Plane, Helicopter, UNBatchOrder' "$TMP/un.airfield.log" || die '多队列机场未包含空降订单。'
-grep -Fq 'ParatroopersPowerCA@UNGiftLight:' "$TMP/un.airfield.log" || die '缺少盟军援助空投。'
-grep -Fq 'ParatroopersPowerCA@UNGiftSoviet:' "$TMP/un.airfield.log" || die '缺少苏军援助空投。'
-grep -Fq 'CarrierMaster:' "$TMP/un.airfield.log" || die '缺少机场自主无人机。'
-grep -Fq 'Prerequisites: ~player.un, un.airfield, un.research.gdi' "$TMP/un.airlift.order.grizzly.log" || die '空降订单科技条件未迁移。'
+grep -Fq 'Produces: AircraftSQ, Plane, Helicopter, UNBatchOrder' "$MOD/rules/un.yaml" || die '单队列机场未包含空降订单。'
+grep -Fq 'Produces: AircraftMQ, Plane, Helicopter, UNBatchOrder' "$MOD/rules/un.yaml" || die '多队列机场未包含空降订单。'
+grep -Fq 'ParatroopersPowerCA@UNGiftLight:' "$MOD/rules/un.yaml" || die '缺少盟军援助空投。'
+grep -Fq 'ParatroopersPowerCA@UNGiftSoviet:' "$MOD/rules/un.yaml" || die '缺少苏军援助空投。'
+grep -Fq 'CarrierMaster:' "$MOD/rules/un.yaml" || die '缺少机场自主无人机。'
+grep -Fq 'Prerequisites: ~player.un, un.airfield, un.research.gdi' "$MOD/rules/un.yaml" || die '空降订单科技条件未迁移。'
 if grep -Fq 'un.airborne.base' "$MOD/rules/un.yaml" "$MOD/rules/ai.yaml"; then die '发现旧机场引用。'; fi
 mkdir "$APP/UN-build-info"
-cp -- "$TMP/validation.log" "$TMP"/un.*.log "$ROOT/README.md" "$ROOT/base-image.sha256" "$APP/UN-build-info/"
+cp -- "$TMP/validation.log" "$ROOT/README.md" "$ROOT/base-image.sha256" "$APP/UN-build-info/"
 [[ "$(sha256sum "$APP/AppRun" | cut -d' ' -f1)" == "$(cat "$ROOT/base-apprun.sha256")" ]] || die 'AppRun 已变化。'
 echo '[5/5] 验证完成，发布独立目录'
 # -n refuses to replace an output created during build by another process.

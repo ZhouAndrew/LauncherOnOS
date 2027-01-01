@@ -1,0 +1,6 @@
+03ba7dc96957ab62382bd1db661936070bc4ff8f5e355291406ad4136bdddbd3  ./fluent/un-peace.ftl
+39be4d8272a8760c3239f11bf0224ff46a039a41fd03336ead2ab48e62e7ae9b  ./rules/ai.yaml
+91e33b3a12269cc176407f1635c3ad47fe777db3c1d5aed14c1ea170a38393f3  ./rules/un.yaml
+dde28dac49a34fd18d14eb2ec45297f23986b7f1a6e97b4a088f9e4eb99fecad  ./scripts/ca-automation.lua
+466a0d2a750565e2e03453f31873c678651f72199ec8acce441de1227b5ddbce  ./sequences/un.yaml
+7fb2dc5d24da507ba504c14f9b2a02116b63ac9c758c637bfc3c68a50d3d6a20  ./weapons/un.yaml

@@ -1,0 +1,32 @@
+un.oilr:
+	Inherits: oilr
+	icon:
+		Filename: procicon.shp
+un.oilb:
+	Inherits: oilb
+	icon:
+		Filename: procicon.shp
+un.c17:
+	Inherits: c17
+	icon:
+		Filename: orcacaicnh.shp
+un.galaxy:
+	Inherits: galx
+	icon:
+		Filename: orcacaicnh.shp
+un.recon.drone:
+	Inherits: uav
+	icon:
+		Filename: orcacaicnh.shp
+
+un.lighttank:
+	Inherits: ltnk
+	turret:
+		Filename: gdrn.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+	muzzle:
+		Filename: minigun16.shp
+		Length: 6
+		Facings: 16

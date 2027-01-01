@@ -1,0 +1,2030 @@
+[
+  {
+    "actor": "un.fact",
+    "source": "FACT",
+    "prerequisites": null,
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.mcv",
+    "source": "MCV",
+    "prerequisites": [
+      "un.heavyfactory"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.power",
+    "source": "NUK2",
+    "prerequisites": [
+      "un.yard"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.refinery",
+    "source": "PROC",
+    "prerequisites": [
+      "un.yard",
+      "un.power"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.barracks",
+    "source": "PYLE",
+    "prerequisites": [
+      "un.yard",
+      "un.power"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.silo",
+    "source": "SILO",
+    "prerequisites": [
+      "un.yard",
+      "un.refinery"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.airstrip",
+    "source": "WEAP",
+    "prerequisites": [
+      "un.yard",
+      "un.refinery"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "visual_source": "AIRS (model only)"
+  },
+  {
+    "actor": "un.forwardfactory",
+    "source": "WEAP",
+    "prerequisites": [
+      "un.yard",
+      "un.refinery"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.radar",
+    "source": "HQ",
+    "prerequisites": [
+      "un.yard",
+      "un.refinery"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.heavyfactory",
+    "source": "WEAP.TD",
+    "prerequisites": [
+      "un.yard",
+      "un.radar"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.repair",
+    "source": "FIX",
+    "prerequisites": [
+      "un.yard",
+      "un.radar"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.helipad",
+    "source": "HPAD",
+    "prerequisites": [
+      "un.yard",
+      "un.radar"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.airfield",
+    "source": "AFLD.GDI + CV carrier mechanics; UN land-based wing",
+    "prerequisites": [
+      "un.yard",
+      "un.radar"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "drone_count": 3,
+    "carrier_radius": "40c0",
+    "rearm_ticks": 25
+  },
+  {
+    "actor": "un.research.allied",
+    "source": "ATEK",
+    "prerequisites": [
+      "un.yard",
+      "un.radar",
+      "un.heavyfactory"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.research.soviet",
+    "source": "STEK",
+    "prerequisites": [
+      "un.yard",
+      "un.radar",
+      "un.heavyfactory"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.research.gdi",
+    "source": "GTEK",
+    "prerequisites": [
+      "un.yard",
+      "un.radar",
+      "un.heavyfactory"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.research.arc",
+    "source": "GTEK",
+    "prerequisites": [
+      "un.yard",
+      "un.radar",
+      "un.heavyfactory"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.shipyard.allied",
+    "source": "SYRD",
+    "prerequisites": [
+      "un.yard",
+      "un.radar"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.shipyard.soviet",
+    "source": "SPEN",
+    "prerequisites": [
+      "un.yard",
+      "un.radar"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.shipyard.gdi",
+    "source": "SYRD.gdi",
+    "prerequisites": [
+      "un.yard",
+      "un.radar"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.guard",
+    "source": "GTWR",
+    "prerequisites": [
+      "un.yard",
+      "un.barracks"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.wall",
+    "source": "BRIK",
+    "prerequisites": [
+      "un.yard",
+      "un.power"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.aa",
+    "source": "CRAM",
+    "prerequisites": [
+      "un.yard",
+      "un.radar"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.advancedguard",
+    "source": "ATWR",
+    "prerequisites": [
+      "un.yard",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.e1",
+    "source": "E1",
+    "prerequisites": [
+      "un.barracks"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.e2",
+    "source": "E2",
+    "prerequisites": [
+      "un.barracks"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.e3",
+    "source": "E3",
+    "prerequisites": [
+      "un.barracks"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.medi",
+    "source": "MEDI",
+    "prerequisites": [
+      "un.barracks"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.mech",
+    "source": "MECH",
+    "prerequisites": [
+      "un.barracks"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.e6",
+    "source": "E6",
+    "prerequisites": [
+      "un.barracks"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.dog",
+    "source": "DOG",
+    "prerequisites": [
+      "un.barracks"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.spy",
+    "source": "SPY",
+    "prerequisites": [
+      "un.barracks",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.cmsr",
+    "source": "CMSR",
+    "prerequisites": [
+      "un.barracks",
+      "un.research.soviet"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.e7",
+    "source": "E7",
+    "prerequisites": [
+      "un.barracks",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.local.militia",
+    "source": "E1",
+    "prerequisites": null,
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.harvester",
+    "source": "HARV",
+    "prerequisites": [
+      "un.lightfactory",
+      "un.refinery"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.gtnk",
+    "source": "GTNK",
+    "prerequisites": [
+      "un.lightfactory"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.apc",
+    "source": "APC",
+    "prerequisites": [
+      "un.lightfactory"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.guardian",
+    "source": "GDRN",
+    "prerequisites": [
+      "un.lightfactory"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.guardian.tow",
+    "source": "GDRN.TOW",
+    "prerequisites": [
+      "un.lightfactory",
+      "un.research.arc"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.btr",
+    "source": "BTR",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.soviet"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.katyusha",
+    "source": "KATY",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.soviet"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.v2",
+    "source": "V2RL",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.soviet"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.mirage",
+    "source": "RTNK",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.allied"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.hovermlrs",
+    "source": "HSAM.Hammerhead",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.gdi"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.battledrone",
+    "source": "MTNK.Drone",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.arc",
+      "un.research.gdi"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.mammoth",
+    "source": "4TNK",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.soviet",
+      "un.research.gdi"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.chronotank",
+    "source": "CTNK",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.allied"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.mobile.radar",
+    "source": "MGG",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.allied",
+      "un.research.gdi"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.minidrone",
+    "source": "MDRN",
+    "prerequisites": [
+      "un.lightfactory",
+      "un.research.arc"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.xo",
+    "source": "XO",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.gdi"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.ifv.medical",
+    "source": "IFV",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.allied"
+    ],
+    "mini_drone": true,
+    "added_cost": 425
+  },
+  {
+    "actor": "un.ifv.repair",
+    "source": "IFV",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.allied"
+    ],
+    "mini_drone": true,
+    "added_cost": 625
+  },
+  {
+    "actor": "un.nanite.support",
+    "source": "MEMP",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.gdi"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.nanite.generator",
+    "source": "GAP",
+    "prerequisites": [
+      "un.yard",
+      "un.research.allied",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.communication",
+    "source": "MISS",
+    "prerequisites": [
+      "un.yard",
+      "un.radar",
+      "un.heavyfactory"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.einstein",
+    "source": "EINSTEIN",
+    "prerequisites": [
+      "un.barracks",
+      "un.radar",
+      "!un.einstein.trained",
+      "~techlevel.medium"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.funding",
+    "source": "UPGC",
+    "prerequisites": [
+      "un.yard",
+      "un.heavyfactory",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.bombard1",
+    "source": "bombard.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.bombard2",
+    "source": "bombard2.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium",
+      "un.upgrade.bombard1"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.bombard3",
+    "source": "bombard3.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium",
+      "un.upgrade.bombard2"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.hold1",
+    "source": "hold.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.hold2",
+    "source": "hold2.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium",
+      "un.upgrade.hold1"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.hold3",
+    "source": "hold3.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium",
+      "un.upgrade.hold2"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.seek1",
+    "source": "seek.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.seek2",
+    "source": "seek2.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium",
+      "un.upgrade.seek1"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.upgrade.seek3",
+    "source": "seek3.strat",
+    "prerequisites": [
+      "un.research.advance",
+      "un.radar",
+      "~techlevel.medium",
+      "un.upgrade.seek2"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.oil.refinery",
+    "source": "OILR",
+    "prerequisites": [
+      "un.yard",
+      "un.communication"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.oil.derrick",
+    "source": "OILB",
+    "prerequisites": [
+      "un.yard",
+      "un.communication"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.forward.command",
+    "source": "FCOM",
+    "prerequisites": [
+      "un.yard",
+      "un.communication"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.hospital",
+    "source": "HOSP",
+    "prerequisites": [
+      "un.yard",
+      "un.communication"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.machine.shop",
+    "source": "MACS",
+    "prerequisites": [
+      "un.yard",
+      "un.communication"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.vulkan",
+    "source": "VULC",
+    "prerequisites": [
+      "un.heavyfactory",
+      "un.research.gdi"
+    ],
+    "mini_drone": true,
+    "added_cost": 225
+  },
+  {
+    "actor": "un.airborne.base",
+    "source": "AFLD.GDI",
+    "prerequisites": [
+      "un.yard",
+      "un.radar",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.c17",
+    "source": "C17",
+    "prerequisites": [
+      "un.airborne.base",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.galaxy",
+    "source": "GALX",
+    "prerequisites": [
+      "un.airborne.base",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.seal",
+    "source": "SEAL",
+    "prerequisites": [
+      "un.barracks",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.aid.lighttank",
+    "source": "LTNK",
+    "prerequisites": null,
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.aid.overlord",
+    "source": "OVLD",
+    "prerequisites": null,
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.landingcraft",
+    "source": "LST",
+    "prerequisites": [
+      "un.shipyard.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.yak",
+    "source": "YAK",
+    "prerequisites": [
+      "un.airfield",
+      "un.research.soviet"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.interceptor",
+    "source": "YF23",
+    "prerequisites": [
+      "un.airfield",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 800
+  },
+  {
+    "actor": "un.awacs",
+    "source": "A10",
+    "prerequisites": [
+      "un.airfield",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 500
+  },
+  {
+    "actor": "un.aurora",
+    "source": "AURO",
+    "prerequisites": [
+      "un.airfield",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 1200
+  },
+  {
+    "actor": "un.recon.drone",
+    "source": "UAV",
+    "prerequisites": [
+      "un.airfield",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.battleship",
+    "source": "CA",
+    "prerequisites": [
+      "un.shipyard.allied",
+      "un.research.allied",
+      "un.research.soviet",
+      "un.research.gdi"
+    ],
+    "mini_drone": true,
+    "added_cost": 4725
+  },
+  {
+    "actor": "un.frigate",
+    "source": "DD2",
+    "prerequisites": [
+      "un.shipyard.gdi",
+      "un.research.gdi",
+      "un.research.soviet"
+    ],
+    "mini_drone": true,
+    "added_cost": 2425
+  },
+  {
+    "actor": "un.carrier",
+    "source": "CV",
+    "prerequisites": [
+      "un.shipyard.gdi",
+      "un.research.gdi",
+      "un.research.soviet"
+    ],
+    "mini_drone": true,
+    "added_cost": 3725
+  },
+  {
+    "actor": "un.hornet",
+    "source": "HORN",
+    "prerequisites": null,
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.shelter",
+    "source": "MSLO",
+    "prerequisites": [
+      "un.yard",
+      "un.research.soviet"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.shortsword",
+    "source": "PATR",
+    "prerequisites": [
+      "un.yard",
+      "un.research.gdi"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.vulkan.engineer",
+    "source": "VULC; UN homogeneous combat or support passengers",
+    "prerequisites": null,
+    "mini_drone": true,
+    "added_cost": 2225,
+    "payload": [
+      "un.e6",
+      "un.e6",
+      "un.e6",
+      "un.e6",
+      "un.e6"
+    ],
+    "total_cost": 3025
+  },
+  {
+    "actor": "un.vulkan.rocket",
+    "source": "VULC",
+    "prerequisites": [
+      "~player.un",
+      "un.heavyfactory",
+      "un.research.gdi",
+      "un.airborne.base",
+      "~techlevel.medium"
+    ],
+    "mini_drone": true,
+    "added_cost": 1725,
+    "payload": [
+      "un.e3",
+      "un.e3",
+      "un.e3",
+      "un.e3",
+      "un.e3"
+    ],
+    "total_cost": 2525
+  },
+  {
+    "actor": "un.vulkan.mixed",
+    "source": "VULC; UN homogeneous combat or support passengers",
+    "prerequisites": null,
+    "mini_drone": true,
+    "added_cost": 1125,
+    "payload": [
+      "un.e1",
+      "un.e1",
+      "un.e1",
+      "un.e3",
+      "un.e3"
+    ],
+    "total_cost": 1925
+  },
+  {
+    "actor": "un.vulkan.platoon",
+    "source": "VULC; UN homogeneous combat or support passengers",
+    "prerequisites": null,
+    "mini_drone": true,
+    "added_cost": 1185,
+    "payload": [
+      "un.e1",
+      "un.e1",
+      "un.e3",
+      "un.e3",
+      "un.e2"
+    ],
+    "total_cost": 1985
+  },
+  {
+    "actor": "un.vulkan.elite",
+    "source": "VULC",
+    "prerequisites": [
+      "~player.un",
+      "un.heavyfactory",
+      "un.research.gdi",
+      "un.airborne.base",
+      "~techlevel.medium",
+      "un.research.allied",
+      "~techlevel.high"
+    ],
+    "mini_drone": true,
+    "added_cost": 5225,
+    "payload": [
+      "un.seal",
+      "un.seal",
+      "un.seal",
+      "un.seal",
+      "un.seal"
+    ],
+    "total_cost": 6025
+  },
+  {
+    "actor": "un.airlift.order.grizzly",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.lightfactory",
+      "~techlevel.low",
+      "~!un.integration.two",
+      "~!un.integration.one",
+      "un.heavyfactory",
+      "~techlevel.high",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk"
+    ],
+    "total_cost": 31600,
+    "stock": "un.airlift.stock.grizzly",
+    "aircraft_count": 4,
+    "aircraft_deposit": 3500,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.battle",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "un.research.arc",
+      "~techlevel.high",
+      "~!un.integration.two",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone"
+    ],
+    "total_cost": 27200,
+    "stock": "un.airlift.stock.battle",
+    "aircraft_count": 4,
+    "aircraft_deposit": 3500,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.chrono",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "un.research.allied",
+      "~techlevel.high",
+      "~!un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank"
+    ],
+    "total_cost": 41600,
+    "stock": "un.airlift.stock.chrono",
+    "aircraft_count": 4,
+    "aircraft_deposit": 3500,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.support",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two",
+      "~techlevel.high"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.nanite.support"
+    ],
+    "total_cost": 3375,
+    "stock": "un.airlift.stock.support",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.engineer",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "un.research.allied",
+      "~techlevel.high",
+      "~!un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan.engineer"
+    ],
+    "total_cost": 5025,
+    "stock": "un.airlift.stock.engineer",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.rocket",
+    "source": "GTNK.squad",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan.rocket"
+    ],
+    "total_cost": 4525,
+    "stock": "un.airlift.stock.rocket",
+    "dispatch": "un.airlift.dispatch.rocket"
+  },
+  {
+    "actor": "un.airlift.order.mixed",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan.mixed"
+    ],
+    "total_cost": 3925,
+    "stock": "un.airlift.stock.mixed",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.platoon",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan.platoon"
+    ],
+    "total_cost": 3985,
+    "stock": "un.airlift.stock.platoon",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.elite",
+    "source": "GTNK.squad",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "un.research.allied",
+      "~techlevel.high"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan.elite"
+    ],
+    "total_cost": 8025,
+    "stock": "un.airlift.stock.elite",
+    "dispatch": "un.airlift.dispatch.elite"
+  },
+  {
+    "actor": "un.c17.discounted",
+    "source": "un.c17",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.galaxy.discounted",
+    "source": "un.galaxy",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.airlift.order.grizzly.stage1",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.lightfactory",
+      "~techlevel.low",
+      "~!un.integration.two",
+      "~un.integration.one",
+      "un.heavyfactory",
+      "~techlevel.high",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk"
+    ],
+    "total_cost": 29840,
+    "aircraft_count": 4,
+    "aircraft_deposit": 3500,
+    "stock": "un.airlift.stock.grizzly.stage1"
+  },
+  {
+    "actor": "un.airlift.order.grizzly.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.lightfactory",
+      "~techlevel.low",
+      "~un.integration.two",
+      "un.heavyfactory",
+      "~techlevel.high",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk",
+      "un.gtnk"
+    ],
+    "total_cost": 26856,
+    "aircraft_count": 4,
+    "aircraft_deposit": 3150,
+    "stock": "un.airlift.stock.grizzly.discounted"
+  },
+  {
+    "actor": "un.airlift.order.battle.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "un.research.arc",
+      "~techlevel.high",
+      "~un.integration.two",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone",
+      "un.battledrone"
+    ],
+    "total_cost": 24472,
+    "aircraft_count": 4,
+    "aircraft_deposit": 3150,
+    "stock": "un.airlift.stock.battle.discounted"
+  },
+  {
+    "actor": "un.airlift.order.chrono.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "un.research.allied",
+      "~techlevel.high",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank",
+      "un.chronotank"
+    ],
+    "total_cost": 37432,
+    "aircraft_count": 4,
+    "aircraft_deposit": 3150,
+    "stock": "un.airlift.stock.chrono.discounted"
+  },
+  {
+    "actor": "un.airlift.order.support.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two",
+      "~techlevel.high"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.nanite.support"
+    ],
+    "total_cost": 3037,
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800,
+    "stock": "un.airlift.stock.support.discounted"
+  },
+  {
+    "actor": "un.airlift.order.engineer.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "un.research.allied",
+      "~techlevel.high",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.vulkan.engineer"
+    ],
+    "total_cost": 4522,
+    "stock": "un.airlift.stock.engineer.discounted",
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800
+  },
+  {
+    "actor": "un.airlift.order.rocket.discounted",
+    "source": "GTNK.squad",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.vulkan.rocket"
+    ],
+    "total_cost": 4072
+  },
+  {
+    "actor": "un.airlift.order.mixed.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.vulkan.mixed"
+    ],
+    "total_cost": 3532,
+    "stock": "un.airlift.stock.mixed.discounted",
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800
+  },
+  {
+    "actor": "un.airlift.order.platoon.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.vulkan.platoon"
+    ],
+    "total_cost": 3586,
+    "stock": "un.airlift.stock.platoon.discounted",
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800
+  },
+  {
+    "actor": "un.airlift.order.elite.discounted",
+    "source": "GTNK.squad",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "un.research.allied",
+      "~techlevel.high",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "internal_price_variant": true,
+    "payload": [
+      "un.vulkan.elite"
+    ],
+    "total_cost": 7222
+  },
+  {
+    "actor": "un.airlift.order.mcv",
+    "source": "GTNK.squad",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.mcv"
+    ],
+    "total_cost": 5225,
+    "stock": "un.airlift.stock.mcv",
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.mcv.discounted",
+    "source": "GTNK.squad",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.mcv"
+    ],
+    "total_cost": 4702,
+    "stock": "un.airlift.stock.mcv.discounted",
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.missile.battery",
+    "source": "UPGC artwork; independent defensive building",
+    "prerequisites": [
+      "un.yard",
+      "un.research.gdi",
+      "un.upgrade.bombard3"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.power.singularity",
+    "source": "TPWR artwork; APWR building; NPWR power/HP; native Scrin RiftInit",
+    "prerequisites": [
+      "un.communication",
+      "un.research.arc.facility"
+    ],
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.airfield.hornet",
+    "source": "HORN / un.hornet; independent airfield wing with AA/AG/ASW",
+    "prerequisites": null,
+    "mini_drone": false,
+    "added_cost": 0
+  },
+  {
+    "actor": "un.lighttank",
+    "source": "LTNK amphibious chassis + GDRN turret and GuardianDroneGun; UN integration",
+    "prerequisites": [
+      "~player.un",
+      "un.lightfactory",
+      "~techlevel.low"
+    ],
+    "mini_drone": true,
+    "added_cost": 225,
+    "total_cost": 925
+  },
+  {
+    "actor": "un.vulkan.medic",
+    "source": "VULC; UN homogeneous combat or support passengers",
+    "prerequisites": null,
+    "mini_drone": true,
+    "added_cost": 1225,
+    "payload": [
+      "un.medi",
+      "un.medi",
+      "un.medi",
+      "un.medi",
+      "un.medi"
+    ],
+    "total_cost": 2025
+  },
+  {
+    "actor": "un.airlift.order.lighttank",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.lightfactory",
+      "~techlevel.low",
+      "~!un.integration.two",
+      "~!un.integration.one",
+      "un.heavyfactory",
+      "~techlevel.high",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank"
+    ],
+    "total_cost": 28800,
+    "stock": "un.airlift.stock.lighttank",
+    "aircraft_count": 4,
+    "aircraft_deposit": 3500,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.lighttank.stage1",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.lightfactory",
+      "~techlevel.low",
+      "~!un.integration.two",
+      "~un.integration.one",
+      "un.heavyfactory",
+      "~techlevel.high",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank"
+    ],
+    "total_cost": 27312,
+    "stock": "un.airlift.stock.lighttank.stage1",
+    "aircraft_count": 4,
+    "aircraft_deposit": 3500,
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.airlift.order.lighttank.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.lightfactory",
+      "~techlevel.low",
+      "~un.integration.two",
+      "un.heavyfactory",
+      "~techlevel.high",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank",
+      "un.lighttank"
+    ],
+    "total_cost": 24584,
+    "stock": "un.airlift.stock.lighttank.discounted",
+    "aircraft_count": 4,
+    "aircraft_deposit": 3150,
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.airlift.order.medic",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan.medic"
+    ],
+    "total_cost": 4025,
+    "stock": "un.airlift.stock.medic",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.medic.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan.medic"
+    ],
+    "total_cost": 3622,
+    "stock": "un.airlift.stock.medic.discounted",
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800,
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.airlift.order.radar",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two",
+      "un.research.allied",
+      "~techlevel.high"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.mobile.radar"
+    ],
+    "total_cost": 3225,
+    "stock": "un.airlift.stock.radar",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.radar.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two",
+      "un.research.allied",
+      "~techlevel.high"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.mobile.radar"
+    ],
+    "total_cost": 2902,
+    "stock": "un.airlift.stock.radar.discounted",
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800,
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.airlift.order.medicalifv",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.ifv.medical"
+    ],
+    "total_cost": 3175,
+    "stock": "un.airlift.stock.medicalifv",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.medicalifv.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.ifv.medical"
+    ],
+    "total_cost": 2857,
+    "stock": "un.airlift.stock.medicalifv.discounted",
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800,
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.airlift.order.repairifv",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.ifv.repair"
+    ],
+    "total_cost": 3375,
+    "stock": "un.airlift.stock.repairifv",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.repairifv.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two",
+      "un.research.allied"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.ifv.repair"
+    ],
+    "total_cost": 3037,
+    "stock": "un.airlift.stock.repairifv.discounted",
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800,
+    "internal_price_variant": true
+  },
+  {
+    "actor": "un.airlift.order.vulkan",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~!un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan"
+    ],
+    "total_cost": 3025,
+    "stock": "un.airlift.stock.vulkan",
+    "aircraft_count": 1,
+    "aircraft_deposit": 2000,
+    "internal_price_variant": false
+  },
+  {
+    "actor": "un.airlift.order.vulkan.discounted",
+    "source": "GTNK.squad; UN separately purchased drop",
+    "prerequisites": [
+      "~player.un",
+      "un.airborne.base",
+      "un.research.gdi",
+      "~techlevel.medium",
+      "un.heavyfactory",
+      "~un.integration.two"
+    ],
+    "mini_drone": false,
+    "added_cost": 0,
+    "payload": [
+      "un.vulkan"
+    ],
+    "total_cost": 2722,
+    "stock": "un.airlift.stock.vulkan.discounted",
+    "aircraft_count": 1,
+    "aircraft_deposit": 1800,
+    "internal_price_variant": true
+  }
+]
