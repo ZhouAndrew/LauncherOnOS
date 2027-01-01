@@ -14,10 +14,10 @@ No UI/CLI/data/compatibility/demo/assembly long-lived branch is used. The earlie
 
 | Module | Owner | Scope | Status | Dependencies |
 |---|---|---|---|---|
-| Data core, SQLite, sync, conflict | dot | existing storage/sync/compat code | ongoing; 85 tests, 83 pass, 0 fail, 2 skip | Native/SQLite/Radicale/peer replaceable |
+| All Task Planner modules and final integration | dot | data core, SQLite, sync, conflict, UI, CLI, platform adapters, build and archives | dot is fully responsible; ongoing; 85 tests, 83 pass, 0 fail, 2 skip | Native/SQLite/Radicale/peer replaceable |
 | UI/HTML/CLI compatibility | dot | existing contract/text/conflicts plus source-tree Demo A | ongoing | shared business contract |
 | Component assembly | dot | source-tree `src/demos/assembly/demo-b` prototype | prototype running | manifests, safety gate, platform capabilities |
-| Thunderbird/Radicale/Windows real tests | local Codex, currently paused for parallel development | real environment and final joint acceptance | pending | XPI and real hosts |
+| Codex | optional user-invoked tool | temporary miscellaneous work, focused sprints or special investigations | not a prerequisite; no work waits for Codex | dot checks and integrates any returned work |
 
 ## Demo artifacts
 
@@ -40,4 +40,4 @@ Demo A uses the existing command vocabulary and state model. Demo B adds a decla
 
 ## Next step
 
-Continue integrating the resolver into the formal source after interface review, with small commits and remote-state checks. Preserve confirmation, history protection, write locks and explicit conflict choice in every fallback.
+Continue integrating the resolver into the formal source after interface review, with small commits and remote-state checks. Dot remains responsible for testing, fixes, build, documentation, archives and final delivery. Preserve confirmation, history protection, write locks and explicit conflict choice in every fallback.
