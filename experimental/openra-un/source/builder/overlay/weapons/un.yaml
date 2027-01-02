@@ -79,6 +79,10 @@ UN.Aurora.InstantMine:
 		ValidTargets: Ground, Water, Underwater, Structure
 		InvalidTargets: Mine
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath, TankBuster
+	Warhead@UNReveal: RevealShroud
+		Radius: 12c0
+		Duration: 750
+		ValidTargets: Ground, Water, Ship, Structure, Trees
 	Warhead@2Eff: CreateEffect
 		Explosions: large_explosion
 		ImpactSounds: mineblo1.aud
@@ -97,6 +101,10 @@ UN.Aurora.PrecisionImpact:
 		ValidTargets: Ground, Water, Structure, Ship, UNAuroraPrecision
 		InvalidTargets: Mine, Underwater, Submarine
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath, TankBuster
+	Warhead@UNReveal: RevealShroud
+		Radius: 12c0
+		Duration: 750
+		ValidTargets: Ground, Water, Ship, Structure, Trees
 	Warhead@2Eff: CreateEffect
 		Explosions: large_explosion
 		ImpactSounds: mineblo1.aud
@@ -114,8 +122,8 @@ UN.Aurora.ScatterPayload:
 		ValidTargets: Ground, Water, Air, Structure, Ship
 
 UN.Aurora.Accurate:
-	Range: 14c0
-	MinRange: 4c0
+	Range: 32c0
+	MinRange: 8c0
 	ReloadDelay: 120
 	Burst: 1
 	BurstDelays: 3
@@ -124,8 +132,8 @@ UN.Aurora.Accurate:
 	Projectile: InstantHit
 
 UN.Aurora.Scattered:
-	Range: 14c0
-	MinRange: 4c0
+	Range: 32c0
+	MinRange: 8c0
 	ReloadDelay: 120
 	Burst: 3
 	BurstDelays: 3
@@ -466,6 +474,10 @@ UN.V2.Guided:
 		MinimumLaunchAngle: 62
 		MaximumLaunchAngle: 62
 		AllowSnapping: true
+	Warhead@UNReveal: RevealShroud
+		Radius: 12c0
+		Duration: 750
+		ValidTargets: Ground, Water, Structure, Ship, Trees
 
 UN.Aurora.TightPayload:
 	Projectile: InstantHit
