@@ -18,7 +18,7 @@ Only special prop tags `ShowBarrel` and `ShowRocketTarget` are eligible for the 
 
 ## Change text and pixel style
 
-At the top of `fireworks.lua` change `SHOW_TEXT` and optionally `TEXT_PIXEL_STYLE` from "flare" to "unit" (a harmless static V2-shaped actor). Unknown glyphs show a question-box fallback.
+At the top of `fireworks.lua` change `SHOW_TEXT` and optionally set `TEXT_PIXEL_STYLE` to `flare` for particle-style text. The default is `unit`, a harmless static V2-shaped actor, so the text bitmap is formed by units by default. Unknown glyphs show a question-box fallback.
 
 ## Script-installed glyph library
 
