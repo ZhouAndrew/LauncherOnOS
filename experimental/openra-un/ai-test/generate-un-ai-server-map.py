@@ -19,6 +19,12 @@ with tempfile.TemporaryDirectory() as td:
             end = len(text)
         block = text[start:end]
         block = block.replace("\t\tFaction: Random", "\t\tBot: normal\n\t\tFaction: un")
+        enemies = ", ".join(other for other in ("Multi0", "Multi1", "Multi2", "Multi3") if other != slot) + ", Creeps"
+        if "\n\t\tEnemies:" in block:
+            import re
+            block = re.sub(r"\n\t\tEnemies:.*", "\n\t\tEnemies: " + enemies, block)
+        else:
+            block += "\n\t\tEnemies: " + enemies
         text = text[:start] + block + text[end:]
     p.write_text(text)
     out.parent.mkdir(parents=True, exist_ok=True)
