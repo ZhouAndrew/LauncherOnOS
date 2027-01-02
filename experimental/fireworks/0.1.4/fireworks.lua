@@ -1,7 +1,7 @@
 -- New Year Fireworks Showcase 0.1.4, continued from Dot's 0.1.3.
 -- Non-combat event map: only two one-HP map-local prop targets take damage.
 local SHOW_TEXT = "新年快乐！"
-local TEXT_PIXEL_STYLE = "flare" -- "unit" = harmless static V2-shaped pixels
+local TEXT_PIXEL_STYLE = "unit" -- units are the default bitmap pixels; "flare" remains an optional particle style
 local Neutral
 local textPixels, pendingProps = {}, {}
 local bounds = {left=1,right=124,top=1,bottom=160}
