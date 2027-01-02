@@ -1,0 +1,26 @@
+UN 1.10 AI self-play runtime evidence (2027-01-02)
+Base AppImage SHA256: 6f1bf42950d07cb210bf31a90374abf18388db010968cc4965a67a35bc933ea3
+Runtime: Linux x86_64, ca-engine/1.09, .NET CLR 6.0.36, Xorg dummy + llvmpipe OpenGL 4.5, SDL dummy audio.
+
+Dedicated Server smoke (30s):
+server_start=PASS
+server_alive=PASS
+udp_listener=PASS
+server_exit=124 (intentional timeout)
+server.log: Starting dedicated server for mod: ca
+
+Client all-bot simulation (~150s):
+client log: Game started.
+server log: Initial mod: ca
+server log: Initial map: f1eb443595bb1fed74a0da4941b62dd36cc4d44f
+server log: Client 0: Accepted connection from 127.0.0.1
+server log: Commander has joined the game
+server log: Player is Ready
+perf log: UN-AI-AllBots.oramap
+perf log: PathFinder.WorldLoaded
+perf log: SpawnStartingUnits.WorldLoaded
+perf log: HarvesterBotModuleCA.WorldLoaded (four instances)
+errors: no Exception/Fatal/Missing Type/File not found/Junk value
+replay: generated, but timeout termination means replay metadata was not accepted as complete.
+
+Boundary: proves real bot game start and no-crash runtime; does not prove observed attacks, victory, complete replay, or 30-60 minute stability.
