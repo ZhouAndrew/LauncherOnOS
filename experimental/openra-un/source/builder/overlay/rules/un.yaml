@@ -2569,9 +2569,9 @@ un.lightfactory.base:
 	ValidFactions:
 		Factions: un
 	Production@SQVEH:
-		Produces: VehicleSQ, ParadropVehicle, UNLight
+		Produces: VehicleSQ, ParadropVehicle, UNLight, UNHeavy
 	Production@MQVEH:
-		Produces: VehicleMQ, ParadropVehicle, UNLight
+		Produces: VehicleMQ, ParadropVehicle, UNLight, UNHeavy
 
 un.airstrip:
 	Inherits: un.lightfactory.base
@@ -2581,11 +2581,11 @@ un.airstrip:
 		Factions: un
 	-TracksCapturedFaction:
 	Buildable:
-		Prerequisites: ~player.un, ~!un.heavyfactory, un.yard, un.refinery, ~techlevel.low
+		Prerequisites: ~player.un, un.yard, un.refinery, ~techlevel.low
 		BuildLimit: 1
-		Description: UN ground vehicle factory. Nod Airstrip artwork only; no aircraft delivery or Nod technology.\nSource: Nod Airstrip artwork only; UN ground factory. UN-specific technology, equipment and production restrictions apply.
+		Description: UN T1 unified vehicle factory. The historical light/heavy factory variants are merged into this single civilian-derived T1 building.\nSource: Nod Airstrip artwork retained as the single UN T1 vehicle factory.
 	Tooltip:
-		Name: UN Light Vehicle Factory
+		Name: UN T1 Unified Vehicle Factory
 	-ProvidesPrerequisite@allowsmcv:
 	-ProvidesPrerequisite@any:
 	-ProvidesPrerequisite@human:
@@ -2614,6 +2614,10 @@ un.airstrip:
 		ExitCell: 3,2
 	ProvidesPrerequisite@UNLight:
 		Prerequisite: un.lightfactory
+	ProvidesPrerequisite@UNHeavy:
+		Prerequisite: un.heavyfactory
+	ProvidesPrerequisite@UNForwardLegacy:
+		Prerequisite: un.forwardfactory
 	ProvidesPrerequisite@UNSelf:
 		Prerequisite: un.airstrip
 	GrantConditionOnPrerequisite@UNPDS:
@@ -2673,8 +2677,8 @@ un.forwardfactory:
 		Factions: un
 	-TracksCapturedFaction:
 	Buildable:
-		Prerequisites: ~player.un, ~!un.heavyfactory, un.yard, un.refinery, ~techlevel.low
-		Description: Produces vehicles.\nSource: WEAP platform. UN-specific technology, equipment and production restrictions apply.
+		Prerequisites: ~never
+		Description: Legacy compatibility alias. Production is merged into the single UN T1 Airstrip vehicle factory.
 	Tooltip:
 		Name: UN Forward Factory
 	-ProvidesPrerequisite@allowsmcv:
@@ -2825,8 +2829,8 @@ un.heavyfactory:
 		Factions: un
 	-TracksCapturedFaction:
 	Buildable:
-		Prerequisites: ~player.un, un.yard, un.radar, ~techlevel.low
-		Description: Produces vehicles.\nSource: WEAP.TD platform. UN-specific technology, equipment and production restrictions apply.
+		Prerequisites: ~never
+		Description: Legacy compatibility alias. Production is merged into the single UN T1 Airstrip vehicle factory.
 	Tooltip:
 		Name: UN Heavy Weapons Factory
 	-ProvidesPrerequisite@allowsmcv:
