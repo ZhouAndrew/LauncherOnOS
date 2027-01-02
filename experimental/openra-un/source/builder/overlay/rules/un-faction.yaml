@@ -1,0 +1,10 @@
+# Explicit runtime faction registration kept separate from the large UN actor overlay.
+# It is loaded after the CA base world and the UN rules so the lobby cannot lose it
+# to a later World merge.
+World:
+	Faction@UN:
+		Name: faction-un-peace.name
+		InternalName: un
+		Selectable: True
+		Side: Earth
+		Description: faction-un-peace.description
