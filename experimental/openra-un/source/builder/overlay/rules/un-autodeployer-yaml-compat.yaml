@@ -1,0 +1,31 @@
+# CA 1.10 YAML-only compatibility for the historical UN nanite support bot.
+# The old AutoDeployerInfo C# trait is not used here. IssueOrderToBot is
+# available in the official CA 1.10 rules and preserves the bot triggers.
+un.nanite.support:
+	Inherits: MEMP
+	RenderSprites:
+		Image: memp
+	Buildable:
+		Prerequisites: ~player.un, un.heavyfactory, un.research.gdi, ~techlevel.high
+		BuildAtProductionType: UNHeavy
+	Tooltip:
+		Name: UN Nanite Support Vehicle
+	AttachOnCreation:
+		Actor: mdrn.attached
+	GrantConditionOnBotOwner@UNSupportBot:
+		Condition: un-support-bot
+		Bots: brutal, vhard, hard, normal, easy, naval
+	IssueOrderToBot@UNSupportPeriodic:
+		RequiresCondition: un-support-bot && radarenabled && !empdisable && !being-warped
+		OrderName: GrantConditionOnDeploy
+		OrderChance: 100
+		OrderTrigger: Periodically
+		OrderInterval: 825
+	IssueOrderToBot@UNSupportDamage:
+		RequiresCondition: un-support-bot && radarenabled && !empdisable && !being-warped
+		OrderName: GrantConditionOnDeploy
+		OrderChance: 100
+		OrderTrigger: Damage
+		OrderInterval: 825
+	TooltipExtras:
+		Attributes: YAML-only CA 1.10 bot deployment compatibility; uses the native GrantConditionOnDeploy order.
