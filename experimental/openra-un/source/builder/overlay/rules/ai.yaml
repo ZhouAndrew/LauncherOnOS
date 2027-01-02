@@ -1017,7 +1017,7 @@ Player:
 	CaptureManagerBotModule:
 		RequiresCondition: enable-brutal-ai || enable-vhard-ai || enable-hard-ai || enable-normal-ai || enable-easy-ai
 		CapturingActorTypes: e6,n6,s6, un.e6
-		CapturableActorTypes: fact,afac,sfac,barr,tent,hand,pyle,port,weap,airs,weap.td,wsph,atek,stek,gtek,tmpl,scrt,dome,hq,hq.upg,nerv,mslo,mslo.nod,weat,eye,rfgn,iron,pdox,sgen,mani,oilb,oilb.husk,bio,bio.husk,miss,miss.husk,hosp,hosp.husk,fcom,fcom.husk,oilr,oilr.husk,macs,macs.husk, un.fact, un.barracks, un.airstrip, un.forwardfactory, un.heavyfactory, un.research.allied, un.research.soviet, un.research.gdi, un.research.arc, un.radar
+		CapturableActorTypes: fact,afac,sfac,barr,tent,hand,pyle,port,weap,airs,weap.td,wsph,atek,stek,gtek,tmpl,scrt,dome,hq,hq.upg,nerv,mslo,mslo.nod,weat,eye,rfgn,iron,pdox,sgen,mani,oilb,oilb.husk,bio,bio.husk,miss,miss.husk,hosp,hosp.husk,fcom,fcom.husk,oilr,oilr.husk,macs,macs.husk, un.fact, un.barracks, un.airstrip, un.research.allied, un.research.soviet, un.research.gdi, un.research.arc, un.radar
 		CheckCaptureTargetsForVisibility: false
 		MaximumCaptureTargetOptions: 15
 	InfiltrationManagerBotModule:
@@ -1066,8 +1066,8 @@ Player:
 		RefineryTypes: proc,proc.td,proc.scrin, un.refinery
 		PowerTypes: powr,apwr,nuke,nuk2,tpwr,reac,rea2, un.power
 		BarracksTypes: barr,tent,hand,pyle,port, un.barracks
-		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip, un.forwardfactory, un.heavyfactory
-		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.forwardfactory, un.heavyfactory, un.airfield, un.helipad
+		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip
+		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.airfield, un.helipad
 		NavalProductionTypes: spen,syrd,spen.nod,syrd.gdi, un.shipyard.soviet, un.shipyard.allied, un.shipyard.gdi
 		SiloTypes: silo,silo.td,silo.scrin, un.silo
 		AntiAirTypes: sam, nsam, agun, cram, shar, un.aa
@@ -1080,7 +1080,6 @@ Player:
 			proc.scrin: 2250
 			weap: 2250
 			un.airstrip: 2250
-			un.forwardfactory: 2250
 			weap.td: 2250
 			un.heavyfactory: 2250
 			airs: 2250
@@ -1147,7 +1146,6 @@ Player:
 			hq.upg: 1
 			nerv: 1
 			weap: 4
-			un.forwardfactory: 4
 			weap.td: 4
 			un.heavyfactory: 4
 			airs: 4
@@ -1201,7 +1199,6 @@ Player:
 			kenn: 1
 			weap: 10
 			un.airstrip: 10
-			un.forwardfactory: 10
 			weap.td: 10
 			un.heavyfactory: 10
 			airs: 10
@@ -1407,8 +1404,8 @@ Player:
 		RefineryTypes: proc,proc.td,proc.scrin, un.refinery
 		PowerTypes: powr,apwr,nuke,nuk2,tpwr,reac,rea2, un.power
 		BarracksTypes: barr,tent,hand,pyle,port, un.barracks
-		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip, un.forwardfactory, un.heavyfactory
-		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.forwardfactory, un.heavyfactory, un.airfield, un.helipad
+		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip
+		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.airfield, un.helipad
 		NavalProductionTypes: spen,syrd,spen.nod,syrd.gdi, un.shipyard.soviet, un.shipyard.allied, un.shipyard.gdi
 		SiloTypes: silo,silo.td,silo.scrin, un.silo
 		AntiAirTypes: sam, nsam, agun, cram, shar, un.aa
@@ -1421,7 +1418,6 @@ Player:
 			proc.scrin: 2250
 			weap: 2250
 			un.airstrip: 2250
-			un.forwardfactory: 2250
 			weap.td: 2250
 			un.heavyfactory: 2250
 			airs: 2250
@@ -1488,7 +1484,6 @@ Player:
 			hq.upg: 1
 			nerv: 1
 			weap: 4
-			un.forwardfactory: 4
 			weap.td: 4
 			un.heavyfactory: 4
 			airs: 4
@@ -1542,7 +1537,6 @@ Player:
 			kenn: 1
 			weap: 10
 			un.airstrip: 10
-			un.forwardfactory: 10
 			weap.td: 10
 			un.heavyfactory: 10
 			airs: 10
@@ -1748,8 +1742,8 @@ Player:
 		RefineryTypes: proc,proc.td,proc.scrin, un.refinery
 		PowerTypes: powr,apwr,nuke,nuk2,tpwr,reac,rea2, un.power
 		BarracksTypes: barr,tent,hand,pyle,port, un.barracks
-		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip, un.forwardfactory, un.heavyfactory
-		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.forwardfactory, un.heavyfactory, un.airfield, un.helipad
+		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip
+		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.airfield, un.helipad
 		NavalProductionTypes: spen,syrd,spen.nod,syrd.gdi, un.shipyard.soviet, un.shipyard.allied, un.shipyard.gdi
 		SiloTypes: silo,silo.td,silo.scrin, un.silo
 		AntiAirTypes: sam, nsam, agun, cram, shar, un.aa
@@ -1761,7 +1755,6 @@ Player:
 			proc.scrin: 2250
 			weap: 2250
 			un.airstrip: 2250
-			un.forwardfactory: 2250
 			weap.td: 2250
 			un.heavyfactory: 2250
 			airs: 2250
@@ -1828,7 +1821,6 @@ Player:
 			hq.upg: 1
 			nerv: 1
 			weap: 4
-			un.forwardfactory: 4
 			weap.td: 4
 			un.heavyfactory: 4
 			airs: 4
@@ -1882,7 +1874,6 @@ Player:
 			kenn: 1
 			weap: 10
 			un.airstrip: 10
-			un.forwardfactory: 10
 			weap.td: 10
 			un.heavyfactory: 10
 			airs: 10
@@ -2088,8 +2079,8 @@ Player:
 		RefineryTypes: proc,proc.td,proc.scrin, un.refinery
 		PowerTypes: powr,apwr,nuke,nuk2,tpwr,reac,rea2, un.power
 		BarracksTypes: barr,tent,hand,pyle,port, un.barracks
-		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip, un.forwardfactory, un.heavyfactory
-		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.forwardfactory, un.heavyfactory, un.airfield, un.helipad
+		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip
+		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.airfield, un.helipad
 		NavalProductionTypes: spen,syrd,spen.nod,syrd.gdi, un.shipyard.soviet, un.shipyard.allied, un.shipyard.gdi
 		SiloTypes: silo,silo.td,silo.scrin, un.silo
 		AntiAirTypes: sam, nsam, agun, cram, shar, un.aa
@@ -2101,7 +2092,6 @@ Player:
 			proc.scrin: 2250
 			weap: 2250
 			un.airstrip: 2250
-			un.forwardfactory: 2250
 			weap.td: 2250
 			un.heavyfactory: 2250
 			airs: 2250
@@ -2168,7 +2158,6 @@ Player:
 			hq.upg: 10
 			nerv: 1
 			weap: 4
-			un.forwardfactory: 4
 			weap.td: 4
 			un.heavyfactory: 4
 			airs: 4
@@ -2222,7 +2211,6 @@ Player:
 			kenn: 1
 			weap: 3
 			un.airstrip: 3
-			un.forwardfactory: 3
 			weap.td: 3
 			un.heavyfactory: 3
 			airs: 3
@@ -2428,8 +2416,8 @@ Player:
 		RefineryTypes: proc,proc.td,proc.scrin, un.refinery
 		PowerTypes: powr,apwr,nuke,nuk2,tpwr,reac,rea2, un.power
 		BarracksTypes: barr,tent,hand,pyle,port, un.barracks
-		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip, un.forwardfactory, un.heavyfactory
-		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.forwardfactory, un.heavyfactory, un.airfield, un.helipad
+		VehiclesFactoryTypes: weap,airs,weap.td,wsph, un.airstrip
+		ProductionTypes: barr,tent,hand,pyle,port,airs,weap,weap.td,wsph,afld,afld.gdi,hpad,hpad.td,grav, un.barracks, un.airstrip, un.airfield, un.helipad
 		NavalProductionTypes: spen,syrd,spen.nod,syrd.gdi, un.shipyard.soviet, un.shipyard.allied, un.shipyard.gdi
 		SiloTypes: silo,silo.td,silo.scrin, un.silo
 		AntiAirTypes: sam, nsam, agun, cram, shar, un.aa
@@ -2441,7 +2429,6 @@ Player:
 			proc.scrin: 2250
 			weap: 2250
 			un.airstrip: 2250
-			un.forwardfactory: 2250
 			weap.td: 2250
 			un.heavyfactory: 2250
 			airs: 2250
@@ -2460,7 +2447,6 @@ Player:
 			hq.upg: 1
 			nerv: 1
 			weap: 3
-			un.forwardfactory: 3
 			weap.td: 3
 			un.heavyfactory: 3
 			airs: 3
@@ -2514,7 +2500,6 @@ Player:
 			kenn: 1
 			weap: 5
 			un.airstrip: 5
-			un.forwardfactory: 5
 			weap.td: 5
 			un.heavyfactory: 5
 			airs: 5
