@@ -20,3 +20,5 @@ Verification on the official CA 1.10 AppImage:
 - Output: UN-yamlcompat2 AppDir built successfully.
 - C# changes: none.
 - Real GUI/skirmish/AI acceptance: still pending.
+
+- AppRun startup log reached `Loading mod: ca` and `Loading mod: ca-content` without the old missing-type/file/YAML-truncation errors; GUI interaction remains unverified in the dummy display environment.
