@@ -98,7 +98,13 @@ local function rocketLaunch(dx,dy)
 		debug("rocket hit "..stats.rocketHits); burst(location,2,4)
 		after(1,function() remove(launcher) end)
 	end)
-	launcher.Attack(target,true,true)
+	after(1,function()
+		if launcher.IsInWorld and target.IsInWorld and not launcher.IsDead and not target.IsDead then
+			launcher.Attack(target,true,true)
+		else
+			debug("rocket actors not ready")
+		end
+	end)
 	after(10,function() if not hit then debug("rocket timeout"); remove(target) end; remove(launcher) end)
 end
 
