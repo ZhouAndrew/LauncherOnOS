@@ -13,3 +13,7 @@
 - 原生 Lua 5.1 模拟时间线 7/7，Utility 证据保留；没有完整 MIX/GUI 实机环境，不能宣称视觉实机通过。
 
 下一步：使用用户本地完整 CA 素材环境，实际观察运输机、引火、火箭、文字、2027 和清场；timeout 不算通过。
+
+## Packaging boundary (2027-01-02)
+
+The GitHub source mirror contains the editable YAML/Lua/scripts and tests. It does not contain `map.bin` or `map.png`; those unchanged binary map assets remain in the Library ORAMAP/ZIP artifact. GitHub source alone is therefore not a complete runnable map package. Real GUI visual acceptance is still pending.
