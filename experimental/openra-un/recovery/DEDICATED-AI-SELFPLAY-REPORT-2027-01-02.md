@@ -13,7 +13,7 @@
 
 ## 重要边界
 
-这已经是“真实 Dedicated Server + 真实 UN Bot 地图”的运行验证，但还不是 AI 交战验收。OpenRA 1.10 的 `Server.EnableSingleplayer` 只允许单人主持，不会自动发出 `startgame`；仍需要一个客户端用 `Launch.Connect=127.0.0.1:1234` 接入，由大厅管理员开始游戏。当前云环境的客户端还停在 CA 原版内容安装对话框，未能完成 GUI 的 Quick Install/Start Game，因此尚未声称 Bot 建造、移动、攻击、胜负、保存/读档或长局稳定通过。
+这已经是“真实 Dedicated Server + 真实 UN Bot 地图”的运行验证，但还不是 AI 交战验收。OpenRA 1.10 的 `Server.EnableSingleplayer` 只允许单人主持，不会自动发出 `startgame`；仍需要一个客户端用 `Launch.Connect=127.0.0.1:1234` 接入，由大厅管理员开始游戏。CA Quick Install 已真实完成并下载内容；但 `Launch.Connect` 的 Dedicated Server GUI 接入仍停在客户端启动画面，服务器未记录客户端接入，因此尚未把 Dedicated Server GUI 开战算作完成。随后使用同一 AppDir 的 `Launch.Map` all-bot 模式完成了真实模拟启动，但尚未声称 Bot 建造、移动、攻击、胜负、保存/读档或长局稳定通过。
 
 ## 下一步
 
