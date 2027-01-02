@@ -45,7 +45,7 @@ MONTHS = ("January", "February", "March", "April", "May", "June",
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 INSTRUCTIONS = (
     "WordPress Inbox Watcher：监视可读写目录，上传文件或文件夹；默认关联到上传当天的 WordPress 日志文章。"
-    "需要历史补档时可以选择 --post-date source，按照文件原始修改日期归档。"
+    "默认按照文件原始修改日期归档；需要投放当天时可以选择 --post-date today。"
     "文件夹整体打包，禁止的文件类型打包后重试；"
     "压缩包名保留原始后缀（例如 plugin.xpi.zip）。work 和 trash 不会被监视；"
     "成功文件移入 trash，失败任务保留在 work。最新消息在窗口和终端显示，"
@@ -716,7 +716,7 @@ def configured_backend(args, root: Path, gui, log: logging.Logger):
 class InboxProcessor:
     """Single worker. Owns in-flight movement, checkpointing and WordPress writes."""
     def __init__(self, root: Path, backend, log: logging.Logger, archive_format: str = 'zip',
-                 post_date: str = 'today'):
+                 post_date: str = 'source'):
         self.root, self.backend, self.log = root, backend, log
         if archive_format not in ('zip', 'tar.gz'):
             raise ValueError('archive_format must be zip or tar.gz')
@@ -1140,8 +1140,8 @@ def build_parser():
     p.add_argument("--quiet", type=float, default=4.0, help="文件连续不变的秒数，默认 4")
     p.add_argument("--archive-format", choices=("zip", "tar.gz"), default="zip",
                    help="文件夹或被 WordPress 拒绝的文件的打包格式，默认 zip")
-    p.add_argument("--post-date", choices=("today", "source"), default="today",
-                   help="关联的日志日期：today=上传当天（默认）；source=文件原修改日期")
+    p.add_argument("--post-date", choices=("today", "source"), default="source",
+                   help="关联的日志日期：today=上传当天；source=文件原修改日期（默认）")
     return p
 
 
