@@ -585,7 +585,11 @@ test('compatibility end-to-end: existing background, local gateway, CLI and HTML
     assert.match(await js.text(),/createRenderers/);
     await t.test('HTML real browser interaction (set TP_BROWSER_TEST=1 to enable)',{skip:process.env.TP_BROWSER_TEST!=='1'},async()=>{
     const pw=createRequire(import.meta.url)('playwright');
-    chromium=await pw.chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+    const browserType=process.env.BROWSER==='firefox'?pw.firefox:pw.chromium;
+    const executablePath=process.env.BROWSER==='firefox'
+      ?(process.env.FIREFOX_PATH||'/usr/bin/firefox')
+      :(process.env.CHROMIUM_PATH||'/usr/bin/chromium');
+    chromium=await browserType.launch({executablePath,args:['--no-sandbox']});
     const page=await chromium.newPage();
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
