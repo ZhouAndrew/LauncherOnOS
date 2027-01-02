@@ -29,3 +29,10 @@ un.nanite.support:
 		OrderInterval: 825
 	TooltipExtras:
 		Attributes: YAML-only CA 1.10 bot deployment compatibility; uses the native GrantConditionOnDeploy order.
+
+un.hornet:
+	Inherits: HORN
+	Tooltip:
+		Name: UN Carrier Hornet
+	Rearmable:
+		RearmActors: un.carrier
