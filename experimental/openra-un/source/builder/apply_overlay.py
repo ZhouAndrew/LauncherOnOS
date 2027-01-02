@@ -24,7 +24,7 @@ def add_line(path: Path, line: str, anchor: str):
     path.write_text(text)
 
 # Copy files which are additive and are not manifests.
-for rel in ("rules/un.yaml", "rules/un-faction.yaml", "rules/ai.yaml", "scripts/ca-automation.lua", "weapons/un.yaml", "sequences/un.yaml", "fluent/un-peace.ftl"):
+for rel in ("rules/un.yaml", "rules/un-autodeployer-yaml-compat.yaml", "rules/un-faction.yaml", "rules/ai.yaml", "scripts/ca-automation.lua", "weapons/un.yaml", "sequences/un.yaml", "fluent/un-peace.ftl"):
     src = overlay / rel
     dst = mod / rel
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -33,7 +33,8 @@ for rel in ("rules/un.yaml", "rules/un-faction.yaml", "rules/ai.yaml", "scripts/
 # Keep the CA 1.10 manifests and add only the UN inputs they enumerate.
 content = mod / "mod.content.yaml"
 add_line(content, "ca|rules/un.yaml", "\tca|rules/encyclopedia.yaml")
-add_line(content, "ca|rules/un-faction.yaml", "\tca|rules/un.yaml")
+add_line(content, "ca|rules/un-autodeployer-yaml-compat.yaml", "\tca|rules/un.yaml")
+add_line(content, "ca|rules/un-faction.yaml", "\tca|rules/un-autodeployer-yaml-compat.yaml")
 add_line(content, "ca|sequences/un.yaml", "\tca|sequences/upgrades.yaml")
 add_line(content, "ca|weapons/un.yaml", "\tca|weapons/scrin.yaml")
 
