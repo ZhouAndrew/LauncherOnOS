@@ -38,3 +38,10 @@ Launch.Map=UN-AI-AllBots.oramap Launch.Benchmark=un-ai
 - 生成了真实 `.orarep` 回放文件；由于测试超时主动终止，未将其当作完整可回放/正常结局证据。
 
 因此当前可以标记为：**四个 Normal UN Bot 已进入真实 CA 模拟循环，150 秒无崩溃通过**。仍不能标记“已观察到互相攻击、单位生产、胜负或完整长局”，这些需要正常结束的对战或 GUI 观察/回放复验。
+
+## 自然胜负长局补充
+
+- all-bot 生成器已更新为四个 UN Normal Bot 互为敌对，不再只把 `Creeps` 设为敌人。
+- 60 秒实测：`Game started=PASS`、`runtime_errors=NONE_OBSERVED`，生成回放；未自然结束。
+- 随后启动 600 秒自然结束观察。客户端日志仍只确认 `Game started`，回放持续增长，未发现异常；云端显示层在运行中退出/停留在 CA splash，未得到自然胜负或攻击画面，因此没有把该长局标记为完成。
+- 当前结论仍是“真实 AI 对战循环无崩溃、自然胜负未验收”，不是“战斗已结束”。
