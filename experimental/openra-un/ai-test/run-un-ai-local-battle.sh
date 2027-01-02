@@ -20,7 +20,9 @@ elif [[ -d "$CONTENT_HOME/Content" ]]; then
 else
   echo "Content directory not found: $CONTENT_HOME" >&2; exit 2
 fi
-export HOME="$WORK/home" XDG_CONFIG_HOME="$HOME/.config" SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
+export HOME="$WORK/home"
+export XDG_CONFIG_HOME="$HOME/.config"
+export SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
 set +e
 timeout "$DURATION" "$WORK/AppDir/AppRun" Launch.Map=UN-AI-AllBots.oramap Launch.Benchmark=un-ai >"$WORK/client.log" 2>&1
 rc=$?; set -e
