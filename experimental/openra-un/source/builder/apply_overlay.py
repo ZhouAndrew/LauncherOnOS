@@ -69,24 +69,7 @@ if "\tInternalName: un\n" not in world_text:
     world_text = world_text.replace(world_anchor, world_anchor + world_block, 1)
     world.write_text(world_text)
 
-# The CA launcher loads the visible game rules through the auxiliary
-# ca-content mod. Register the additive UN files there too, otherwise the
-# faction can pass Utility checks yet remain absent from the real lobby.
-content_mod = mod.parent / "ca-content" / "mod.yaml"
-if content_mod.exists():
-    ct = content_mod.read_text()
-    for line, anchor_line in (("\tca|rules/un.yaml", "\tcontent|rules.yaml"),
-                              ("\tca|sequences/un.yaml", "\tcontent|rules.yaml"),
-                              ("\tca|weapons/un.yaml", "\tcontent|rules.yaml")):
-        if line not in ct:
-            pos = ct.find(anchor_line)
-            if pos < 0:
-                raise SystemExit(f"anchor not found in {content_mod}: {anchor_line}")
-            end = ct.find("\n", pos)
-            ct = ct[:end+1] + line + "\n" + ct[end+1:]
-    content_mod.write_text(ct)
-
-# Add the atlas aliases needed by the UN faction if absent.
+# Runtime loading is registered through ca/mod.content.yaml and ca/mod.yaml.\n# Do not inject ca| paths into the hidden ca-content mod: that mod does\n# not define the $ca package alias and will fail before the lobby opens.\n\n# Add the atlas aliases needed by the UN faction if absent.
 text = chrome.read_text()
 anchor = "\t\tRandomAllies: 0, 16, 30, 15"
 extra = "\t\tallies.united: 31, 16, 30, 15\n\t\tsoviet.united: 31, 32, 30, 15\n\t\tgdi.united: 31, 48, 30, 15\n\t\tnod.united: 31, 64, 30, 15\n\t\tscrin.united: 31, 80, 30, 15\n\t\tunf: 31, 16, 30, 15\n\t\tun: 31, 16, 30, 15\n"
