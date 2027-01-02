@@ -247,7 +247,7 @@ local function finishShow()
 	cameraAt(BitmapAnchor.Location)
 	announce("2027 · 新年快乐！")
 	local digits={"11111011111011111011111","00001010001000001000001","11111010001011111000010","10000010001010000000100","11111011111011111001000"}
-	pixels(BitmapAnchor.Location,digits,1,8)
+	pixels(BitmapAnchor.Location,digits,1,8,nil,TEXT_PIXEL_STYLE)
 	after(1,function() burst(cell(BitmapAnchor,-16,0),2,5); burst(cell(BitmapAnchor,16,0),2,5) end)
 	after(9,function()
 		clearTextPixels()
