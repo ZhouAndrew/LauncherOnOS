@@ -13,7 +13,8 @@ python3 "$ROOT/ai-test/generate-un-ai-server-map.py" \
   "$WORK/AppDir/usr/lib/openra/mods/ca/maps/tournament-island.oramap" \
   "$WORK/generated/UN-AI-AllBots.oramap"
 install -m 0644 "$WORK/generated/UN-AI-AllBots.oramap" "$WORK/AppDir/usr/lib/openra/mods/ca/maps/"
-export HOME="$WORK/home" XDG_CONFIG_HOME="$HOME/.config"
+export HOME="$WORK/home"
+export XDG_CONFIG_HOME="$HOME/.config"
 export SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
 set +e
 timeout "$DURATION" "$WORK/AppDir/usr/bin/openra-ca-server" \
@@ -39,7 +40,7 @@ wait "$server_pid"; rc=$?
 set -e
 printf 'server_exit=%s\nserver_alive=%s\nudp_listener=%s\n' "$rc" "$server_alive" "$udp" | tee "$WORK/result.txt"
 if grep -q 'Starting dedicated server for mod: ca' "$WORK/server.log"; then echo 'server_start=PASS' | tee -a "$WORK/result.txt"; else echo 'server_start=FAIL' | tee -a "$WORK/result.txt"; fi
-cat >"$WORK/HANDOFF.md" <<EOF
+cat >"$WORK/HANDOFF.md" <<'EOF'
 # UN 1.10 dedicated AI fixture
 
 This run uses the official CA 1.10 AppImage, the recovered UN YAML, and a generated map with four `normal` UN bot slots. The dedicated server is real and is started with `Server.Map`, `Server.EnableSingleplayer`, replay recording, and sync-report settings. `Launch.Connect` is the client parameter for a later GUI client connection.
