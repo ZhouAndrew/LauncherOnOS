@@ -87,3 +87,14 @@ print("PASS 05: interruption and long-duration cleanup")
 print("PASS 06: native Lua 5.1 interpreter, peak live mock flares="..peak)
 ShowTextSequence("新",BitmapAnchor,{hold=1,pixelStyle="unit"});assert(active("showpixelunit")>0);run();assert(active("showpixelunit")==0)
 print("PASS 07: harmless static unit glyph and cleanup")
+ShowTextSequence("新年",BitmapAnchor,{hold=100,pixelStyle="unit"})
+local unitCount,minX,maxX,minY,maxY=0,9999,0,9999,0
+for _,a in ipairs(actors) do
+ if a.Type=="showpixelunit" and a.IsInWorld and not a.IsDead then
+  unitCount=unitCount+1; minX=math.min(minX,a.Location.X); maxX=math.max(maxX,a.Location.X)
+  minY=math.min(minY,a.Location.Y); maxY=math.max(maxY,a.Location.Y)
+ end
+end
+assert(unitCount>0 and minX>=1 and maxX<=124 and minY>=1 and maxY<=160)
+run();assert(active("showpixelunit")==0)
+print("PASS 08: bitmap unit pixels are placed inside map bounds and cleaned")
