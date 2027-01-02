@@ -70,3 +70,19 @@ Evidence screenshots:
 - `thunderbird-native-ui2.png`
 - `thunderbird-menu.png`
 - `thunderbird-tasks-view.png`
+
+## Local Radicale CalDAV round trip
+
+A user-level Radicale 3.9.4 service was configured in `.venv-caldav` on `127.0.0.1:5233`, using only `/tmp/radicale-tp` data and a temporary `test` account. Thunderbird discovered two test collections, and `Task Planner Test` was enabled in the native Calendar view.
+
+Using the Thunderbird native Tasks editor, the task `CalDAV UI Roundtrip Test` was created with description `Thunderbird native UI and Radicale readback test`, start and due time `2027-01-02 15:00` Asia/Singapore, and a generated `VALARM` with `ACTION:DISPLAY` and `TRIGGER:PT0S`.
+
+Radicale `REPORT` readback returned HTTP 207 and the corresponding VTODO:
+
+- UID `b3a5a560-56fc-4602-9ac6-497534b9383f`
+- `SUMMARY:CalDAV UI Roundtrip Test`
+- `DTSTART` and `DUE` at `20270102T150000` Asia/Singapore
+- description preserved
+- `VALARM` present with `ACTION:DISPLAY`
+
+Raw response: `radicale-vtodo-readback.txt`. Native UI evidence: `thunderbird-caldav-found-calendar.png`, `thunderbird-new-task-dialog.png`, and `thunderbird-task-saved.png`.
