@@ -24,7 +24,7 @@ def add_line(path: Path, line: str, anchor: str):
     path.write_text(text)
 
 # Copy files which are additive and are not manifests.
-for rel in ("rules/un.yaml", "rules/ai.yaml", "scripts/ca-automation.lua", "weapons/un.yaml", "sequences/un.yaml", "fluent/un-peace.ftl"):
+for rel in ("rules/un.yaml", "rules/un-faction.yaml", "rules/ai.yaml", "scripts/ca-automation.lua", "weapons/un.yaml", "sequences/un.yaml", "fluent/un-peace.ftl"):
     src = overlay / rel
     dst = mod / rel
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -33,6 +33,7 @@ for rel in ("rules/un.yaml", "rules/ai.yaml", "scripts/ca-automation.lua", "weap
 # Keep the CA 1.10 manifests and add only the UN inputs they enumerate.
 content = mod / "mod.content.yaml"
 add_line(content, "ca|rules/un.yaml", "\tca|rules/encyclopedia.yaml")
+add_line(content, "ca|rules/un-faction.yaml", "\tca|rules/un.yaml")
 add_line(content, "ca|sequences/un.yaml", "\tca|sequences/upgrades.yaml")
 add_line(content, "ca|weapons/un.yaml", "\tca|weapons/scrin.yaml")
 
@@ -57,8 +58,13 @@ world_text = world.read_text()
 world_block = "\tFaction@UN:\n\t\tName: faction-un-peace.name\n\t\tInternalName: un\n\t\tSelectable: True\n\t\tSide: Earth\n\t\tDescription: faction-un-peace.description\n"
 if "\tInternalName: un\n" not in world_text:
     world_anchor = "World:\n\tInherits: ^BaseWorld\n"
-    if world_anchor not in world_text:
-        raise SystemExit(f"anchor not found in {world}: {world_anchor}")
+    base_anchor = "^BaseWorld:\n"
+    if world_anchor not in world_text or base_anchor not in world_text:
+        raise SystemExit(f"anchor not found in {world}")
+    # Put the faction in both the base actor and the concrete World actor.
+    # CA's Include/MiniYaml merge order varies between packaged builds; the
+    # duplicate is intentional and prevents a later World block from hiding it.
+    world_text = world_text.replace(base_anchor, base_anchor + world_block, 1)
     world_text = world_text.replace(world_anchor, world_anchor + world_block, 1)
     world.write_text(world_text)
 
