@@ -1,0 +1,3350 @@
+^StructureOverlays:
+	emp-overlay:
+		Filename: emp_fx01.shp
+		Length: *
+		BlendMode: Additive
+		Offset: 0, 0
+		ZOffset: 512
+	chrono-overlay:
+		Filename: chronofade.shp
+		Length: *
+		BlendMode: Additive
+		Offset: 0, 0
+		ZOffset: 512
+	mind-overlay:
+		Filename: mindanim.shp
+		Length: *
+		Tick: 200
+		BlendMode: Alpha
+		Offset: 0, 0
+
+fcom:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: fcom.shp
+	damaged-idle:
+		Filename: fcom.shp
+		Start: 1
+	make:
+		Filename: fcommake.shp
+		Length: *
+	dead:
+		Filename: fcom.shp
+		Start: 1
+		Tick: 800
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: missicon2.shp
+
+fcom.destroyed:
+	idle:
+		Filename: fcom.shp
+		Start: 1
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+
+
+hosp:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: hosp.shp
+		Length: 4
+	damaged-idle:
+		Filename: hosp.shp
+		Start: 4
+		Length: 4
+	dead:
+		Filename: hosp.shp
+		Start: 8
+		Tick: 800
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	make:
+		Filename: hospmake.shp
+		Length: *
+	icon:
+		Filename: hospicon.shp
+
+hosp.destroyed:
+	idle:
+		Filename: hosp.shp
+		Start: 8
+
+bio:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: bio.shp
+	damaged-idle:
+		Filename: bio.shp
+		Start: 1
+	dead:
+		Filename: bio.shp
+		Start: 2
+		Tick: 800
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	make:
+		Filename: biomake.shp
+		Length: *
+	icon:
+		Filename: bioicnh.shp
+
+bio.destroyed:
+	idle:
+		Filename: bio.shp
+		Start: 2
+
+macs:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: macs.shp
+	damaged-idle:
+		Filename: macs.shp
+		Start: 1
+	dead:
+		Filename: macs.shp
+		Start: 2
+		Tick: 800
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	make:
+		Filename: biomake.shp
+		Length: *
+	icon:
+		Filename: bioicnh.shp
+
+macs.destroyed:
+	idle:
+		Filename: macs.shp
+		Start: 2
+
+oilb:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Filename: oilb.shp
+		Offset: 0,-6
+	idle:
+		Length: 14
+		Tick: 100
+	damaged-idle:
+		Start: 14
+		Length: 14
+		Tick: 100
+	flare:
+		Filename: burn-s.shp
+		Start: 12
+		Length: 46
+		ZOffset: 511
+	damaged-flare:
+		Filename: flmspt.shp
+		Start: 50
+		Length: *
+		ZOffset: 511
+	dead:
+		Start: 28
+		Tick: 800
+	make:
+		Filename: oilb.shp
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+		Offset: 0,0
+
+oilb.destroyed:
+	Defaults:
+		Offset: 0,-6
+	idle:
+		Filename: oilb.shp
+		Start: 28
+		Length: 1
+	idle-flare:
+		Filename: flmspt.shp
+		Start: 50
+		Length: *
+		ZOffset: 511
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+		Offset: 0,0
+
+oilr:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Filename: oilr.shp
+		Offset: 0,-6
+	idle:
+	damaged-idle:
+		Start: 1
+		Length: 1
+	flare:
+		Filename: burn-s.shp
+		Start: 12
+		Length: 46
+		ZOffset: 511
+	damaged-flare:
+		Filename: flmspt.shp
+		Start: 50
+		Length: *
+		ZOffset: 511
+	dead:
+		Start: 2
+		Tick: 800
+	make:
+		Filename: oilr.shp
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+		Offset: 0,0
+
+oilr.destroyed:
+	Defaults:
+		Offset: 0,-6
+	idle:
+		Filename: oilr.shp
+		Start: 2
+		Length: 1
+	idle-flare:
+		Filename: flmspt.shp
+		Start: 50
+		Length: *
+		ZOffset: 511
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+		Offset: 0,0
+
+orep:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: orep.shp
+	damaged-idle:
+		Filename: orep.shp
+		Start: 1
+	make:
+		Filename: orepmake.shp
+		Length: *
+	dead:
+		Filename: orep.shp
+		Start: 1
+		Tick: 800
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: orepicon.shp
+
+orep.destroyed:
+	idle:
+		Filename: orep.shp
+		Start: 1
+		Length: *
+		Offset: 0,-10
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+
+fact:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: fact.shp
+	make:
+		Filename: factmake.shp
+		Length: *
+		Tick: 40
+	build:
+		Filename: fact.shp
+		Start: 1
+		Length: 25
+	pdox:
+		Filename: factpdox.shp
+		Length: 80
+	damaged-idle:
+		Filename: fact.shp
+		Start: 26
+	damaged-build:
+		Filename: fact.shp
+		Start: 27
+		Length: 25
+	damaged-pdox:
+		Filename: factpdox.shp
+		Start: 80
+		Length: 80
+	dead:
+		Filename: factdead.shp
+		Tick: 800
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: facticon.shp
+	fake-icon:
+		Filename: facficon.shp
+
+proc:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: proc.shp
+		ZOffset: -1c511
+	damaged-idle:
+		Filename: proc.shp
+		Start: 1
+		ZOffset: -1c511
+	idle-top:
+		Filename: proctop.shp
+		ZOffset: 0
+	damaged-idle-top:
+		Filename: proctop.shp
+		Start: 1
+		ZOffset: 0
+	make:
+		Filename: procmake.shp
+		Length: *
+	dead:
+		Filename: procdead.shp
+		Tick: 800
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: procicon.shp
+	fake-icon:
+		Filename: freficon.shp
+
+silo:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: silo.shp
+		Offset: 0,-1
+	damaged-idle:
+		Filename: silo.shp
+		Start: 9
+		Offset: 0,-1
+	stages:
+		Filename: silo.shp
+		Length: 9
+		Offset: 0,-1
+	damaged-stages:
+		Filename: silo.shp
+		Start: 9
+		Length: 9
+		Offset: 0,-1
+	make:
+		Filename: silomake.shp
+		Length: *
+		Offset: 0,-1
+	bib:
+		Filename: mbSILO.tem
+		TilesetFilenames:
+			SNOW: mbSILO.sno
+			DESERT: mbSILO.des
+			JUNGLE: mbSILO.jun
+			WINTER: mbSILO.win
+			BARREN: mbSILO.des
+		Length: *
+	icon:
+		Filename: siloicon.shp
+
+powr:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: powr.shp
+	damaged-idle:
+		Filename: powr.shp
+		Start: 1
+	make:
+		Filename: powrmake.shp
+		Length: *
+	dead:
+		Filename: powrdead.shp
+		Tick: 800
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: powricon.shp
+	fake-icon:
+		Filename: fpwricon.shp
+
+apwr:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: apwr.shp
+		Offset: 0,-10
+	damaged-idle:
+		Filename: apwr.shp
+		Start: 1
+		Offset: 0,-10
+	make:
+		Filename: apwrmake.shp
+		Length: *
+		Offset: 0,-10
+	dead:
+		Filename: apwrdead.shp
+		Tick: 800
+		Offset: 0,-10
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: apwricon.shp
+	fake-icon:
+		Filename: fapwicon.shp
+
+npwr:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: npwr.shp
+		Length: 4
+		Tick: 1000
+		Offset: 0,-10
+	damaged-idle:
+		Filename: npwrd.shp
+		Length: 4
+		Tick: 1000
+		Offset: 0,-10
+	make:
+		Filename: npwrmake.shp
+		Length: *
+		Offset: 0,-10
+	dead:
+		Filename: npwrd.shp
+		Tick: 800
+		Offset: 0,-10
+	bib:
+		Filename: bib1.tem
+		TilesetFilenames:
+			SNOW: bib1.sno
+			DESERT: bib1.des
+			JUNGLE: bib1.jun
+			WINTER: bib1.win
+			BARREN: bib1.bar
+		Length: *
+	icon:
+		Filename: npwricon.shp
+
+tpwr:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: tpwr.shp
+		Offset: 0,-10
+	damaged-idle:
+		Filename: tpwr.shp
+		Start: 1
+		Offset: 0,-10
+	make:
+		Filename: tpwrmake.shp
+		Length: *
+		Offset: 0,-10
+	dead:
+		Filename: tpwr.shp
+		Start: 1
+		Tick: 800
+		Offset: 0,-10
+	power:
+		Filename: litning.shp
+		Length: *
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: tpwricon.shp
+
+barr:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: barr.shp
+		Length: 10
+		Offset: 0,-6
+	damaged-idle:
+		Filename: barr.shp
+		Start: 10
+		Length: 10
+		Offset: 0,-6
+	make:
+		Filename: barrmake.shp
+		Length: *
+		Offset: 0,-6
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: barricon.shp
+
+tent:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Filename: tent.tem
+		TilesetFilenames:
+			SNOW: tent.sno
+			DESERT: tent.des
+	idle:
+		Length: 10
+	damaged-idle:
+		Start: 10
+		Length: 10
+	make:
+		Filename: tentmake.tem
+		TilesetFilenames:
+			SNOW: tentmake.sno
+			DESERT: tentmake.des
+		Length: *
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+		Length: *
+	emp-overlay:
+		Filename: emp_fx01.shp
+		TilesetFilenames:
+	chrono-overlay:
+		Filename: chronofade.shp
+		TilesetFilenames:
+	mind-overlay:
+		Filename: mindanim.shp
+		TilesetFilenames:
+		Length: *
+		Tick: 200
+		BlendMode: Alpha
+		Offset: 0, 0
+	icon:
+		Filename: tenticon.shp
+		TilesetFilenames:
+
+kenn:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: kenn.shp
+	damaged-idle:
+		Filename: kenn.shp
+		Start: 1
+	make:
+		Filename: kennmake.shp
+		Length: *
+	bib:
+		Filename: mbSILO.tem
+		TilesetFilenames:
+			SNOW: mbSILO.sno
+			INTERIOR: mbSILO.int
+			DESERT: mbSILO.des
+			JUNGLE: mbSILO.jun
+			WINTER: mbSILO.win
+		Length: *
+	icon:
+		Filename: kennicon.shp
+
+dome:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: dome.shp
+	damaged-idle:
+		Filename: dome.shp
+		Start: 1
+	make:
+		Filename: domemake.shp
+		Length: *
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: domeicon.shp
+	fake-icon:
+		Filename: domficon.shp
+
+atek:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: atek.shp
+	damaged-idle:
+		Filename: atek.shp
+		Start: 1
+	make:
+		Filename: atekmake.shp
+		Length: *
+	active:
+		Filename: sputdoor.shp
+		Length: *
+		Offset: -4,0
+	damaged-active:
+		Filename: sputdoor.shp
+		Length: *
+		Offset: -4,0
+	false-active:
+		Filename: atek.shp
+	damaged-false-active:
+		Filename: atek.shp
+		Start: 1
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: atekicon.shp
+	fake-icon:
+		Filename: ateficon.shp
+
+stek:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: stek.shp
+	active:
+		Filename: stek.shp
+	damaged-active:
+		Filename: stek.shp
+		Start: 1
+	damaged-idle:
+		Filename: stek.shp
+		Start: 1
+	make:
+		Filename: stekmake.shp
+		Length: *
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: stekicon.shp
+
+weap:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: weap.shp
+	damaged-idle:
+		Filename: weap.shp
+		Start: 1
+	place:
+		Filename: weapmake.shp
+		Start: 14
+	make:
+		Filename: weapmake.shp
+		Length: *
+	build-top:
+		Filename: weap3.shp
+		Length: 10
+		ZOffset: 511
+	damaged-build-top:
+		Filename: weap2.shp
+		Start: 4
+		Length: 4
+		ZOffset: 511
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	emp-overlay:
+		Filename: emp_fx01.shp
+		ZOffset: 2048
+	chrono-overlay:
+		Filename: chronofade.shp
+		ZOffset: 2048
+	icon:
+		Filename: weapicon.shp
+	fake-icon:
+		Filename: weaficon.shp
+
+hpad:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: hpad.shp
+		ZOffset: -1023
+	damaged-idle:
+		Filename: hpad.shp
+		Start: 7
+		ZOffset: -1023
+	active:
+		Filename: hpad.shp
+		Start: 1
+		Length: 6
+		Tick: 100
+		ZOffset: -1023
+	damaged-active:
+		Filename: hpad.shp
+		Start: 8
+		Length: 6
+		Tick: 100
+		ZOffset: -1023
+	make:
+		Filename: hpadmake.shp
+		Length: *
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: hpadicon.shp
+
+afld:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: afldidle.shp
+		Length: 8
+		Tick: 160
+		ZOffset: -1023
+		Offset: 0,-4
+	damaged-idle:
+		Filename: afldidle.shp
+		Start: 8
+		Length: 8
+		Tick: 160
+		ZOffset: -1023
+		Offset: 0,-4
+	active:
+		Filename: afld.shp
+		Length: 8
+		Tick: 160
+		ZOffset: -1023
+		Offset: 0,-4
+	damaged-active:
+		Filename: afld.shp
+		Start: 8
+		Length: 8
+		Tick: 160
+		ZOffset: -1023
+		Offset: 0,-4
+	make:
+		Filename: afldmake.shp
+		Length: *
+		Offset: 0,-4
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+		ZOffset: -1024
+	icon:
+		Filename: afldicon.shp
+
+spen:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: spen.shp
+	damaged-idle:
+		Filename: spen.shp
+		Start: 1
+	make:
+		Filename: spenmake.shp
+		Length: *
+	icon:
+		Filename: spenicon.shp
+
+syrd:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: syrd.shp
+	damaged-idle:
+		Filename: syrd.shp
+		Start: 1
+	make:
+		Filename: syrdmake.shp
+		Length: *
+	icon:
+		Filename: syrdicon.shp
+	fake-icon:
+		Filename: syrficon.shp
+
+fix:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: fix.shp
+		Offset: 0,1
+		ZOffset: -1c511
+	damaged-idle:
+		Filename: fix.shp
+		Start: 7
+		Offset: 0,1
+		ZOffset: -1c511
+	active:
+		Filename: fix.shp
+		Start: 1
+		Length: 6
+		Offset: 0,1
+		Tick: 100
+		ZOffset: -1c511
+	damaged-active:
+		Filename: fix.shp
+		Start: 8
+		Length: 6
+		Offset: 0,1
+		Tick: 100
+		ZOffset: -1c511
+	make:
+		Filename: fixmake.shp
+		Length: *
+		Offset: 0,1
+	bib:
+		Filename: mbFIX.tem
+		TilesetFilenames:
+			SNOW: mbFIX.sno
+			INTERIOR: mbFIX.int
+			DESERT: mbFIX.des
+			JUNGLE: mbFIX.jun
+			WINTER: mbFIX.win
+		Length: *
+		ZOffset: -1c511
+		Offset: 0,-4
+	icon:
+		Filename: fixicon.shp
+	fake-icon:
+		Filename: fixficon.shp
+
+gun:
+	Inherits: ^StructureOverlays
+	idle: # Empty first frame. We need WithSpriteBody for the make anim, and WSB needs at least a placeholder default sequence to work
+		Filename: gunmake.shp
+	make:
+		Filename: gunmake.shp
+		Length: *
+	turret:
+		Filename: gun.shp
+		Facings: 32
+		UseClassicFacings: True
+	recoil:
+		Filename: gun.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+	make:
+		Filename: gunmake.shp
+		Length: *
+	damaged-turret:
+		Filename: gun.shp
+		Start: 64
+		Facings: 32
+		UseClassicFacings: True
+	damaged-recoil:
+		Filename: gun.shp
+		Start: 96
+		Facings: 32
+		UseClassicFacings: True
+	muzzle:
+		Filename: gunfire2.shp
+		Length: 5
+	bib:
+		Filename: mbGUN.tem
+		TilesetFilenames:
+			SNOW: mbGUN.sno
+			INTERIOR: mbGUN.int
+			DESERT: mbGUN.des
+			JUNGLE: mbGUN.jun
+			WINTER: mbGUN.win
+		Length: *
+		Offset: -1,-1
+	icon:
+		Filename: gunicon.shp
+
+agun:
+	Inherits: ^StructureOverlays
+	idle: # Empty first frame (agunmake has no empty frames). We need WithSpriteBody for the make anim, and WSB needs at least a placeholder default sequence to work
+		Filename: gunmake.shp
+	make:
+		Filename: agunmake.shp
+		Length: *
+		Offset: 0,-13
+	turret:
+		Filename: agun.shp
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,-13
+	recoil:
+		Filename: agun.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,-13
+	make:
+		Filename: agunmake.shp
+		Length: *
+		Offset: 0,-13
+	damaged-turret:
+		Filename: agun.shp
+		Start: 64
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,-13
+	damaged-recoil:
+		Filename: agun.shp
+		Start: 96
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,-13
+	muzzle:
+		Filename: gunfire2.shp
+		Start: 1
+		Length: 4
+	bib:
+		Filename: mbAGUN.tem
+		TilesetFilenames:
+			SNOW: mbAGUN.sno
+			INTERIOR: mbAGUN.int
+			DESERT: mbAGUN.des
+			WINTER: mbAGUN.win
+		Length: *
+	icon:
+		Filename: agunicon.shp
+
+sam:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: empty.shp
+	damaged-idle:
+		Filename: empty.shp
+	turret:
+		Filename: sam2.shp
+		Facings: 32
+		UseClassicFacings: True
+		Offset: -2,-2
+	damaged-turret:
+		Filename: sam2.shp
+		Start: 34
+		Facings: 32
+		UseClassicFacings: True
+		Offset: -2,-2
+	make:
+		Filename: sammake.shp
+		Length: *
+		Offset: -2,-2
+	muzzle:
+		Filename: samfire.shp
+		Length: 18
+		Facings: 8
+	bib:
+		Filename: mbSAM.tem
+		TilesetFilenames:
+			SNOW: mbSAM.sno
+			INTERIOR: mbSAM.int
+			DESERT: mbSAM.des
+			JUNGLE: mbSAM.jun
+			WINTER: mbSAM.win
+		Length: *
+		Offset: 0,1
+	icon:
+		Filename: samicon.shp
+
+ftur:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: ftur.shp
+		Offset: 0,-2
+	damaged-idle:
+		Filename: ftur.shp
+		Start: 1
+		Offset: 0,-2
+	make:
+		Filename: fturmake.shp
+		Length: *
+		Offset: 0,-2
+	bib:
+		Filename: mbFTUR.tem
+		TilesetFilenames:
+			SNOW: mbFTUR.sno
+			INTERIOR: mbFTUR.int
+			DESERT: mbFTUR.des
+			JUNGLE: mbFTUR.jun
+			WINTER: mbFTUR.win
+		Length: *
+	icon:
+		Filename: fturicon.shp
+
+tsla:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: tsla.shp
+		Offset: 0,-13
+	damaged-idle:
+		Filename: tsla.shp
+		Start: 10
+		Offset: 0,-13
+	make:
+		Filename: tslamake.shp
+		Length: *
+		Offset: 0,-13
+	active:
+		Filename: tsla.shp
+		Start: 0
+		Length: 10
+		Tick: 100
+		Offset: 0,-13
+	damaged-active:
+		Filename: tsla.shp
+		Start: 11
+		Length: 9
+		Tick: 100
+		Offset: 0,-13
+	bib:
+		Filename: mbTSLA.tem
+		TilesetFilenames:
+			SNOW: mbTSLA.sno
+			INTERIOR: mbTSLA.int
+			DESERT: mbTSLA.des
+			JUNGLE: mbTSLA.jun
+			WINTER: mbTSLA.win
+		Length: *
+	icon:
+		Filename: tslaicon.shp
+
+pbox:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: pbox.shp
+	damaged-idle:
+		Filename: pbox.shp
+		Start: 1
+	make:
+		Filename: pboxmake.shp
+		Length: *
+	muzzle:
+		Filename: minigun.shp
+		Length: 6
+		Facings: 8
+	bib:
+		Filename: mbPBOX.tem
+		TilesetFilenames:
+			SNOW: mbPBOX.sno
+			INTERIOR: mbPBOX.int
+			DESERT: mbPBOX.des
+			WINTER: mbPBOX.win
+		Length: *
+		Offset: 0,-2
+	icon:
+		Filename: pboxicon.shp
+
+hbox:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Filename: hbox.tem
+		TilesetFilenames:
+			SNOW: hbox.sno
+			DESERT: hbox.des
+			JUNGLE: hbox.jun
+			WINTER: hbox.win
+			BARREN: hbox.bar
+	idle:
+	damaged-idle:
+		Start: 2
+	make:
+		Filename: hboxmake.tem
+		TilesetFilenames:
+			SNOW: hboxmake.sno
+			DESERT: hboxmake.des
+			JUNGLE: hboxmake.jun
+			WINTER: hboxmake.win
+			BARREN: hboxmake.bar
+		Length: *
+	muzzle:
+		Filename: minigun.shp
+		TilesetFilenames:
+		Length: 6
+		Facings: 8
+	emp-overlay:
+		Filename: emp_fx01.shp
+		TilesetFilenames:
+	chrono-overlay:
+		Filename: chronofade.shp
+		TilesetFilenames:
+	mind-overlay:
+		Filename: mindanim.shp
+		TilesetFilenames:
+		Length: *
+		Tick: 200
+		BlendMode: Alpha
+		Offset: 0, 0
+	icon:
+		Filename: hboxicon.shp
+		TilesetFilenames:
+
+gap:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: gap.shp
+		Length: 32
+		Offset: 0,-14
+	damaged-idle:
+		Filename: gap.shp
+		Start: 32
+		Length: 32
+		Offset: 0,-14
+	make:
+		Filename: gapmake.shp
+		Length: *
+		Offset: 0,-14
+	bib:
+		Filename: mbGAP.tem
+		TilesetFilenames:
+			SNOW: mbGAP.sno
+			INTERIOR: mbGAP.int
+			DESERT: mbGAP.des
+			WINTER: mbGAP.win
+		Length: *
+	muzzle:
+		Filename: gapmuzzle.shp
+		Frames: 7,8,9,10,11,12,13,14,15,16,17,18
+		BlendMode: Subtractive
+		Tick: 60
+		Length: *
+		ZOffset: 2048
+	icon:
+		Filename: gapicon.shp
+
+iron:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: iron.shp
+		Offset: 0,-12
+	active:
+		Filename: iron.shp
+		Length: 11
+		Offset: 0,-12
+		Tick: 140
+	damaged-idle:
+		Filename: iron.shp
+		Start: 11
+		Offset: 0,-12
+	damaged-active:
+		Filename: iron.shp
+		Start: 11
+		Length: 11
+		Offset: 0,-12
+	make:
+		Filename: ironmake.shp
+		Length: *
+		Offset: 0,-12
+	bib:
+		Filename: mbIRON.tem
+		TilesetFilenames:
+			SNOW: mbIRON.sno
+			INTERIOR: mbIRON.int
+			DESERT: mbIRON.des
+			WINTER: mbIRON.win
+		Length: *
+		Offset: 0,2
+	icon:
+		Filename: ironicon.shp
+
+pdox:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: pdox.shp
+	damaged-idle:
+		Filename: pdox.shp
+		Start: 29
+	active:
+		Filename: pdox.shp
+		Length: 29
+		Tick: 140
+	damaged-active:
+		Filename: pdox.shp
+		Start: 29
+		Length: 29
+	make:
+		Filename: pdoxmake.shp
+		Length: *
+	bib:
+		Filename: mbPDOX.tem
+		TilesetFilenames:
+			SNOW: mbPDOX.sno
+			INTERIOR: mbPDOX.int
+			DESERT: mbPDOX.des
+			WINTER: mbPDOX.win
+		Length: *
+		Offset: 0,-4
+	icon:
+		Filename: pdoxicon.shp
+	fake-icon:
+		Filename: pdoficon.shp
+
+mslo:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Filename: mslo.tem
+		TilesetFilenames:
+			SNOW: mslo.sno
+			DESERT: mslo.des
+			JUNGLE: mslo.jun
+			BARREN: mslo.bar
+	idle:
+	damaged-idle:
+		Start: 8
+	make:
+		Filename: mslomake.tem
+		TilesetFilenames:
+			SNOW: mslomake.sno
+			DESERT: mslomake.des
+			JUNGLE: mslomake.jun
+			BARREN: mslomake.bar
+		Length: *
+	active:
+		Start: 1
+		Length: 7
+		Tick: 80
+	damaged-active:
+		Start: 9
+		Length: 7
+	emp-overlay:
+		Filename: emp_fx01.shp
+		TilesetFilenames:
+	chrono-overlay:
+		Filename: chronofade.shp
+		TilesetFilenames:
+	mind-overlay:
+		Filename: mindanim.shp
+		TilesetFilenames:
+		Length: *
+		Tick: 200
+		BlendMode: Alpha
+		Offset: 0, 0
+	icon:
+		Filename: msloicon2.shp
+		TilesetFilenames:
+	fake-icon:
+		Filename: mslficon.shp
+		TilesetFilenames:
+
+miss:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: miss.shp
+	damaged-idle:
+		Filename: miss.shp
+		Start: 1
+	dead:
+		Filename: miss.shp
+		Start: 2
+		Tick: 800
+	make:
+		Filename: misstransform.shp
+		Frames: 15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0
+		Length: 16
+		Tick: 100
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: missicon.shp
+
+miss.capture:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: missnew.shp
+		Length: 16
+		Tick: 100
+	damaged-idle:
+		Filename: missnew.shp
+		Start: 16
+		Length: 16
+		Tick: 100
+	dead:
+		Filename: missnew.shp
+		Start: 32
+		Tick: 800
+	make:
+		Filename: missmake.shp
+		Length: *
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: missicon.shp
+
+miss.destroyed:
+	idle:
+		Filename: miss.shp
+		Start: 2
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+
+miss.capture.destroyed:
+	idle:
+		Filename: missnew.shp
+		Start: 32
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+
+alhq:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: alhq.shp
+		Offset: 0, -14
+	active:
+		Filename: alhq.shp
+	damaged-idle:
+		Filename: alhq.shp
+		Start: 20
+		Offset: 0, -14
+	dead:
+		Filename: alhq.shp
+		Start: 20
+		Tick: 800
+		Offset: 0, -14
+	make:
+		Filename: alhq.shp
+		Offset: 0, -14
+		Start: 1
+		Length: 19
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: alhqicon.shp
+
+upgc:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: upgc.shp
+		Length: 10
+		Tick: 120
+	active:
+		Filename: upgc.shp
+		Length: 10
+		Tick: 120
+	damaged-idle:
+		Filename: upgc.shp
+		Start: 10
+		Length: 10
+		Tick: 120
+	damaged-active:
+		Filename: upgc.shp
+		Start: 10
+		Length: 10
+		Tick: 120
+	dead:
+		Filename: upgc.shp
+		Start: 10
+		Length: 1
+		Tick: 800
+	make:
+		Filename: upgcmake.shp
+		Length: *
+	flare:
+		Filename: smokland.shp
+		Length: 92
+		Tick: 120
+		ZOffset: 1023
+	turret-rocket:
+		Filename: upgc-fstorm.shp
+		Facings: 32
+	turret-radar:
+		Filename: upgc-aradar.shp
+		Start: 0
+		Length: *
+	turret-shield:
+		Filename: upgc-nshieldoff.shp
+		Length: *
+	turret-shield-active:
+		Filename: upgc-nshield.shp
+		Length: *
+	turret-drop:
+		Filename: upgc-dzone.shp
+		Length: *
+		Tick: 300
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: upgcicnh.shp
+
+gtek:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: gtek.shp
+	active:
+		Filename: gtek.shp
+	damaged-idle:
+		Filename: gtek.shp
+		Start: 1
+	damaged-active:
+		Filename: gtek.shp
+		Start: 1
+	dead:
+		Filename: gtek.shp
+		Start: 2
+		Tick: 800
+	make:
+		Filename: gtekmake.shp
+		Length: *
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: gtekicnh.shp
+
+brik:
+	idle:
+		Filename: brik.shp
+		Length: 16
+	scratched-idle:
+		Filename: brik.shp
+		Start: 16
+		Length: 16
+	damaged-idle:
+		Filename: brik.shp
+		Start: 32
+		Length: 16
+	icon:
+		Filename: brikicon.shp
+
+vgate:
+	make:
+		Filename: vgate.shp
+		Length: 7
+	idle:
+		Filename: vgate.shp
+		Frames: 6, 5, 4, 3, 2, 1, 0
+		Length: 7
+		ZOffset: -1c511
+	damaged-idle:
+		Filename: vgate.shp
+		Frames: 13, 12, 11, 10, 9, 8, 7
+		Length: 7
+		ZOffset: -1c511
+
+agate:
+	make:
+		Filename: agate.shp
+		Length: 7
+	idle:
+		Filename: agate.shp
+		Frames: 6, 5, 4, 3, 2, 1, 0
+		Length: 7
+		ZOffset: -1c511
+	damaged-idle:
+		Filename: agate.shp
+		Frames: 13, 12, 11, 10, 9, 8, 7
+		Length: 7
+		ZOffset: -1c511
+
+sgate:
+	Inherits: agate
+
+sbag:
+	idle:
+		Filename: sbag.shp
+		Length: 16
+	damaged-idle:
+		Filename: sbag.shp
+		Start: 32
+		Length: 16
+	icon:
+		Filename: sbagicon.shp
+
+fenc:
+	idle:
+		Filename: fenc.shp
+		Length: 16
+	damaged-idle:
+		Filename: fenc.shp
+		Start: 16
+		Length: 16
+	icon:
+		Filename: fencicon.shp
+
+chain:
+	idle:
+		Filename: chain.shp
+		Length: 16
+	damaged-idle:
+		Filename: chain.shp
+		Start: 16
+		Length: 16
+	icon:
+		Filename: chainicon.shp
+
+cycl:
+	idle:
+		Filename: cycl.shp
+		Length: 16
+	damaged-idle:
+		Filename: cycl.shp
+		Start: 16
+		Length: 16
+
+pyle:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: pyle.shp
+		Length: 10
+		Tick: 100
+	damaged-idle:
+		Filename: pyle.shp
+		Start: 10
+		Length: 10
+		Tick: 100
+	dead:
+		Filename: pyle.shp
+		Start: 20
+		Tick: 800
+	make:
+		Filename: pylemake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: pyleicnh.shp
+
+hand:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: hand.shp
+	active:
+		Filename: hand.shp
+	damaged-idle:
+		Filename: hand.shp
+		Start: 1
+	damaged-active:
+		Filename: hand.shp
+		Start: 1
+	dead:
+		Filename: hand.shp
+		Start: 2
+		Tick: 800
+	make:
+		Filename: handmake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: handicnh.shp
+
+afac:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: afac.shp
+		Length: 4
+		Tick: 160
+	build:
+		Filename: afac.shp
+		Start: 4
+		Length: 20
+		Tick: 100
+	pdox:
+		Filename: afac.shp
+		Length: 4
+		Tick: 160
+	damaged-idle:
+		Filename: afac.shp
+		Start: 24
+		Length: 4
+		Tick: 160
+	damaged-build:
+		Filename: afac.shp
+		Start: 28
+		Length: 20
+		Tick: 100
+	damaged-pdox:
+		Filename: afac.shp
+		Start: 24
+		Length: 4
+		Tick: 160
+	dead:
+		Filename: afac.shp
+		Start: 48
+		Tick: 800
+	make:
+		Filename: afacmake.shp
+		Length: *
+		Tick: 40
+	makenod:
+		Filename: nodfactmake.shp
+		Length: *
+		Tick: 40
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: afacicon.shp
+
+nuke:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nuke.shp
+		Length: 4
+		Tick: 1000
+	damaged-idle:
+		Filename: nuke.shp
+		Start: 4
+		Length: 4
+		Tick: 1000
+	dead:
+		Filename: nuke.shp
+		Start: 8
+		Tick: 1000
+	make:
+		Filename: nukemake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: nukeicnh.shp
+
+nuk2:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nuk2.shp
+		Length: 4
+		Tick: 1000
+	damaged-idle:
+		Filename: nuk2.shp
+		Start: 4
+		Length: 4
+		Tick: 1000
+	dead:
+		Filename: nuk2.shp
+		Start: 8
+		Tick: 800
+	make:
+		Filename: nuk2make.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: nuk2icnh.shp
+
+awep:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: awep.shp
+	damaged-idle:
+		Filename: awep.shp
+		Start: 1
+	dead:
+		Filename: awep.shp
+		Start: 2
+		Tick: 800
+	make:
+		Filename: awepmake.shp
+		Length: *
+		Tick: 80
+	place:
+		Filename: awepmake.shp
+		Start: 19
+	build-top:
+		Filename: awep2.shp
+		Length: 10
+		ZOffset: 511
+	damaged-build-top:
+		Filename: awep2.shp
+		Start: 10
+		Length: 10
+		ZOffset: 511
+	idle-top:
+		Filename: awep2.shp
+	damaged-idle-top:
+		Filename: awep2.shp
+		Start: 4
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	emp-overlay:
+		Filename: emp_fx01.shp
+		ZOffset: 2048
+	chrono-overlay:
+		Filename: chronofade.shp
+		ZOffset: 2048
+	icon:
+		Filename: awepicnh.shp
+
+astrip:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: astrip.shp
+		Tick: 120
+		ZOffset: -1023
+	active:
+		Filename: astrip.shp
+		Length: 16
+		Tick: 120
+		ZOffset: -1023
+	damaged-idle:
+		Filename: astrip.shp
+		Start: 16
+		Tick: 120
+		ZOffset: -1023
+	damaged-active:
+		Filename: astrip.shp
+		Start: 16
+		Length: 16
+		Tick: 120
+		ZOffset: -1023
+	idle-dish:
+		Filename: astrip_d.shp
+		Length: 16
+		Tick: 160
+	damaged-idle-dish:
+		Filename: astrip_d.shp
+		Start: 16
+		Length: 16
+		Tick: 160
+	dead:
+		Filename: astrip.shp
+		Start: 32
+		ZOffset: -1023
+		Tick: 800
+	make:
+		Filename: astripmake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib1.tem
+		TilesetFilenames:
+			SNOW: bib1.sno
+			DESERT: bib1.des
+			JUNGLE: bib1.jun
+			WINTER: bib1.win
+			BARREN: bib1.bar
+		Length: *
+	icon:
+		Filename: astripicnh.shp
+
+tmpl:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: tmpl.shp
+		ZOffset: 1023
+	damaged-idle:
+		Filename: tmpl.shp
+		Start: 33
+		ZOffset: 1023
+	active:
+		Filename: tmpl.shp
+		Length: 33
+		Tick: 25
+		ZOffset: 1023
+	damaged-active:
+		Filename: tmpl.shp
+		Start: 33
+		Length: 33
+		Tick: 25
+		ZOffset: 1023
+	false-active:
+		Filename: tmpl.shp
+		ZOffset: 1023
+	damaged-false-active:
+		Filename: tmpl.shp
+		Start: 33
+		ZOffset: 1023
+	dead:
+		Filename: tmpl.shp
+		Start: 66
+		Tick: 800
+	make:
+		Filename: tmplmake.shp
+		Length: *
+		Tick: 60
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: tmplicnh.shp
+
+nsam:
+	Inherits: ^StructureOverlays
+	closed-idle:
+		Filename: nsam.shp
+		Start: 0
+	opening:
+		Filename: nsam.shp
+		Start: 1
+		Length: 16
+		Tick: 30
+	idle:
+		Filename: nsam.shp
+		Start: 17
+		Facings: 32
+		UseClassicFacings: True
+	closing:
+		Filename: nsam.shp
+		Start: 50
+		Length: 14
+		Tick: 30
+	damaged-closed-idle:
+		Filename: nsam.shp
+		Start: 64
+	damaged-opening:
+		Filename: nsam.shp
+		Start: 65
+		Length: 16
+		Tick: 30
+	damaged-idle:
+		Filename: nsam.shp
+		Start: 81
+		Facings: 32
+		UseClassicFacings: True
+	damaged-closing:
+		Filename: nsam.shp
+		Start: 114
+		Length: 14
+		Tick: 30
+	dead:
+		Filename: nsam.shp
+		Start: 128
+		Tick: 800
+	place:
+		Filename: nsam.shp
+		Start: 0
+	make:
+		Filename: nsammake.shp
+		Length: 20
+		Tick: 30
+	muzzle:
+		Filename: samfire.shp
+		Length: 18
+		Facings: 8
+	icon:
+		Filename: samicon.shp
+
+hq:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: hq.shp
+		Length: 16
+		Tick: 100
+	damaged-idle:
+		Filename: hq.shp
+		Start: 16
+		Length: 16
+		Tick: 100
+	dead:
+		Filename: hq.shp
+		Start: 32
+		Tick: 800
+	make:
+		Filename: hqmake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: hqicnh.shp
+
+hqr:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: hqr.shp
+		Length: 16
+		Tick: 100
+	damaged-idle:
+		Filename: hqr.shp
+		Start: 16
+		Length: 16
+		Tick: 100
+	dead:
+		Filename: hqr.shp
+		Start: 32
+		Tick: 800
+	make:
+		Filename: hqrmake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: hqicnh.shp
+
+eye:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: eye.shp
+		Length: 16
+		Tick: 100
+	active:
+		Filename: eye.shp
+		Length: 16
+		Tick: 100
+	damaged-idle:
+		Filename: eye.shp
+		Start: 16
+		Length: 16
+		Tick: 100
+	dead:
+		Filename: eye.shp
+		Start: 32
+		Tick: 800
+	make:
+		Filename: eyemake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: eyeicnh.shp
+
+obli:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Offset: 0,-12
+	idle:
+		Filename: obli.shp
+	damaged-idle:
+		Filename: obli.shp
+		Start: 4
+	active:
+		Filename: obli.shp
+		Length: 4
+		Tick: 680
+	damaged-active:
+		Filename: obli.shp
+		Start: 4
+		Length: 4
+		Tick: 680
+	dead:
+		Filename: obli.shp
+		Start: 8
+		Tick: 800
+	make:
+		Filename: oblimake.shp
+		Length: 13
+		Tick: 80
+	muzzle:
+		Filename: lasermuzzle.shp
+		Length: 4
+		ZOffset: 2049
+		Offset: -2,0
+	muzzle2:
+		Filename: lasermuzzle.shp
+		Frames: 0,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,3
+		Length: *
+		ZOffset: 2049
+		Offset: -2,0
+	icon:
+		Filename: obliicnh.shp
+		Offset: 0,0
+	bib:
+		Filename: mbFTUR.tem
+		TilesetFilenames:
+			SNOW: mbFTUR.sno
+			DESERT: mbFTUR.des
+			JUNGLE: mbFTUR.jun
+			WINTER: mbFTUR.win
+		Length: *
+		Offset: -1,-3
+
+gtwr:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: gtwr.shp
+	make:
+		Filename: gtwrmake.shp
+		Length: *
+	muzzle:
+		Filename: minigun.shp
+		Length: 6
+		Facings: 8
+	icon:
+		Filename: gtwricnh.shp
+	damaged-idle:
+		Filename: gtwr.shp
+		Start: 1
+	dead:
+		Filename: gtwrmake.shp
+		Start: 2
+		Tick: 800
+	bib:
+		Filename: mbFTUR.tem
+		TilesetFilenames:
+			SNOW: mbFTUR.sno
+			DESERT: mbFTUR.des
+			JUNGLE: mbFTUR.jun
+			WINTER: mbFTUR.win
+		Length: *
+
+atwr:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Offset: 0,-13
+	idle:
+		Filename: atwr.shp
+	damaged-idle:
+		Filename: atwr.shp
+		Start: 1
+	dead:
+		Filename: atwr.shp
+		Start: 2
+		Tick: 800
+	make:
+		Filename: atwrmake.shp
+		Length: *
+		Tick: 80
+	muzzle:
+		Filename: gunfire2.shp
+		Length: *
+	icon:
+		Filename: atwricnh.shp
+		Offset: 0,0
+	bib:
+		Filename: mbFTUR.tem
+		TilesetFilenames:
+			SNOW: mbFTUR.sno
+			DESERT: mbFTUR.des
+			JUNGLE: mbFTUR.jun
+			WINTER: mbFTUR.win
+		Length: *
+		Offset: -3,0
+
+rep:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: rep.shp
+		Offset: 0,1
+		ZOffset: -1c511
+	damaged-idle:
+		Filename: rep.shp
+		Start: 7
+		Offset: 0,1
+		ZOffset: -1c511
+	active:
+		Filename: rep.shp
+		Start: 1
+		Length: 6
+		Offset: 0,1
+		Tick: 100
+		ZOffset: -1c511
+	damaged-active:
+		Filename: rep.shp
+		Start: 8
+		Length: 6
+		Offset: 0,1
+		Tick: 100
+		ZOffset: -1c511
+	make:
+		Filename: repmake.shp
+		Length: *
+		Offset: 0,1
+	dead:
+		Filename: rep.shp
+		Start: 14
+		Offset: 0,1
+		ZOffset: -1c511
+		Tick: 800
+	bib:
+		Filename: mbFIX.tem
+		TilesetFilenames:
+			SNOW: mbFIX.sno
+			INTERIOR: mbFIX.int
+			DESERT: mbFIX.des
+			JUNGLE: mbFIX.jun
+			WINTER: mbFIX.win
+		Length: *
+		ZOffset: -1c511
+		Offset: 0,-4
+	icon:
+		Filename: repicnh.shp
+
+silo2:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: silo2.shp
+		Offset: 0,-1
+	damaged-idle:
+		Filename: silo2.shp
+		Start: 5
+		Offset: 0,-1
+	dead:
+		Filename: silo2.shp
+		Start: 10
+		Offset: 0,-1
+		Tick: 800
+	stages:
+		Filename: silo2.shp
+		Length: 5
+		Offset: 0,-1
+	damaged-stages:
+		Filename: silo2.shp
+		Start: 5
+		Length: 5
+		Offset: 0,-1
+	make:
+		Filename: silo2make.shp
+		Length: *
+		Tick: 80
+		Offset: 0,-1
+	bib:
+		Filename: mbSILO.tem
+		TilesetFilenames:
+			SNOW: mbSILO.sno
+			INTERIOR: mbSILO.int
+			DESERT: mbSILO.des
+			JUNGLE: mbSILO.jun
+			WINTER: mbSILO.win
+		Length: *
+	icon:
+		Filename: silo2icnh.shp
+
+gun2:
+	Inherits: ^StructureOverlays
+	idle: # Empty first frame. We need WithSpriteBody for the make anim, and WSB needs at least a placeholder default sequence to work
+		Filename: gun2make.shp
+	turret:
+		Filename: gun2.shp
+		Facings: 32
+		UseClassicFacings: True
+	recoil:
+		Filename: gun2.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+	damaged-turret:
+		Filename: gun2.shp
+		Start: 64
+		Facings: 32
+		UseClassicFacings: True
+	damaged-recoil:
+		Filename: gun2.shp
+		Start: 96
+		Facings: 32
+		UseClassicFacings: True
+	make:
+		Filename: gun2make.shp
+		Length: *
+		Tick: 80
+	muzzle:
+		Filename: gunfire2.shp
+		Length: *
+	bib:
+		Filename: mbGUN.tem
+		TilesetFilenames:
+			INTERIOR: mbGUN.int
+			DESERT: mbGUN.des
+			JUNGLE: mbGUN.jun
+		Length: *
+		Offset: -1,-1
+	icon:
+		Filename: gun2icnh.shp
+
+ltur:
+	Inherits: ^StructureOverlays
+	idle: # Empty first frame (agunmake has no empty frames). We need WithSpriteBody for the make anim, and WSB needs at least a placeholder default sequence to work
+		Filename: gunmake.shp
+	make:
+		Filename: lturmake.shp
+		Length: *
+		Tick: 80
+	turret:
+		Filename: ltur.shp
+		Facings: 32
+		UseClassicFacings: True
+	damaged-turret:
+		Filename: ltur.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+	muzzle:
+		Filename: gunfire2.shp
+		Length: *
+	bib:
+		Filename: mbGUN.tem
+		TilesetFilenames:
+			INTERIOR: mbGUN.int
+			DESERT: mbGUN.des
+			JUNGLE: mbGUN.jun
+		Length: *
+		Offset: -1,-1
+	icon:
+		Filename: lturicnh.shp
+
+hpad2:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: hpad2.shp
+		ZOffset: -1023
+	damaged-idle:
+		Filename: hpad2.shp
+		Start: 7
+		ZOffset: -1023
+	active:
+		Filename: hpad2.shp
+		Start: 1
+		Length: 6
+		Tick: 100
+		ZOffset: -1023
+	damaged-active:
+		Filename: hpad2.shp
+		Start: 8
+		Length: 6
+		Tick: 100
+		ZOffset: -1023
+	dead:
+		Filename: hpad2.shp
+		Start: 14
+		ZOffset: -1023
+		Tick: 800
+	make:
+		Filename: hpad2make.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: hpad2icnh.shp
+
+proc2:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: proc2.shp
+		Length: 6
+		Tick: 120
+		Offset: 2,4
+	damaged-idle:
+		Filename: proc2.shp
+		Start: 30
+		Length: 6
+		Tick: 120
+		Offset: 2,4
+	dead:
+		Filename: proc2.shp
+		Start: 60
+		Tick: 800
+		Offset: 2,4
+	make:
+		Filename: proc2make.shp
+		Length: *
+		Tick: 80
+		Offset: 2,4
+	resources:
+		Filename: proc2twr.shp
+		Length: 6
+		Offset: -30,-17
+	damaged-resources:
+		Filename: proc2twr.shp
+		Start: 6
+		Length: 6
+		Offset: -30,-17
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: proc2icnh.shp
+
+afldgdi:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: afldgdiidle.shp
+		Length: 16
+		Tick: 160
+		ZOffset: -1023
+		Offset: 0,-4
+	damaged-idle:
+		Filename: afldgdiidle.shp
+		Start: 16
+		Length: 8
+		Tick: 160
+		ZOffset: -1023
+		Offset: 0,-4
+	active:
+		Filename: afldgdi.shp
+		Length: 16
+		Tick: 160
+		ZOffset: -1023
+		Offset: 0,-4
+	damaged-active:
+		Filename: afldgdi.shp
+		Start: 16
+		Length: 8
+		Tick: 160
+		ZOffset: -1023
+		Offset: 0,-4
+	make:
+		Filename: afldgdimake.shp
+		Length: *
+		Offset: 0,-4
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+		ZOffset: -1024
+	icon:
+		Filename: afldgdiicnh.shp
+
+nodhq:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nodhq.shp
+		Length: 16
+		Tick: 100
+	damaged-idle:
+		Filename: nodhq.shp
+		Start: 16
+		Length: 16
+		Tick: 100
+	dead:
+		Filename: nodhq.shp
+		Start: 32
+		Tick: 800
+	make:
+		Filename: nodhqmake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: hqicnh.shp
+
+nodhq.upg:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nodhqupg.shp
+		Length: 16
+		Tick: 100
+	damaged-idle:
+		Filename: nodhqupg.shp
+		Start: 16
+		Length: 16
+		Tick: 100
+	dead:
+		Filename: nodhqupg.shp
+		Start: 32
+		Tick: 800
+	make:
+		Filename: nodhqupgmake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: nodhqupgicnh.shp
+
+nodnuke:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nodnuke.shp
+		Length: 4
+		Tick: 1000
+	damaged-idle:
+		Filename: nodnuke.shp
+		Start: 4
+		Length: 4
+		Tick: 1000
+	dead:
+		Filename: nodnuke.shp
+		Start: 8
+		Tick: 800
+	make:
+		Filename: nodnukemake.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: nukeicnh.shp
+
+nodnuk2:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nodnuk2.shp
+		Length: 4
+		Tick: 1000
+	damaged-idle:
+		Filename: nodnuk2.shp
+		Start: 4
+		Length: 4
+		Tick: 1000
+	dead:
+		Filename: nodnuk2.shp
+		Start: 8
+		Tick: 800
+	make:
+		Filename: nodnuk2make.shp
+		Length: *
+		Tick: 80
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: nuk2icnh.shp
+
+nodfact:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nodfact.shp
+		Length: 4
+		Tick: 160
+	build:
+		Filename: nodfact.shp
+		Start: 4
+		Length: 20
+		Tick: 100
+	pdox:
+		Filename: nodfact.shp
+		Length: 4
+		Tick: 160
+	damaged-idle:
+		Filename: nodfact.shp
+		Start: 24
+		Length: 4
+		Tick: 160
+	damaged-build:
+		Filename: nodfact.shp
+		Start: 28
+		Length: 20
+		Tick: 100
+	damaged-pdox:
+		Filename: nodfact.shp
+		Start: 24
+		Length: 4
+		Tick: 160
+	dead:
+		Filename: nodfact.shp
+		Start: 48
+		Tick: 800
+	make:
+		Filename: nodfactmake.shp
+		Length: *
+		Tick: 40
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: afacicon.shp
+
+nodproc:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nodproc.shp
+		Length: 6
+		Tick: 120
+		Offset: 2,4
+	damaged-idle:
+		Filename: nodproc.shp
+		Start: 30
+		Length: 6
+		Tick: 120
+		Offset: 2,4
+	dead:
+		Filename: nodproc.shp
+		Start: 60
+		Tick: 800
+		Offset: 2,4
+	make:
+		Filename: nodprocmake.shp
+		Length: *
+		Tick: 80
+		Offset: 2,4
+	resources:
+		Filename: proc2twr.shp
+		Length: 6
+		Offset: -30,-17
+	damaged-resources:
+		Filename: proc2twr.shp
+		Start: 6
+		Length: 6
+		Offset: -30,-17
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: proc2icnh.shp
+
+nodsilo:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nodsilo.shp
+		Offset: 0,-1
+	damaged-idle:
+		Filename: nodsilo.shp
+		Start: 5
+		Offset: 0,-1
+	dead:
+		Filename: nodsilo.shp
+		Start: 10
+		Offset: 0,-1
+		Tick: 800
+	stages:
+		Filename: nodsilo.shp
+		Length: 5
+		Offset: 0,-1
+	damaged-stages:
+		Filename: nodsilo.shp
+		Start: 5
+		Length: 5
+		Offset: 0,-1
+	make:
+		Filename: nodsilo2make.shp
+		Length: *
+		Tick: 80
+		Offset: 0,-1
+	bib:
+		Filename: mbSILO.tem
+		TilesetFilenames:
+			SNOW: mbSILO.sno
+			INTERIOR: mbSILO.int
+			DESERT: mbSILO.des
+			JUNGLE: mbSILO.jun
+			WINTER: mbSILO.win
+		Length: *
+	icon:
+		Filename: silo2icnh.shp
+
+pris:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: pris.shp
+		Length: 32
+		Tick: 150
+		Offset: 0,-13
+	damaged-idle:
+		Filename: pris.shp
+		Start: 32
+		Length: 32
+		Tick: 150
+		Offset: 0,-13
+	active:
+		Filename: prisfire.shp
+		Length: 5
+		Tick: 150
+		Offset: 0,-13
+	damaged-active:
+		Filename: prisfire.shp
+		Start: 5
+		Length: 5
+		Tick: 150
+		Offset: 0,-13
+	make:
+		Filename: prismake.shp
+		Length: 9
+		Tick: 60
+		Offset: 0,-13
+	bib:
+		Filename: mbFTUR.tem
+		TilesetFilenames:
+			SNOW: mbFTUR.sno
+			INTERIOR: mbFTUR.int
+			DESERT: mbFTUR.des
+			JUNGLE: mbFTUR.jun
+			WINTER: mbFTUR.win
+		Length: *
+	icon:
+		Filename: prisicon.shp
+
+spennod:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: spennod.shp
+	damaged-idle:
+		Filename: spennod.shp
+		Start: 1
+	make:
+		Filename: spennodmake.shp
+		Length: *
+	icon:
+		Filename: spennodicnh.shp
+
+htur:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: empty.shp
+	damaged-idle:
+		Filename: empty.shp
+	turret:
+		Filename: htur.shp
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,0
+	damaged-turret:
+		Filename: htur.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,0
+	make:
+		Filename: hturmake.shp
+		Length: *
+		Offset: 0,0
+		Tick: 75
+	muzzle:
+		Filename: smokeygun.shp
+		Length: 12
+		Tick: 30
+		Offset: 0,0
+	bib:
+		Filename: mbSAM.tem
+		TilesetFilenames:
+			SNOW: mbSAM.sno
+			INTERIOR: mbSAM.int
+			DESERT: mbSAM.des
+			JUNGLE: mbSAM.jun
+			WINTER: mbSAM.win
+		Length: *
+		Offset: 0,-5
+	icon:
+		Filename: hturicon.shp
+
+ttur:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: ttur.shp
+		Offset: 0,-2
+	damaged-idle:
+		Filename: ttur.shp
+		Start: 1
+		Offset: 0,-2
+	make:
+		Filename: tturmake.shp
+		Length: *
+		Offset: 0,-2
+	bib:
+		Filename: mbFTUR.tem
+		TilesetFilenames:
+			SNOW: mbFTUR.sno
+			INTERIOR: mbFTUR.int
+			DESERT: mbFTUR.des
+			JUNGLE: mbFTUR.jun
+			WINTER: mbFTUR.win
+		Length: *
+	icon:
+		Filename: tturicon.shp
+
+sgen:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: sgen.shp
+		Offset: 0,-10
+	active:
+		Filename: sgen.shp
+		Length: 4
+		Offset: 0,-10
+	damaged-idle:
+		Filename: sgen.shp
+		Start: 4
+		Offset: 0,-10
+	damaged-active:
+		Filename: sgen.shp
+		Start: 4
+		Length: 4
+		Offset: 0,-10
+	make:
+		Filename: sgenmake.shp
+		Length: *
+		Offset: 0,-10
+	dead:
+		Filename: sgen.shp
+		Start: 4
+		Tick: 800
+		Offset: 0,-10
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: sgenicnh.shp
+
+cram:
+	Inherits: ^StructureOverlays
+	idle: # Empty first frame (agunmake has no empty frames). We need WithSpriteBody for the make anim, and WSB needs at least a placeholder default sequence to work
+		Filename: gunmake.shp
+	make:
+		Filename: crammake.shp
+		Length: *
+		Offset: 0,-13
+	turret:
+		Filename: cram.shp
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,-13
+	make:
+		Filename: crammake.shp
+		Length: *
+		Offset: 0,-13
+	damaged-turret:
+		Filename: cram.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,-13
+	muzzle:
+		Filename: gunfire2.shp
+		Start: 1
+		Length: 4
+	bib:
+		Filename: mbAGUN.tem
+		TilesetFilenames:
+			SNOW: mbAGUN.sno
+			INTERIOR: mbAGUN.int
+			DESERT: mbAGUN.des
+			WINTER: mbAGUN.win
+		Length: *
+	icon:
+		Filename: cramicnh.shp
+
+gsyrd:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: gsyrd.shp
+	damaged-idle:
+		Filename: gsyrd.shp
+		Start: 1
+	make:
+		Filename: gsyrdmake.shp
+		Length: *
+	icon:
+		Filename: gsyrdicnh.shp
+	fake-icon:
+		Filename: syrficon.shp
+
+indp:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: indp.shp
+		Length: 4
+		Tick: 200
+		Offset: 0, -8
+	damaged-idle:
+		Filename: indp.shp
+		Start: 4
+		Length: 4
+		Tick: 200
+		Offset: 0, -8
+	make:
+		Filename: indpmake.shp
+		Length: *
+		Offset: 0, -8
+	dead:
+		Filename: indp.shp
+		Start: 4
+		Tick: 800
+		Offset: 0, -8
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: indpicon.shp
+
+cvat:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: cvat.shp
+		Length: 6
+		Tick: 200
+	damaged-idle:
+		Filename: cvat.shp
+		Start: 6
+		Length: 6
+		Tick: 200
+	make:
+		Filename: cvatmk.shp
+		Length: *
+	dead:
+		Filename: cvat.shp
+		Start: 6
+		Tick: 800
+	bib:
+		Filename: bib3.tem
+		TilesetFilenames:
+			SNOW: bib3.sno
+			DESERT: bib3.des
+			JUNGLE: bib3.jun
+			WINTER: bib3.win
+			BARREN: bib3.bar
+		Length: *
+	icon:
+		Filename: cvaticon.shp
+
+munp:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: munp.shp
+		Length: 6
+		Tick: 200
+		Offset: 0, -8
+	damaged-idle:
+		Filename: munp.shp
+		Start: 6
+		Length: 6
+		Tick: 200
+		Offset: 0, -8
+	make:
+		Filename: munpmk.shp
+		Offset: 0, -8
+		Length: *
+	dead:
+		Filename: munp.shp
+		Start: 6
+		Tick: 800
+		Offset: 0, -8
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	icon:
+		Filename: munpicon.shp
+
+lasp:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Offset: 0, 0, 0
+	idle:
+		Filename: lasp.shp
+		Start: 0
+		Length: 5
+		Tick: 250
+	idle-offline:
+		Filename: lasp.shp
+		Start: 0
+		Length: 1
+	damaged-idle:
+		Filename: lasp.shp
+		Start: 5
+		Length: 5
+		Tick: 250
+	damaged-idle-offline:
+		Filename: lasp.shp
+		Start: 5
+		Length: 1
+	dead:
+		Filename: lasp.shp
+		Start: 10
+		Tick: 400
+	make:
+		Filename: laspmake.shp
+		Length: *
+	icon:
+		Filename: lasficnh.shp
+		Offset: 0, 0
+
+lasf:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: lasf.shp
+		Length: 1
+	disabled-x:
+		Filename: lasf.shp
+		Start: 4
+		Length: 1
+		ZRamp: 1
+	disabled-y:
+		Filename: lasf.shp
+		Start: 9
+		Length: 1
+		ZRamp: 1
+	enabled-x:
+		Filename: lasf.shp
+		Frames: 3,3,1,1,3,3,1,3,3,1,0,0,2,2,0,0
+		Length: 9
+	enabled-y:
+		Filename: lasf.shp
+		Frames: 7,5,7,5,6,8,6,8,7,5,7,5,6,8,6,8
+		Length: 9
+
+patr:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: patr.shp
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,0
+	empty:
+		Filename: patr-empty.shp
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,0
+	damaged-idle:
+		Filename: patr.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,0
+	damaged-empty:
+		Filename: patr-empty.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0,0
+	make:
+		Filename: patrmake.shp
+		Length: *
+		Offset: 0,0
+		Tick: 75
+	bib:
+		Filename: mbSAM.tem
+		TilesetFilenames:
+			SNOW: mbSAM.sno
+			INTERIOR: mbSAM.int
+			DESERT: mbSAM.des
+			JUNGLE: mbSAM.jun
+			WINTER: mbSAM.win
+		Length: *
+		Offset: 0,5
+	icon:
+		Filename: patricnh.shp
+
+weat:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: weat.shp
+	damaged-idle:
+		Filename: weat.shp
+		Start: 1
+	active:
+		Filename: weat.shp
+		Start: 2
+		Length: 1
+		Tick: 10000
+	damaged-active:
+		Filename: weat.shp
+		Start: 3
+		Length: 1
+		Tick: 10000
+	make:
+		Filename: weatmake.shp
+		Length: *
+	active-overlay:
+		Filename: DATA.R8
+		Start: 3947
+		Length: 17
+		Tick: 100
+		BlendMode: Additive
+		ZOffset: 511
+	bib:
+		Filename: mbIRON.tem
+		TilesetFilenames:
+			SNOW: mbIRON.sno
+			INTERIOR: mbIRON.int
+			DESERT: mbIRON.des
+			WINTER: mbIRON.win
+		Length: *
+		Offset: 0,2
+	icon:
+		Filename: weaticon.shp
+
+nmslo:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: nmslo.shp
+		Offset: 0, -11
+	damaged-idle:
+		Filename: nmslod.shp
+		Offset: 0, -11
+	make:
+		Filename: nmslomk.shp
+		Length: *
+		Offset: 0, -11
+	active:
+		Filename: nmslo.shp
+		Length: 17
+		Tick: 80
+		Offset: 0, -11
+	damaged-active:
+		Filename: nmslod.shp
+		Length: 17
+		Tick: 80
+		Offset: 0, -11
+	icon:
+		Filename: nmsloicnh.shp
+
+stwr:
+	Inherits: ^StructureOverlays
+	Defaults:
+		Offset: 0,-13
+	idle:
+		Filename: empty.shp
+	damaged-idle:
+		Filename: empty.shp
+	turret:
+		Filename: stwr.shp
+		Facings: 32
+		UseClassicFacings: True
+	make:
+		Filename: stwrmake.shp
+		Length: *
+	damaged-turret:
+		Filename: stwr.shp
+		Start: 32
+		Facings: 32
+		UseClassicFacings: True
+	dead:
+		Filename: stwr.shp
+		Start: 64
+	bib:
+		Filename: mbFTUR.tem
+		TilesetFilenames:
+			SNOW: mbFTUR.sno
+			DESERT: mbFTUR.des
+			JUNGLE: mbFTUR.jun
+			WINTER: mbFTUR.win
+		Length: *
+		Offset: 0, 2
+	icon:
+		Filename: stwricon.shp
+		Offset: 0,0
+
+tmpp:
+	Inherits: ^StructureOverlays
+	idle:
+		Filename: tmpp.shp
+		Length: 16
+		Tick: 200
+	damaged-idle:
+		Filename: tmpp.shp
+		Start: 16
+		Length: 16
+		Tick: 200
+	dead:
+		Filename: tmpp.shp
+		Start: 24
+		Tick: 800
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+			JUNGLE: bib2.jun
+			WINTER: bib2.win
+			BARREN: bib2.bar
+		Length: *
+	make:
+		Filename: tmppmake.shp
+		Length: *
+	icon:
+		Filename: tmppicnh.shp
+
+iok:
+	idle:
+		Filename: iok.shp
+		Offset: 0, 2
+	holo:
+		Filename: iokholo.shp
+		Length: *
+		BlendMode: Additive
+		Alpha: 1
+		Offset: 0, -11
+		Tick: 80
+	outline:
+		Filename: iokoutline.shp
+		BlendMode: Additive
+		Length: *
+		Alpha: 0.3
+		Offset: 0, -11
+	make:
+		Filename: iok.shp
+		Length: 5
+		Start: 1
+		Tick: 80
+		Offset: 0, 2
+
+# UN reuses the Allied oil refinery artwork and sequences.
+un.oilr:
+	Inherits: oilr
