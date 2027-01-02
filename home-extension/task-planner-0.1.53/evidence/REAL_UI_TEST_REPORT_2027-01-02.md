@@ -45,3 +45,9 @@ Thunderbird 153.1.0esr is installed. A disposable profile was used under `/tmp`.
 - `dbus-run-session` (the test bus itself could not bind under the execution sandbox)
 
 No formal Thunderbird profile was modified. This remains an environment-level launch failure. Real XPI installation and native Thunderbird UI acceptance are still pending a host session where Thunderbird can start.
+
+## Additional Thunderbird crash investigation
+
+A batch gdb run under Xvfb was able to complete Thunderbird initialization and keep the process alive, while direct launches outside gdb reproducibly segfaulted. This points to an execution-sandbox or child-process timing interaction rather than a missing shared library or a profile migration problem. The gdb process did not provide a useful native backtrace because the process remained alive during the observation window.
+
+The direct launch variants and gdb observation were performed only with disposable profiles under `/tmp`. The formal Thunderbird profile was not opened or changed.
