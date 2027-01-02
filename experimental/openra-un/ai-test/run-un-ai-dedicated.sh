@@ -20,15 +20,10 @@ timeout "$DURATION" "$WORK/AppDir/usr/bin/openra-ca-server" \
   Game.Mod=ca Server.Map=UN-AI-AllBots.oramap \
   Server.EnableSingleplayer=true Server.ListenPort="$PORT" \
   Server.RecordReplays=true Server.EnableSyncReports=true \
-  >"$WORK/server.log" 2>&1
-rc=$?
-set -e
-printf 'server_exit=%s\n' "$rc" | tee "$WORK/result.txt"
-if grep -q 'Starting dedicated server for mod: ca' "$WORK/server.log"; then
-  echo 'server_start=PASS' | tee -a "$WORK/result.txt"
-else
-  echo 'server_start=FAIL' | tee -a "$WORK/result.txt"
-fi
+  >"$WORK/server.log" 2>&1 &
+server_pid=$!
+sleep 2
+if kill -0 "$server_pid" 2>/dev/null; then server_alive=PASS; else server_alive=FAIL; fi
 if python3 - "$PORT" <<'PY'
 import socket, sys
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -39,7 +34,11 @@ try:
 except OSError:
     raise SystemExit(1)
 PY
-then echo 'udp_listener=PASS' | tee -a "$WORK/result.txt"; else echo 'udp_listener=FAIL' | tee -a "$WORK/result.txt"; fi
+then udp=PASS; else udp=FAIL; fi
+wait "$server_pid"; rc=$?
+set -e
+printf 'server_exit=%s\nserver_alive=%s\nudp_listener=%s\n' "$rc" "$server_alive" "$udp" | tee "$WORK/result.txt"
+if grep -q 'Starting dedicated server for mod: ca' "$WORK/server.log"; then echo 'server_start=PASS' | tee -a "$WORK/result.txt"; else echo 'server_start=FAIL' | tee -a "$WORK/result.txt"; fi
 cat >"$WORK/HANDOFF.md" <<EOF
 # UN 1.10 dedicated AI fixture
 
