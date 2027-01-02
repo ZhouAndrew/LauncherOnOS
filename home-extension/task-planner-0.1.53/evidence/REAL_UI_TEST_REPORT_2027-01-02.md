@@ -51,3 +51,22 @@ No formal Thunderbird profile was modified. This remains an environment-level la
 A batch gdb run under Xvfb was able to complete Thunderbird initialization and keep the process alive, while direct launches outside gdb reproducibly segfaulted. This points to an execution-sandbox or child-process timing interaction rather than a missing shared library or a profile migration problem. The gdb process did not provide a useful native backtrace because the process remained alive during the observation window.
 
 The direct launch variants and gdb observation were performed only with disposable profiles under `/tmp`. The formal Thunderbird profile was not opened or changed.
+
+## gdb-held native Thunderbird UI and XPI load
+
+A fixed `DISPLAY=:99` Xvfb session was started with `-ac`, then Thunderbird 153.1.0esr was launched under gdb with `/tmp/tb-live-ui` as the disposable profile. This session remained alive while x11vnc and the user-level websockify/noVNC gateway were attached.
+
+The current 0.1.53 XPI was installed into the disposable profile at:
+
+```text
+/tmp/tb-live-ui/extensions/independent-task-planner@zhouandrew.addons.thunderbird.net.xpi
+```
+
+Thunderbird's menu displayed `Thunderbird Task Planner added to Thunderbird`, and the profile `extensions.json` listed `independent-task-planner@zhouandrew.addons.thunderbird.net`. The native Tasks space opened successfully. Its current warning says all calendars are disabled, so a CalDAV calendar must be configured before real server readback can be exercised.
+
+Evidence screenshots:
+
+- `thunderbird-xpi-installed.png`
+- `thunderbird-native-ui2.png`
+- `thunderbird-menu.png`
+- `thunderbird-tasks-view.png`
