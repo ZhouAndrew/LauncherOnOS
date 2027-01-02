@@ -6,19 +6,21 @@
 - `Tournament Island` Utility 检查 PASS。
 - 现有 `rules/ai.yaml` 已确认包含 CA ModularBot（easy/normal/hard/vhard/brutal/naval）以及 UN 的生产、采矿、占领、维修、防御、空投和机场类型列表。
 - 新增可审计测试地图生成器：从官方 Tournament Island 生成 `UN-AI-Skirmish-Test.oramap`，把 Multi0/1/2 设为 UN 阵营，并把 Multi1/Multi2 分别设为 `normal`/`hard` Bot。
-- 实际 CA 客户端以 `Launch.Map=UN-AI-Skirmish-Test.oramap` 启动，真实客户端日志出现 `Loading mod: ca`，未出现 renderer 初始化失败。
-- CA 1.10 的 `ca-content/mod.yaml` 已确认包含官方内容安装器的 ContentPackage 定义（base、aftermath、desert、音乐等），因此缺少原版 MIX 时应走游戏内内容安装/补全流程，而不是把空包标记为已完成。
+- 真实 CA 客户端以 `Launch.Map=UN-AI-Skirmish-Test.oramap` 启动；使用 Xorg dummy + llvmpipe 运行了 120 秒，日志记录 `Game started.`。
+- 真实 GUI 进入了 CA Skirmish lobby，并实际操作了地图/阵营下拉列表。
+- CA 内置 Quick Install 真正运行成功，安装了原版 MIX/音频内容到本地 Content/ca，包括 base、expand、desert 等文件。这个步骤不是模拟测试。
+- 修复检查点已提交：将 UN 直接注册到 World actor、补充 ca-content 注册、并把旧 Hammerhead 继承改成可在当前 1.10 规则链解析的兼容定义。
 
-## 尚未完成
+## 当前阻塞与未完成
 
-- 没有把“客户端进入本地大厅”误报为“AI 已经作战”。当前 stock `Launch.Map` 会进入本地 lobby，但没有无人值守的 `startgame` 注入，因此本轮尚未得到真实单位建造、移动、攻击、胜负或长局日志。
-- GUI/输入环境仍是阻塞：云环境无可复用的真实桌面，OpenGL 可用但没有可确认的实际大厅操作；原版 MIX 内容仍需通过官方内容安装器或用户合法内容补全。
-- 因此本报告的真实层级是：真实 AppImage 构建、真实 Utility、真实客户端启动、未完成真实遭遇战。
+- 实际 Skirmish lobby 的阵营列表滚动检查了盟军、苏军、GDI、Nod、Scrin 等项目，仍未看到 UN。说明“UN 规则文件存在”不等于“UN 已成为实际可选阵营”，运行时注册链还需要继续修复。
+- 本轮真实 `Launch.Map` 直接启动的是本地单人地图，只有人类玩家；它没有自动添加 Bot。没有把这个过程算作 AI 作战。
+- 因此仍没有真实的 UN Bot 建造、采矿、移动、攻击、胜负、保存/读档、多人同步或长局证据。
+- 这轮确实完成了真实内容补全、真实 GUI/lobby、真实游戏进程启动；AI 参与作战仍未完成。
 
 ## 下一步
 
-1. 在带可操作 GUI 的环境启动同一脚本。
-2. 通过 CA 内置内容安装器或用户提供的合法原版内容补齐 MIX，并记录安装结果。
-3. 在大厅确认三个 UN 槽位和 normal/hard Bot 已加载，发出 `startgame`。
-4. 记录 AI 建造、资源采集、部队移动、攻击、单位损失、结束原因和 replay/sync 日志。
-5. 再做保存/读档、多人同步和长时间运行验收。
+1. 继续追踪 CA 1.10 实际 faction registration，直到 UN 在真实 lobby 下拉列表出现。
+2. 在真实 lobby 把一方设为 UN、另一方设为 normal/hard Bot，发出 `Start Game`。
+3. 保存 AI 建造、资源、移动、攻击、结束原因和 replay/sync 日志。
+4. 再做保存/读档、多人同步、长时间和性能验收。
