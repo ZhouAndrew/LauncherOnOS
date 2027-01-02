@@ -48,6 +48,37 @@ if marker not in chrome.read_text() and marker in source:
     with chrome.open("a") as f:
         f.write("\n" + block.rstrip() + "\n")
 
+# Register UN directly on the CA 1.10 World actor. Some CA builds use the
+# ContentInstaller manifest for map rules but do not merge a second ^BaseWorld
+# declaration into the default World actor. Keeping this explicit prevents the
+# faction from disappearing from the real skirmish lobby.
+world = mod / "rules/world.yaml"
+world_text = world.read_text()
+world_block = "\tFaction@UN:\n\t\tName: faction-un-peace.name\n\t\tInternalName: un\n\t\tSelectable: True\n\t\tSide: Earth\n\t\tDescription: faction-un-peace.description\n"
+if "\tInternalName: un\n" not in world_text:
+    world_anchor = "World:\n\tInherits: ^BaseWorld\n"
+    if world_anchor not in world_text:
+        raise SystemExit(f"anchor not found in {world}: {world_anchor}")
+    world_text = world_text.replace(world_anchor, world_anchor + world_block, 1)
+    world.write_text(world_text)
+
+# The CA launcher loads the visible game rules through the auxiliary
+# ca-content mod. Register the additive UN files there too, otherwise the
+# faction can pass Utility checks yet remain absent from the real lobby.
+content_mod = mod.parent / "ca-content" / "mod.yaml"
+if content_mod.exists():
+    ct = content_mod.read_text()
+    for line, anchor_line in (("\tca|rules/un.yaml", "\tcontent|rules.yaml"),
+                              ("\tca|sequences/un.yaml", "\tcontent|rules.yaml"),
+                              ("\tca|weapons/un.yaml", "\tcontent|rules.yaml")):
+        if line not in ct:
+            pos = ct.find(anchor_line)
+            if pos < 0:
+                raise SystemExit(f"anchor not found in {content_mod}: {anchor_line}")
+            end = ct.find("\n", pos)
+            ct = ct[:end+1] + line + "\n" + ct[end+1:]
+    content_mod.write_text(ct)
+
 # Add the atlas aliases needed by the UN faction if absent.
 text = chrome.read_text()
 anchor = "\t\tRandomAllies: 0, 16, 30, 15"
