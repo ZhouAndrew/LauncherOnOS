@@ -20,3 +20,21 @@
 1. 在可完成 CA 内容安装的真实客户端环境中，用 `Launch.Connect` 接入该服务器。
 2. 由大厅管理员发出 `startgame`，记录两名或多名 Normal UN Bot 的建造、采矿、移动、攻击及胜负。
 3. 将 replay、sync report、客户端/服务器日志归档；再进行保存/读档及 30–60 分钟长局测试。
+
+## 客户端真实模拟补充验收
+
+在完成 CA Quick Install 内容下载后，使用同一份 AppDir 和 all-bot 地图启动真实客户端：
+
+```text
+Launch.Map=UN-AI-AllBots.oramap Launch.Benchmark=un-ai
+```
+
+真实日志证据：
+
+- `Game started.`
+- server log：`Initial mod: ca`、地图 UID、`Client 0: Accepted connection`、`Commander ... has joined the game`、`Player ... is Ready`。
+- perf log：`UN-AI-AllBots.oramap`、`SpawnMapActors.WorldLoaded`、`PathFinder.WorldLoaded`、`SpawnStartingUnits.WorldLoaded`、四次 `HarvesterBotModuleCA.WorldLoaded`。
+- 真实客户端运行约 150 秒，无 `Exception`、`Fatal`、`Missing Type`、`File not found` 或 `Junk value`。
+- 生成了真实 `.orarep` 回放文件；由于测试超时主动终止，未将其当作完整可回放/正常结局证据。
+
+因此当前可以标记为：**四个 Normal UN Bot 已进入真实 CA 模拟循环，150 秒无崩溃通过**。仍不能标记“已观察到互相攻击、单位生产、胜负或完整长局”，这些需要正常结束的对战或 GUI 观察/回放复验。
