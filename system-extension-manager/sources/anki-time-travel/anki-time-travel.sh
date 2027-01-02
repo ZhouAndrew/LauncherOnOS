@@ -122,8 +122,6 @@ ensure_term() {
 
 printf '%s\n' 'WARNING: This import PUBLISHES WordPress posts. A matching title/date can overwrite existing content and replace categories/tags. A same-path attachment may reuse older bytes. Uploaded PDFs may be directly accessible. Back up the site first; review the result.' >&2
 
-ensure_term category "Anki" "anki"
-ensure_term post_tag "Anki" "anki"
 
 process_one() {
     local PDF="$1"
@@ -199,19 +197,52 @@ Required: anki-stats-YYYY-MM-DD@HH-MM-SS.pdf (optional numeric suffix, e.g. -1)"
     )"
 
     if [ -n "$POST_ID" ]; then
-        # Never overwrite an unrelated post just because its date/title
-        # happen to match. Legacy imports are accepted only when their
-        # Gutenberg file block explicitly names the same source PDF.
-        local SOURCE_MARKER LEGACY_CONTENT
+        # Match historical identity independently of numeric download suffix.
+        local SOURCE_MARKER CANONICAL ARCHIVED_CANONICAL INPUT_SHA DUP_RESULT
+        CANONICAL="anki-stats-$Y-$M-$D@$HH-$MI-$SS.pdf"
         SOURCE_MARKER="$(wp post meta get "$POST_ID" _anki_time_travel_source_filename 2>/dev/null || true)"
-        if [ "$SOURCE_MARKER" != "$BASE" ]; then
-            LEGACY_CONTENT="$(wp post get "$POST_ID" --field=post_content)"
-            if [[ "$LEGACY_CONTENT" != *'<!-- wp:file '* || "$LEGACY_CONTENT" != *">$BASE</a>"* ]]; then
-                die "Existing post ID=$POST_ID has a matching title/date but different content. Refusing to overwrite it."
-            fi
+        if [ -n "$SOURCE_MARKER" ]; then
+            [[ "$SOURCE_MARKER" =~ $PDF_NAME_RE ]] || die "Invalid existing source marker."
+            ARCHIVED_CANONICAL="$(printf '%s' "$SOURCE_MARKER" | sed -E 's/(@[0-9]{2}-[0-9]{2}-[0-9]{2})-[0-9]+\.pdf$/\1.pdf/')"
+            [ "$ARCHIVED_CANONICAL" = "$CANONICAL" ] || die "Historical post source conflict."
         fi
-        ok "Verified prior Anki import; reusing post ID=$POST_ID"
+        INPUT_SHA="$(sha256sum -- "$PDF")"
+        INPUT_SHA="${INPUT_SHA%% *}"
+        [[ "$POST_ID" =~ ^[1-9][0-9]*$ ]] || die "Invalid post ID."
+        DUP_RESULT="$(wp eval '
+            $p = get_post('"$POST_ID"');
+            $matches = [];
+            foreach (parse_blocks($p->post_content) as $block) {
+                if ($block["blockName"] !== "core/file") continue;
+                $id = (int) ($block["attrs"]["id"] ?? 0);
+                if (!$id || get_post_type($id) !== "attachment") continue;
+                $path = get_post_meta($id, "_wp_attached_file", true);
+                $base = basename($path);
+                if (preg_replace("/(@[0-9]{2}-[0-9]{2}-[0-9]{2})-[0-9]+\\.pdf$/", "$1.pdf", $base) !== "'"$CANONICAL"'") continue;
+                if ($path !== "'"$Y/$M/"'" . $base) continue;
+                $matches[] = $id;
+            }
+            if (count($matches) !== 1) { echo "unverified"; return; }
+            $id = $matches[0];
+            $file = get_attached_file($id);
+            if (!$file || !is_readable($file)) { echo "unverified"; return; }
+            if (hash_file("sha256", $file) !== "'"$INPUT_SHA"'") { echo "conflict"; return; }
+            $a = get_post($id);
+            if ($p->post_status === "publish" && (int) $a->post_parent === (int) $p->ID
+                && $a->post_date === $p->post_date
+                && has_term("anki", "category", $p->ID)
+                && has_term("anki", "post_tag", $p->ID)) {
+                echo "duplicate:" . $id;
+            } else { echo "incomplete"; }
+        ')"
+        case "$DUP_RESULT" in
+            duplicate:*) ok "Already archived; skipping post ID=$POST_ID"; return 0 ;;
+            conflict) die "Same historical timestamp but different PDF bytes; existing archive preserved." ;;
+            *) die "Existing historical post is incomplete or unverified; refusing automatic overwrite." ;;
+        esac
     else
+        ensure_term category "Anki" "anki"
+        ensure_term post_tag "Anki" "anki"
         POST_ID="$(
             wp post create \
                 --post_type=post \
